@@ -42,6 +42,50 @@ type Line = [
 
 const positions: Position[] = ['TOP', 'JUNGLE', 'MIDDLE', 'BOTTOM', 'UTILITY']
 
+export function mockChampionKey(name: string) {
+  return name.replace(/[^A-Za-z]/g, '')
+}
+
+type Kit = {
+  items: number[]
+  summonerSpells: [string, string]
+  keystoneIcon: string
+  secondaryStyleIcon: string
+}
+
+export const mockKits: Record<Position, Kit> = {
+  TOP: {
+    items: [3071, 3047, 6610, 3053, 3065, 0, 3340],
+    summonerSpells: ['SummonerFlash', 'SummonerTeleport'],
+    keystoneIcon: 'perk-images/Styles/Precision/Conqueror/Conqueror.png',
+    secondaryStyleIcon: 'perk-images/Styles/7204_Resolve.png',
+  },
+  JUNGLE: {
+    items: [6610, 3111, 3071, 3053, 0, 0, 3364],
+    summonerSpells: ['SummonerFlash', 'SummonerSmite'],
+    keystoneIcon: 'perk-images/Styles/Precision/Conqueror/Conqueror.png',
+    secondaryStyleIcon: 'perk-images/Styles/7200_Domination.png',
+  },
+  MIDDLE: {
+    items: [6655, 3020, 3089, 3135, 3157, 0, 3340],
+    summonerSpells: ['SummonerFlash', 'SummonerDot'],
+    keystoneIcon: 'perk-images/Styles/Domination/Electrocute/Electrocute.png',
+    secondaryStyleIcon: 'perk-images/Styles/7202_Sorcery.png',
+  },
+  BOTTOM: {
+    items: [6672, 3006, 3031, 3094, 0, 0, 3363],
+    summonerSpells: ['SummonerFlash', 'SummonerHeal'],
+    keystoneIcon: 'perk-images/Styles/Precision/LethalTempo/LethalTempoTemp.png',
+    secondaryStyleIcon: 'perk-images/Styles/7203_Whimsy.png',
+  },
+  UTILITY: {
+    items: [3190, 3047, 3109, 3075, 0, 0, 3364],
+    summonerSpells: ['SummonerFlash', 'SummonerExhaust'],
+    keystoneIcon: 'perk-images/Styles/Resolve/VeteranAftershock/VeteranAftershock.png',
+    secondaryStyleIcon: 'perk-images/Styles/7203_Whimsy.png',
+  },
+}
+
 const blueBase: Line[] = [
   ['Garen', 'Rexxar', 'BR1', 'DIAMOND', 'III', 16, 5, 6, 7, 21840, 12100, 198, 14],
   ['Lee Sin', 'Pipoca', '777', 'DIAMOND', 'II', 15, 6, 4, 12, 18210, 11400, 164, 31],
@@ -88,13 +132,16 @@ const games: GameSeed[] = [
 function participant(line: Line, teamId: TeamId, index: number, self: PlayerRef, seed: GameSeed): ParticipantDto {
   const isSelf = line[1] === '__self__'
   const [kills, deaths, assists] = isSelf ? seed.selfKda : [line[6], line[7], line[8]]
+  const championName = isSelf ? seed.selfChampion : line[0]
+  const kit = mockKits[positions[index]]
   return {
     puuid: isSelf ? selfPuuid : `mock-${line[1]}`,
     gameName: isSelf ? self.gameName : line[1],
     tagLine: isSelf ? self.tagLine : line[2],
     teamId,
     position: positions[index],
-    championName: isSelf ? seed.selfChampion : line[0],
+    championKey: mockChampionKey(championName),
+    championName,
     champLevel: line[5],
     kills,
     deaths,
@@ -103,8 +150,10 @@ function participant(line: Line, teamId: TeamId, index: number, self: PlayerRef,
     goldEarned: line[10],
     totalMinionsKilled: Math.round((seed.queueId === 450 ? line[11] / 4 : line[11]) * (seed.durationSeconds / 1864)),
     visionScore: seed.queueId === 450 ? Math.round(line[12] / 6) : line[12],
-    items: [1, 2, 3, 4, 5, 0, 7],
-    summonerSpells: [4, isSelf ? 14 : 12],
+    items: kit.items,
+    summonerSpells: kit.summonerSpells,
+    keystoneIcon: kit.keystoneIcon,
+    secondaryStyleIcon: kit.secondaryStyleIcon,
     largestMultiKill: isSelf ? seed.multiKill : 1,
     rank: { tier: line[3], division: line[4] },
   }
@@ -139,7 +188,7 @@ export function mockProfile(player: PlayerRef): PlayerProfileDto {
     gameName: player.gameName,
     tagLine: player.tagLine,
     region: player.region,
-    profileIconId: 29,
+    profileIconId: 4568,
     summonerLevel: 412,
     updatedAt: new Date(Date.now() - 3 * 60_000).toISOString(),
     ranks: [
@@ -173,26 +222,26 @@ export function mockRecentSummary(_puuid: string): RecentSummaryDto {
 
 export function mockChampionStats(_puuid: string): ChampionStatsDto[] {
   return [
-    { championName: 'Ahri', games: 8, wins: 6, kills: 74, deaths: 30, assists: 70 },
-    { championName: 'Syndra', games: 4, wins: 2, kills: 27, deaths: 18, assists: 29 },
-    { championName: 'Orianna', games: 3, wins: 2, kills: 18, deaths: 7, assists: 20 },
-    { championName: 'Lux', games: 3, wins: 1, kills: 10, deaths: 20, assists: 31 },
-    { championName: 'Ezreal', games: 2, wins: 1, kills: 13, deaths: 9, assists: 21 },
+    { championKey: mockChampionKey('Ahri'), championName: 'Ahri', games: 8, wins: 6, kills: 74, deaths: 30, assists: 70 },
+    { championKey: mockChampionKey('Syndra'), championName: 'Syndra', games: 4, wins: 2, kills: 27, deaths: 18, assists: 29 },
+    { championKey: mockChampionKey('Orianna'), championName: 'Orianna', games: 3, wins: 2, kills: 18, deaths: 7, assists: 20 },
+    { championKey: mockChampionKey('Lux'), championName: 'Lux', games: 3, wins: 1, kills: 10, deaths: 20, assists: 31 },
+    { championKey: mockChampionKey('Ezreal'), championName: 'Ezreal', games: 2, wins: 1, kills: 13, deaths: 9, assists: 21 },
   ]
 }
 
 export function mockMastery(_puuid: string): MasteryDto[] {
   return [
-    { championName: 'Ahri', level: 42, points: 512340 },
-    { championName: 'Syndra', level: 18, points: 201120 },
-    { championName: 'Lux', level: 12, points: 148900 },
-    { championName: 'Orianna', level: 9, points: 98410 },
-    { championName: 'Ezreal', level: 7, points: 76200 },
-    { championName: 'Viktor', level: 6, points: 61050 },
-    { championName: 'Zed', level: 5, points: 44880 },
-    { championName: 'Thresh', level: 5, points: 40120 },
-    { championName: 'Jinx', level: 4, points: 33900 },
-    { championName: 'Garen', level: 3, points: 21700 },
+    { championKey: mockChampionKey('Ahri'), championName: 'Ahri', level: 42, points: 512340 },
+    { championKey: mockChampionKey('Syndra'), championName: 'Syndra', level: 18, points: 201120 },
+    { championKey: mockChampionKey('Lux'), championName: 'Lux', level: 12, points: 148900 },
+    { championKey: mockChampionKey('Orianna'), championName: 'Orianna', level: 9, points: 98410 },
+    { championKey: mockChampionKey('Ezreal'), championName: 'Ezreal', level: 7, points: 76200 },
+    { championKey: mockChampionKey('Viktor'), championName: 'Viktor', level: 6, points: 61050 },
+    { championKey: mockChampionKey('Zed'), championName: 'Zed', level: 5, points: 44880 },
+    { championKey: mockChampionKey('Thresh'), championName: 'Thresh', level: 5, points: 40120 },
+    { championKey: mockChampionKey('Jinx'), championName: 'Jinx', level: 4, points: 33900 },
+    { championKey: mockChampionKey('Garen'), championName: 'Garen', level: 3, points: 21700 },
   ]
 }
 

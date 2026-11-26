@@ -11,27 +11,15 @@
     "GRANDMASTER": "Grão-Mestre",
     "CHALLENGER": "Desafiante"
   },
-  "tierShort": {
-    "IRON": "F",
-    "BRONZE": "B",
-    "SILVER": "P",
-    "GOLD": "O",
-    "PLATINUM": "PL",
-    "EMERALD": "E",
-    "DIAMOND": "D",
-    "MASTER": "M",
-    "GRANDMASTER": "GM",
-    "CHALLENGER": "DS"
-  },
   "rankedQueue": {
     "RANKED_SOLO_5x5": "Solo/Duo",
     "RANKED_FLEX_SR": "Flex"
   },
   "queue": {
+    "400": "Normal",
     "420": "Solo/Duo",
     "440": "Flex",
     "450": "ARAM",
-    "400": "Normal",
     "490": "Partida rápida",
     "other": "Outra fila"
   },
@@ -119,11 +107,12 @@
     "all": "Todas"
   },
   "matches": {
+    "title": "Histórico de partidas",
     "empty": "Nenhuma partida encontrada nesta fila.",
     "loadMore": "Carregar mais partidas"
   },
   "champions": {
-    "scope": "Campeões jogados nas últimas 20 partidas.",
+    "scope": "Campeões nas últimas 20 partidas",
     "games_one": "{{count}} jogo",
     "games_other": "{{count}} jogos"
   },

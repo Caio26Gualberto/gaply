@@ -6,7 +6,11 @@ export type LiveParticipantDto = {
   gameName: string
   tagLine: string
   teamId: TeamId
+  championKey: string
   championName: string
+  summonerSpells: [string, string]
+  keystoneIcon: string
+  secondaryStyleIcon: string
   inferredPosition: Position
   rank: { tier: Tier; division: Division | null; leaguePoints: number; wins: number; losses: number } | null
 }
@@ -14,7 +18,7 @@ export type LiveParticipantDto = {
 export type LiveGameDto = {
   queueId: number
   gameStartTime: string
-  bans: { teamId: TeamId; championName: string }[]
+  bans: { teamId: TeamId; championKey: string; championName: string }[]
   participants: LiveParticipantDto[]
 }
 

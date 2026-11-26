@@ -11,27 +11,15 @@
     "GRANDMASTER": "Grandmaster",
     "CHALLENGER": "Challenger"
   },
-  "tierShort": {
-    "IRON": "I",
-    "BRONZE": "B",
-    "SILVER": "S",
-    "GOLD": "G",
-    "PLATINUM": "P",
-    "EMERALD": "E",
-    "DIAMOND": "D",
-    "MASTER": "M",
-    "GRANDMASTER": "GM",
-    "CHALLENGER": "C"
-  },
   "rankedQueue": {
     "RANKED_SOLO_5x5": "Solo/Duo",
     "RANKED_FLEX_SR": "Flex"
   },
   "queue": {
+    "400": "Normal",
     "420": "Solo/Duo",
     "440": "Flex",
     "450": "ARAM",
-    "400": "Normal",
     "490": "Quickplay",
     "other": "Other queue"
   },
@@ -119,11 +107,12 @@
     "all": "All"
   },
   "matches": {
+    "title": "Match history",
     "empty": "No matches found in this queue.",
     "loadMore": "Load more matches"
   },
   "champions": {
-    "scope": "Champions played in the last 20 games.",
+    "scope": "Champions in the last 20 games",
     "games_one": "{{count}} game",
     "games_other": "{{count}} games"
   },

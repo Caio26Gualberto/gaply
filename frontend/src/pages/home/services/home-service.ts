@@ -1,7 +1,7 @@
 import { mockFreeRotation, respond } from './mocks'
 
 export type FreeRotationDto = {
-  championNames: string[]
+  champions: { championKey: string; championName: string }[]
 }
 
 export function getFreeRotation() {

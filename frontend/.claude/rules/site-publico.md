@@ -46,7 +46,9 @@ As **buscas recentes** ficam no `localStorage` (`gaply-recent-searches`, até 8)
 
 ## Perfil (opção 2)
 
-Cabeçalho largo com o elo de Solo/Duo e Flex ao lado do nome; abas **Partidas / Campeões / Maestria**; selo **Ao vivo** com relógio na barra das abas, que leva à página ao vivo. Campeões e Maestria só buscam quando a aba é aberta.
+Cabeçalho largo com o elo de Solo/Duo e Flex ao lado do nome; abas **Partidas / Campeões / Maestria**; selo **Ao vivo** com relógio na barra das abas, que leva à página ao vivo.
+
+**As abas trocam só o painel de cima, não a página** (decisão do dono, 2026-11-26). O histórico de partidas fica sempre embaixo, igual nas três abas; o que muda é o bloco acima dele: Partidas mostra o resumo (últimas 20, KDA médio, posição), Campeões mostra os campeões das últimas 20 em cartões e Maestria mostra as maestrias em lista compacta. A troca é um **cubo girando para cima** (pedido do dono): a face atual sobe e gira para trás, a próxima vem de baixo, com perspectiva e escurecendo nas bordas, em 600ms. É o `CubeSwitcher` (`components/cube-switcher.tsx`) com as animações `cube-face-out`/`cube-face-in` do `global.css`. A face que sai continua montada até a animação acabar (`onAnimationEnd`), então ela não pisca nem refaz a busca no meio do giro. Cada painel tem um **esqueleto no formato do próprio conteúdo** (`panel-skeleton.tsx`): se os dados não chegaram quando o giro termina, a face nova fica no esqueleto até carregar. Com `prefers-reduced-motion` não há giro: a troca é direta. O painel reserva a altura do resumo para o histórico não pular. Painel novo nessa área tem que caber nessa altura: dado grande vira página própria, não aba. Campeões e Maestria só buscam quando a aba é aberta.
 
 O histórico é paginado com **"Carregar mais"**, não com `AppPagination`: a API da Riot só oferece "a partir da partida N", sem total, e cada partida da página custa uma chamada (ver `api-riot.md`, Decisão 2). `matchPageSize = 10`. O filtro por fila (Todas, Solo/Duo, Flex, ARAM, Normal) volta ao início da lista, como qualquer filtro.
 
@@ -54,7 +56,7 @@ O resumo do topo (últimas 20, KDA médio, posição) vem de um endpoint própri
 
 ## Detalhe da partida (opção 2): duelo por rota
 
-Abre **expandido dentro do histórico**, uma partida por vez, sem rota própria. Abas **Placar / Timeline**.
+Abre **expandido dentro do histórico**, uma partida por vez, sem rota própria, com uma animação simples de entrada (desliza 8px de cima e aparece, 250ms; sem animação com `prefers-reduced-motion`). Abas **Placar / Timeline**.
 
 - **Placar**: comparação dos times (abates, ouro, torres, dragões, barões) e cinco linhas espelhadas, uma por rota. No meio, a **diferença de ouro no fim da partida**, que sai do detalhe da partida. **Não** usar ouro aos 15 minutos: isso só existe na timeline e obrigaria a buscá-la sempre.
 - **Timeline** só é buscada quando a aba é aberta (`api-riot.md`, Decisão 3): gráfico de vantagem de ouro e lista de objetivos.
@@ -71,7 +73,20 @@ A partida ao vivo da Riot **não informa a posição**: a rota é estimada pelo 
 
 Cada página tem `services/mocks.ts`, chamado pelo service com um atraso artificial (`respond`). Os tipos (`*Dto`) no service são o contrato que a API vai ter que devolver. Ao ligar um endpoint, a função do service passa a usar o `base-service` e a função do mock correspondente morre; quando o último sair, o `mocks.ts` morre.
 
-Imagens de campeão, item, feitiço e runa ainda são placeholders (`AppChampionIcon` com as iniciais, quadrados vazios em `item-slots.tsx`). Elas virão do Data Dragon.
+## Imagens: direto do Data Dragon, no navegador
+
+Decisão do dono (2026-11-26): campeão, item, feitiço, runa e ícone de perfil são carregados **pelo navegador direto do Data Dragon** (`ddragon.leagueoflegends.com`), a CDN estática e pública da Riot. É a única exceção ao "o frontend não fala com a Riot": o Data Dragon não usa chave, não tem rate limit e não gasta o orçamento da `api-riot.md`. A alternativa descartada era a API do Gaply baixar e servir as imagens: dava trabalho de cache e armazenamento sem ganho.
+
+Como está montado:
+
+- **`src/api/data-dragon.ts`** é o único lugar que conhece o Data Dragon: monta as URLs (`dataDragonImage.champion/item/spell/profileIcon/rune`) e descobre a versão do patch. Fica em `api/` porque é HTTP, mas usa `fetch` direto e não o `apiClient`: não é a API do Gaply, não tem envelope nem token.
+- **A versão vem do próprio Data Dragon** (`/api/versions.json`), buscada **uma vez** pelo navegador e compartilhada por `useDataDragonVersion()` (`src/hooks/`). É um JSON estático, sem chave, da mesma CDN; não gasta o orçamento da Riot. Se falhar, as imagens ficam nos substitutos e a próxima tela que montar tenta de novo.
+- **`AppGameImage`** (`src/components/app-game-image`) é a única tag `<img>` de jogo: `loading="lazy"`, e qualquer erro (versão ausente, imagem que não existe naquele patch) cai no `fallback` em vez de mostrar ícone quebrado. `AppChampionIcon` é ela com as iniciais do campeão como substituto, recorte de 12% para tirar a moldura que o Data Dragon põe no quadrado, e o nível no canto.
+- O DTO carrega **o que a imagem precisa, não o id numérico cru**: `championKey` (o id do Data Dragon: `MonkeyKing`, não `Wukong`; `LeeSin`, não `Lee Sin`) e `championName` (o nome exibido), `items` (ids numéricos, o Data Dragon usa o próprio número), `summonerSpells` (`SummonerFlash`…), `keystoneIcon` e `secondaryStyleIcon` (caminho do ícone da runa, `perk-images/...`), `profileIconId`. Traduzir o id numérico da Riot (campeão, feitiço, runa) nesses valores é trabalho da **API do Gaply**, com os JSON do Data Dragon; a tela não carrega `champion.json` nem `runesReforged.json`.
+- **Emblemas de elo** não estão no Data Dragon. Vêm do pacote oficial `ranked-emblems-latest.zip` da documentação do portal da Riot (`Rank=<Tier>.png`, 1000×1000, ~5 MB no total), reduzidos para **192×192 WebP** (~120 KB no total) em `frontend/public/ranked/<tier>.webp` e exibidos por `TierEmblem`. Quando a Riot trocar os emblemas, repetir: baixar o pacote, `ffmpeg -i "Rank=X.png" -vf "scale=192:192:flags=lanczos,format=yuva420p" -c:v libwebp -quality 88 x.webp`.
+- **Capacetes de 2019 descartados** (dono, 2026-11-26): o pacote antigo (`ranked-emblems.zip` de 2020, hoje só no Internet Archive) não tem Esmeralda, que é de 2023, e misturar estilos não serve. Não reabrir sem o dono.
+- **CommunityDragon** (molduras de nível, emblemas de maestria e outros arquivos extraídos do jogo) **não** é usado: não é oficial e muda sem aviso. Usar exige decisão do dono.
+- Só imagem vem de CDN. Fonte, script e CSS continuam auto-hospedados.
 
 ## Roteiro de verificação
 
@@ -79,7 +94,9 @@ Imagens de campeão, item, feitiço e runa ainda são placeholders (`AppChampion
 2. Buscar `Kaito` (sem tag) → "Use o formato Nome#TAG…" abaixo do campo, sem navegar.
 3. Buscar `Kaito#BR1` → `/jogador/br/Kaito/BR1`; ao voltar à home, aparece em "Buscas recentes"; o X remove.
 4. Perfil → cartões de Solo/Duo e Flex, resumo de 20, 10 partidas e "Carregar mais"; clicar traz as restantes e o botão some.
+4a. Abas Campeões e Maestria → só o painel de cima troca, girando como um cubo para cima; os filtros e as partidas continuam no mesmo lugar e com a mesma partida expandida. Para ver o meio do giro, desacelere no console: `.cube-face-in,.cube-face-out{animation-duration:6s !important}`; com `80ms` dá para ver o esqueleto ficar na face nova até os dados chegarem.
 5. Filtro ARAM → só ARAM, lista recomeça.
 6. Expandir uma partida → Placar com 5 duelos; a linha do jogador destacada; Timeline mostra o carregamento e depois o gráfico.
 7. Selo "Ao vivo" → página ao vivo com relógio andando; "Voltar ao perfil" volta.
 8. Repetir em en-US e no tema claro (botões do cabeçalho).
+9. Imagens: fotos de campeão, ícone de perfil, emblemas de elo, itens, feitiços e runas aparecem no perfil, no detalhe, no ao vivo (inclusive banimentos) e na rotação da home. Bloqueando `ddragon.leagueoflegends.com` no DevTools (Network › Block request domain), tudo cai nos substitutos (iniciais e quadrados) sem ícone quebrado; os emblemas de elo continuam, porque são locais.

@@ -6,6 +6,8 @@ export function respond<T>(data: T): Promise<T> {
 
 export function mockFreeRotation(): FreeRotationDto {
   return {
-    championNames: ['Ahri', 'Garen', 'Jinx', 'Thresh', 'Lee Sin', 'Lux', 'Darius', 'Ezreal', 'Leona', 'Yasuo'],
+    champions: ['Ahri', 'Garen', 'Jinx', 'Thresh', 'Lee Sin', 'Lux', 'Darius', 'Ezreal', 'Leona', 'Yasuo'].map(
+      (championName) => ({ championKey: championName.replace(/[^A-Za-z]/g, ''), championName }),
+    ),
   }
 }

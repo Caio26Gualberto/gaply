@@ -16,29 +16,9 @@ export const tierTextClass: Record<Tier, string> = {
   CHALLENGER: 'text-tier-challenger',
 }
 
-export const tierBorderClass: Record<Tier, string> = {
-  IRON: 'border-tier-iron',
-  BRONZE: 'border-tier-bronze',
-  SILVER: 'border-tier-silver',
-  GOLD: 'border-tier-gold',
-  PLATINUM: 'border-tier-platinum',
-  EMERALD: 'border-tier-emerald',
-  DIAMOND: 'border-tier-diamond',
-  MASTER: 'border-tier-master',
-  GRANDMASTER: 'border-tier-grandmaster',
-  CHALLENGER: 'border-tier-challenger',
-}
-
-const divisionNumber: Record<Division, number> = { I: 1, II: 2, III: 3, IV: 4 }
-
 export function rankLabel(t: TFunction, tier: Tier, division: Division | null) {
   const name = t(`jogador:tier.${tier}`)
   return division ? `${name} ${division}` : name
-}
-
-export function rankShort(t: TFunction, tier: Tier, division: Division | null) {
-  const short = t(`jogador:tierShort.${tier}`)
-  return division ? `${short}${divisionNumber[division]}` : short
 }
 
 export const queueFilters = [null, 420, 440, 450, 400] as const

@@ -6,11 +6,13 @@ import { Link, useParams } from 'react-router-dom'
 import { isRegion } from '../../components/app-riot-id-search'
 import type { Region } from '../../components/app-riot-id-search'
 import { homePath, liveGamePath } from '../../layout/site-routes'
-import { ChampionsTab } from './components/champions-tab'
+import { ChampionsPanel } from './components/champions-panel'
+import { CubeSwitcher } from './components/cube-switcher'
 import { LiveBadge } from './components/live-badge'
-import { MasteryTab } from './components/mastery-tab'
-import { MatchesTab } from './components/matches-tab'
+import { MasteryPanel } from './components/mastery-panel'
+import { MatchHistory } from './components/match-history'
 import { ProfileHeader } from './components/profile-header'
+import { SummaryPanel } from './components/summary-panel'
 import { TabBar } from './components/tab-bar'
 import { tabPanelProps } from './components/tab-ids'
 import { useLoaded } from './hooks/use-loaded'
@@ -100,10 +102,19 @@ function PlayerView({ region, gameName, tagLine }: PlayerViewProps) {
         </div>
       </section>
 
-      <div className="mx-auto max-w-[1240px] px-4 pt-7 pb-16 sm:px-6" {...tabPanelProps(idPrefix, tab)}>
-        {tab === 'matches' && <MatchesTab puuid={profile.puuid} />}
-        {tab === 'champions' && <ChampionsTab puuid={profile.puuid} />}
-        {tab === 'mastery' && <MasteryTab puuid={profile.puuid} />}
+      <div className="mx-auto flex max-w-[1240px] flex-col gap-4 px-4 pt-7 pb-16 sm:px-6">
+        <div {...tabPanelProps(idPrefix, tab)}>
+          <CubeSwitcher
+            activeKey={tab}
+            className="lg:min-h-[134px]"
+            render={(key) => {
+              if (key === 'champions') return <ChampionsPanel puuid={profile.puuid} />
+              if (key === 'mastery') return <MasteryPanel puuid={profile.puuid} />
+              return <SummaryPanel puuid={profile.puuid} />
+            }}
+          />
+        </div>
+        <MatchHistory puuid={profile.puuid} />
       </div>
     </>
   )

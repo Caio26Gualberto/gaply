@@ -13,7 +13,7 @@ import {
   queueLabel,
 } from '../lol-format'
 import type { MatchDto, ParticipantDto } from '../services/jogador-service'
-import { ItemSlots } from './item-slots'
+import { ItemSlots, RuneSlots, SpellSlots } from './item-slots'
 import { MatchDetail } from './match-detail'
 
 type MatchRowProps = {
@@ -40,8 +40,10 @@ export function MatchRow({ match, self, expanded, onToggle }: MatchRowProps) {
           {win ? t('result.win') : t('result.loss')}
         </span>
 
-        <span className="flex w-[170px] items-center gap-2.5">
-          <AppChampionIcon name={self.championName} level={self.champLevel} />
+        <span className="flex w-[230px] items-center gap-2">
+          <AppChampionIcon name={self.championName} championKey={self.championKey} level={self.champLevel} />
+          <SpellSlots spells={self.summonerSpells} size="sm" />
+          <RuneSlots keystoneIcon={self.keystoneIcon} secondaryStyleIcon={self.secondaryStyleIcon} />
           <span className="flex min-w-0 flex-col">
             <span className="truncate text-sm font-semibold">{self.championName}</span>
             <span className="text-xs text-muted-foreground">{queueLabel(t, match.queueId)}</span>
@@ -97,7 +99,10 @@ export function MatchRow({ match, self, expanded, onToggle }: MatchRowProps) {
       </div>
 
       {expanded && (
-        <div id={panelId} className="bg-header px-4 pb-5">
+        <div
+          id={panelId}
+          className="bg-header px-4 pb-5 animate-in duration-250 ease-out fade-in slide-in-from-top-2 motion-reduce:animate-none"
+        >
           <MatchDetail match={match} selfPuuid={self.puuid} />
         </div>
       )}

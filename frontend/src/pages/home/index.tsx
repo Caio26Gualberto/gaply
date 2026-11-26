@@ -8,6 +8,7 @@ import { AppChampionIcon } from '../../components/app-champion-icon'
 import { AppRiotIdSearch, removeRecentSearch, useRecentSearches } from '../../components/app-riot-id-search'
 import { playerPath } from '../../layout/site-routes'
 import { getFreeRotation } from './services/home-service'
+import type { FreeRotationDto } from './services/home-service'
 
 function RecentSearches() {
   const { t } = useTranslation(['home', 'common'])
@@ -61,13 +62,13 @@ function RecentSearches() {
 
 function FreeRotation() {
   const { t } = useTranslation('home')
-  const [champions, setChampions] = useState<string[] | null>(null)
+  const [champions, setChampions] = useState<FreeRotationDto['champions'] | null>(null)
 
   useEffect(() => {
     let cancelled = false
     getFreeRotation()
       .then((rotation) => {
-        if (!cancelled) setChampions(rotation.championNames)
+        if (!cancelled) setChampions(rotation.champions)
       })
       .catch(() => {
         if (!cancelled) setChampions([])
@@ -83,16 +84,23 @@ function FreeRotation() {
         {t('rotation.title')}
       </h2>
       <ul className="grid grid-cols-5 gap-2" aria-busy={champions === null}>
-        {(champions ?? Array.from({ length: 10 }, () => '')).map((name, index) => (
-          <li key={name || index} className="flex min-w-0 flex-col items-center gap-1.5">
-            {name ? (
-              <AppChampionIcon name={name} size="lg" className="aspect-square size-auto w-full border border-input" />
-            ) : (
-              <span className="aspect-square w-full animate-pulse bg-accent motion-reduce:animate-none" />
-            )}
-            <span className="max-w-full truncate text-[11px] text-muted-foreground">{name}</span>
-          </li>
-        ))}
+        {champions
+          ? champions.map((champion) => (
+              <li key={champion.championKey} className="flex min-w-0 flex-col items-center gap-1.5">
+                <AppChampionIcon
+                  name={champion.championName}
+                  championKey={champion.championKey}
+                  className="aspect-square size-auto w-full border border-input"
+                />
+                <span className="max-w-full truncate text-[11px] text-muted-foreground">{champion.championName}</span>
+              </li>
+            ))
+          : Array.from({ length: 10 }, (_, index) => (
+              <li key={index} className="flex min-w-0 flex-col items-center gap-1.5">
+                <span className="aspect-square w-full animate-pulse bg-accent motion-reduce:animate-none" />
+                <span className="h-[15px]" />
+              </li>
+            ))}
       </ul>
     </section>
   )

@@ -37,7 +37,7 @@ function DuelSide({ player, side, self, maxDamage }: SideProps) {
         self && 'bg-primary/5',
       )}
     >
-      <AppChampionIcon name={player.championName} level={player.champLevel} levelSide={mirrored ? 'left' : 'right'} />
+      <AppChampionIcon name={player.championName} championKey={player.championKey} level={player.champLevel} levelSide={mirrored ? 'left' : 'right'} />
       <span className={cn('flex w-[140px] min-w-0 flex-col', mirrored && 'items-end')}>
         <Link
           to={playerPath({ region: isRegion(region) ? region : 'br', gameName: player.gameName, tagLine: player.tagLine })}

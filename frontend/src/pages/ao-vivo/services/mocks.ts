@@ -1,4 +1,5 @@
 import type { Division, PlayerRef, Position, TeamId, Tier } from '../../jogador/services/jogador-service'
+import { mockChampionKey, mockKits } from '../../jogador/services/mocks'
 import type { LiveGameDto, LiveParticipantDto } from './ao-vivo-service'
 
 export function respond<T>(data: T): Promise<T> {
@@ -32,7 +33,11 @@ function toParticipant(line: Line, teamId: TeamId, index: number, self: PlayerRe
     gameName: isSelf ? self.gameName : line[1],
     tagLine: isSelf ? self.tagLine : line[2],
     teamId,
+    championKey: mockChampionKey(line[0]),
     championName: line[0],
+    summonerSpells: mockKits[positions[index]].summonerSpells,
+    keystoneIcon: mockKits[positions[index]].keystoneIcon,
+    secondaryStyleIcon: mockKits[positions[index]].secondaryStyleIcon,
     inferredPosition: positions[index],
     rank: { tier: line[3], division: line[4], leaguePoints: line[5], wins: line[6], losses: line[7] },
   }
@@ -43,8 +48,16 @@ export function mockLiveGame(self: PlayerRef): LiveGameDto {
     queueId: 420,
     gameStartTime: new Date(Date.now() - (12 * 60 + 40) * 1000).toISOString(),
     bans: [
-      ...['Zed', 'Yasuo', 'Master Yi', 'Teemo', 'Vayne'].map((championName) => ({ teamId: 100 as const, championName })),
-      ...['Kayn', 'Blitzcrank', 'Akali', 'Nautilus', 'Draven'].map((championName) => ({ teamId: 200 as const, championName })),
+      ...['Zed', 'Yasuo', 'Master Yi', 'Teemo', 'Vayne'].map((championName) => ({
+        teamId: 100 as const,
+        championKey: mockChampionKey(championName),
+        championName,
+      })),
+      ...['Kayn', 'Blitzcrank', 'Akali', 'Nautilus', 'Draven'].map((championName) => ({
+        teamId: 200 as const,
+        championKey: mockChampionKey(championName),
+        championName,
+      })),
     ],
     participants: [
       ...blue.map((line, index) => toParticipant(line, 100, index, self)),

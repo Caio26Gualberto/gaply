@@ -59,6 +59,7 @@ export type ParticipantDto = {
   tagLine: string
   teamId: TeamId
   position: Position
+  championKey: string
   championName: string
   champLevel: number
   kills: number
@@ -69,7 +70,9 @@ export type ParticipantDto = {
   totalMinionsKilled: number
   visionScore: number
   items: number[]
-  summonerSpells: [number, number]
+  summonerSpells: [string, string]
+  keystoneIcon: string
+  secondaryStyleIcon: string
   largestMultiKill: number
   rank: { tier: Tier; division: Division | null } | null
 }
@@ -107,6 +110,7 @@ export type RecentSummaryDto = {
 }
 
 export type ChampionStatsDto = {
+  championKey: string
   championName: string
   games: number
   wins: number
@@ -116,6 +120,7 @@ export type ChampionStatsDto = {
 }
 
 export type MasteryDto = {
+  championKey: string
   championName: string
   level: number
   points: number

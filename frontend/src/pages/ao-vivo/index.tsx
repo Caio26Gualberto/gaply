@@ -10,7 +10,8 @@ import type { Region } from '../../components/app-riot-id-search'
 import { usePolling } from '../../hooks/use-polling'
 import { playerPath } from '../../layout/site-routes'
 import { cn } from '../../lib/utils'
-import { KeystoneSlot, SpellSlots } from '../jogador/components/item-slots'
+import { RuneSlots, SpellSlots } from '../jogador/components/item-slots'
+import { TierEmblem } from '../jogador/components/tier-emblem'
 import { useLoaded } from '../jogador/hooks/use-loaded'
 import {
   formatDuration,
@@ -27,13 +28,20 @@ import type { LiveParticipantDto } from './services/ao-vivo-service'
 
 const lanes: Position[] = ['TOP', 'JUNGLE', 'MIDDLE', 'BOTTOM', 'UTILITY']
 
-function Bans({ champions, align }: { champions: string[]; align: 'start' | 'end' }) {
+type Ban = { championKey: string; championName: string }
+
+function Bans({ champions, align }: { champions: Ban[]; align: 'start' | 'end' }) {
   const { t } = useTranslation('ao-vivo')
   return (
     <ul aria-label={t('bans')} className={cn('flex gap-1', align === 'end' && 'justify-end')}>
-      {champions.map((name) => (
-        <li key={name} className="relative">
-          <AppChampionIcon name={name} size="sm" />
+      {champions.map((ban) => (
+        <li key={ban.championKey} className="relative">
+          <AppChampionIcon
+            name={ban.championName}
+            championKey={ban.championKey}
+            size="sm"
+            className="opacity-70 grayscale-[60%]"
+          />
           <span
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 bg-[linear-gradient(135deg,transparent_48.5%,var(--loss)_48.5%,var(--loss)_51.5%,transparent_51.5%)]"
@@ -64,9 +72,9 @@ function Side({ player, side, region, self }: SideProps) {
         self && 'bg-primary/5',
       )}
     >
-      <AppChampionIcon name={player.championName} size="lg" />
-      <SpellSlots />
-      <KeystoneSlot />
+      <AppChampionIcon name={player.championName} championKey={player.championKey} size="lg" />
+      <SpellSlots spells={player.summonerSpells} />
+      <RuneSlots keystoneIcon={player.keystoneIcon} secondaryStyleIcon={player.secondaryStyleIcon} />
       <span className={cn('flex min-w-0 flex-1 flex-col', mirrored && 'items-end')}>
         <Link
           to={playerPath({ region, gameName: player.gameName, tagLine: player.tagLine })}
@@ -78,16 +86,19 @@ function Side({ player, side, region, self }: SideProps) {
         <span className="text-xs text-muted-foreground">{player.championName}</span>
       </span>
       {rank ? (
-        <span className={cn('flex flex-col', mirrored ? 'items-start' : 'items-end')}>
-          <span className={cn('font-display text-sm font-bold', tierTextClass[rank.tier])}>
-            {rankLabel(t, rank.tier, rank.division)}
-          </span>
-          <span className="text-xs text-muted-foreground">
-            {t('jogador:lp', { value: rank.leaguePoints })} ·{' '}
-            <span className={winRate(rank.wins, rank.losses) >= 0.5 ? 'text-win' : 'text-loss'}>
-              {formatPercent(winRate(rank.wins, rank.losses))}
+        <span className={cn('flex items-center gap-1.5', mirrored && 'flex-row-reverse')}>
+          <span className={cn('flex flex-col', mirrored ? 'items-start' : 'items-end')}>
+            <span className={cn('font-display text-sm font-bold', tierTextClass[rank.tier])}>
+              {rankLabel(t, rank.tier, rank.division)}
+            </span>
+            <span className="text-xs text-muted-foreground">
+              {t('jogador:lp', { value: rank.leaguePoints })} ·{' '}
+              <span className={winRate(rank.wins, rank.losses) >= 0.5 ? 'text-win' : 'text-loss'}>
+                {formatPercent(winRate(rank.wins, rank.losses))}
+              </span>
             </span>
           </span>
+          <TierEmblem tier={rank.tier} className="size-10" />
         </span>
       ) : (
         <span className="text-xs text-muted-foreground">{t('jogador:unranked')}</span>
@@ -140,7 +151,7 @@ export function AoVivoPage() {
   }
 
   const elapsed = Math.max(0, (now - new Date(game.gameStartTime).getTime()) / 1000)
-  const bansOf = (teamId: TeamId) => game.bans.filter((ban) => ban.teamId === teamId).map((ban) => ban.championName)
+  const bansOf = (teamId: TeamId) => game.bans.filter((ban) => ban.teamId === teamId)
   const selfPuuid = game.participants.find(
     (p) => p.gameName.toLowerCase() === gameName.toLowerCase() && p.tagLine.toLowerCase() === tagLine.toLowerCase(),
   )?.puuid

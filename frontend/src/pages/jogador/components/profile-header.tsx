@@ -1,7 +1,10 @@
 import { RefreshCw } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
+import { dataDragonImage } from '../../../api/data-dragon'
 import { AppButton } from '../../../components/app-button'
+import { AppGameImage } from '../../../components/app-game-image'
+import { useDataDragonVersion } from '../../../hooks/use-data-dragon-version'
 import { formatRelative } from '../lol-format'
 import type { PlayerProfileDto } from '../services/jogador-service'
 import { RankCard } from './rank-card'
@@ -14,15 +17,17 @@ type ProfileHeaderProps = {
 
 export function ProfileHeader({ profile, refreshing, onRefresh }: ProfileHeaderProps) {
   const { t } = useTranslation(['jogador', 'common'])
+  const version = useDataDragonVersion()
 
   return (
     <div className="flex flex-wrap items-center gap-6">
       <div className="relative shrink-0">
-        <span
-          aria-hidden="true"
-          className="grid size-24 place-items-center border-2 border-primary bg-accent font-display text-[26px] font-bold text-muted-foreground clip-corner"
-        >
-          {profile.gameName.slice(0, 2).toUpperCase()}
+        <span className="block size-24 bg-primary p-0.5 clip-corner">
+          <AppGameImage
+            src={version ? dataDragonImage.profileIcon(version, profile.profileIconId) : null}
+            className="size-full font-display text-[26px] font-bold text-muted-foreground clip-corner"
+            fallback={profile.gameName.slice(0, 2).toUpperCase()}
+          />
         </span>
         <span className="absolute -bottom-2.5 left-1/2 -translate-x-1/2 border border-input bg-background px-2 font-display text-[13px] font-semibold">
           <span className="sr-only">{t('jogador:level')} </span>

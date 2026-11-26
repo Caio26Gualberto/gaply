@@ -1,4 +1,7 @@
+import { dataDragonImage } from '../../api/data-dragon'
+import { useDataDragonVersion } from '../../hooks/use-data-dragon-version'
 import { cn } from '../../lib/utils'
+import { AppGameImage } from '../app-game-image'
 
 const sizeClass = {
   xs: 'size-7 text-[10px]',
@@ -10,6 +13,7 @@ const sizeClass = {
 
 type AppChampionIconProps = {
   name: string
+  championKey: string
   size?: keyof typeof sizeClass
   level?: number
   levelSide?: 'left' | 'right'
@@ -23,19 +27,24 @@ function initials(name: string) {
     .toUpperCase()
 }
 
-export function AppChampionIcon({ name, size = 'md', level, levelSide = 'right', className }: AppChampionIconProps) {
+export function AppChampionIcon({
+  name,
+  championKey,
+  size = 'md',
+  level,
+  levelSide = 'right',
+  className,
+}: AppChampionIconProps) {
+  const version = useDataDragonVersion()
+
   return (
-    <span
-      role="img"
-      aria-label={name}
-      title={name}
-      className={cn(
-        'relative grid shrink-0 place-items-center bg-accent font-semibold text-muted-foreground',
-        sizeClass[size],
-        className,
-      )}
-    >
-      <span aria-hidden="true">{initials(name)}</span>
+    <span role="img" aria-label={name} title={name} className={cn('relative inline-block shrink-0 align-middle', sizeClass[size], className)}>
+      <AppGameImage
+        src={version ? dataDragonImage.champion(version, championKey) : null}
+        zoom
+        className="size-full font-semibold text-muted-foreground"
+        fallback={initials(name)}
+      />
       {level !== undefined && (
         <span
           aria-hidden="true"

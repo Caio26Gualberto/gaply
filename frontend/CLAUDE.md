@@ -2,7 +2,7 @@
 
 ## Sobre este projeto
 
-**Gaply** é uma plataforma de estatísticas de League of Legends construída sobre a API da Riot: busca de jogador por Riot ID, perfil com ranque, histórico de partidas e partida ao vivo. Este frontend é o site que o jogador usa; ele nunca fala com a Riot, só com a API do projeto.
+**Gaply** é uma plataforma de estatísticas de League of Legends construída sobre a API da Riot: busca de jogador por Riot ID, perfil com ranque, histórico de partidas e partida ao vivo. Este frontend é o site que o jogador usa; ele nunca fala com a API da Riot, só com a API do projeto. A única exceção são as **imagens estáticas do Data Dragon** (CDN pública da Riot, sem chave): ver `.claude/rules/site-publico.md`.
 
 **Para quem:** jogadores (cliente final), não equipe interna. O núcleo é público e funciona sem login; a conta é opcional e serve para extras. Por isso não existe `pages/equipe`.
 
@@ -42,7 +42,7 @@ Vite · React 19 · TypeScript · shadcn/ui + Tailwind CSS v4. A lib de UI foi e
 | `react-router-dom` | Rotas e guardas |
 | `i18next` + `react-i18next` | Tradução (pt-BR e en-US) |
 | `lucide-react` | Ícones |
-| `@fontsource-variable/inter` + `@fontsource/chakra-petch` | Fontes auto-hospedadas (texto e títulos) — **sem CDN externo** |
+| `@fontsource-variable/inter` + `@fontsource/chakra-petch` | Fontes auto-hospedadas (texto e títulos) — **sem CDN externo** (a exceção de CDN é só a imagem do Data Dragon, nunca fonte, script ou CSS) |
 | `exceljs` | Exportação da página atual da tabela |
 
 Comandos: `npm run dev` (porta 5173), `npm run build`, `npm run lint` (oxlint), `npm run typecheck`, `npm run preview`.
@@ -75,6 +75,7 @@ src/
     token-storage.ts       # localStorage: access/refresh/email
     types.ts               # ApiEnvelope, PagedResult, DTOs de sessão, ApiError
     jwt.ts                 # decode do payload do JWT
+    data-dragon.ts         # URLs e versão do Data Dragon (imagens do jogo; fetch direto, sem apiClient)
   auth/
     auth-context.ts        # tipos + createContext (sem JSX)
     auth-provider.tsx      # AuthProvider (boot, login, logout, refresh)
@@ -104,7 +105,8 @@ src/
     app-stat-card/
     app-status-badge/
     app-riot-id-search/    # busca por Riot ID + servidor + buscas recentes
-    app-champion-icon/     # ícone de campeão (placeholder até o Data Dragon)
+    app-champion-icon/     # foto do campeão (Data Dragon) com iniciais de substituto
+    app-game-image/        # única <img> de jogo: lazy, com substituto em erro
   layout/
     nav-config.tsx         # FONTE ÚNICA de rota + menu (seções, itens, ícone, permissão, element)
     app-shell.tsx          # header + sidebar + Outlet (painel, atrás de login)
@@ -121,7 +123,7 @@ src/
   theme/
     global.css             # tokens de cor, raio, fonte e base — única fonte de cor
     color-scheme.ts        # claro/escuro/do sistema: store + useColorScheme()
-  hooks/                   # hooks globais (use-polling, use-debounced-value)
+  hooks/                   # hooks globais (use-polling, use-debounced-value, use-data-dragon-version)
 ```
 
 `auth/` é dividido em `auth-context.ts` (só tipos e `createContext`) e `auth-provider.tsx` (o componente) porque o Fast Refresh só funciona quando um arquivo exporta **apenas** componentes. O mesmo motivo separa `page-size.ts` de `app-pagination.tsx`.
@@ -240,6 +242,7 @@ Tema claro, escuro (padrão) ou do sistema, guardado em `localStorage` (`app-col
 
 ### Componentes
 
+- **Cursor de botão é global.** O Tailwind v4 deixou de pôr `cursor: pointer` em `<button>`; a camada base do `global.css` devolve isso para todo `button` habilitado e todo `[role='button']`. Não repetir `cursor-pointer` em tela.
 - **Botão é sempre `AppButton`** (`intent`: `primary` | `secondary` | `danger` | `neutral` | `ghost`), nunca o `Button` de `components/ui` direto numa página. Só ícone: `AppIconButton` (exige `label`). O `type` padrão é `button`; submit é explícito.
 - Confirmação destrutiva sempre via `useAppConfirm()` — recebe `onConfirm`, **não devolve booleano**. Quem desenha o diálogo é o `AppConfirmHost`, montado uma vez no `main.tsx`.
 - Tabela sempre via `AppTable`; paginação e data sempre via `AppTable`/`AppDateInput`; select via `AppSelect`.
@@ -315,7 +318,7 @@ A página **não trata o erro**: o toast já saiu do `base-service`; o hook só 
 - **O gate de papel não é controle de acesso** — é enfeite se o endpoint não estiver protegido.
 - ~~**O site inteiro ainda está atrás de login e de `Admin.Access`.**~~ As telas públicas saíram do `RequireAuth` (2026-11-26). **O gate de `Admin.Access` no `AuthProvider` continua**, agora só protegendo o painel em `/painel`: o login ainda recusa o jogador comum. Ele sai quando a conta do jogador for construída, e só então o botão "Entrar" entra no cabeçalho do site.
 - ~~**Marca provisória.**~~ Paleta e fontes da direção Arena escolhidas pelo dono (2026-11-26). **O `favicon.svg` e o "G" da sidebar do painel ainda são do esqueleto.**
-- **Dados de mock nas telas públicas.** Tudo o que `pages/home`, `pages/jogador` e `pages/ao-vivo` mostram vem de `services/mocks.ts`, inclusive "Atualizado há 3 minutos" e o selo "Ao vivo". Imagens de campeão, item e runa ainda são placeholders.
+- **Dados de mock nas telas públicas.** Tudo o que `pages/home`, `pages/jogador` e `pages/ao-vivo` mostram vem de `services/mocks.ts`, inclusive "Atualizado há 3 minutos" e o selo "Ao vivo". As imagens já são reais (Data Dragon e emblemas oficiais da Riot); os dados por trás delas, não.
 - **`sed -i` e o Vite no Windows.** Editar um arquivo com `sed -i` (que troca o arquivo em vez de reescrevê-lo) faz o observador do Vite perder o arquivo: a tela continua com o código antigo até reiniciar o `npm run dev`.
 - **Access token de 15 minutos.** Qualquer coisa que contorne o `auth-interceptor` derruba o usuário no meio do trabalho.
 - Não existe revogação imediata de sessão: desligar um usuário no backend **não** derruba o access token dele por até 15 minutos.
