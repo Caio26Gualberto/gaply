@@ -1,0 +1,11 @@
+{
+  "title": "Perfil",
+  "description": "Gerencie suas informações de conta",
+  "nameLabel": "Nome",
+  "namePlaceholder": "Seu nome",
+  "emailLabel": "E-mail",
+  "roleLabel": "Perfil de acesso",
+  "validation": {
+    "nameLength": "O nome deve ter entre 2 e 100 caracteres"
+  }
+}

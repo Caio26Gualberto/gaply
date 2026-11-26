@@ -1,0 +1,30 @@
+{
+  "section": "Items",
+  "list": {
+    "title": "Items",
+    "description": "Records created by users",
+    "searchPlaceholder": "Search by name",
+    "statusAll": "All statuses",
+    "from": "From",
+    "to": "To",
+    "archive": "Archive",
+    "archiveTitle": "Archive item",
+    "archiveMessage": "Archive \"{{name}}\"? Its owner will no longer be able to edit it.",
+    "delete": "Delete",
+    "deleteTitle": "Delete item",
+    "deleteMessage": "Delete \"{{name}}\"? The record leaves the lists but stays in the audit trail.",
+    "cols": {
+      "id": "ID",
+      "name": "Name",
+      "owner": "Owner",
+      "status": "Status",
+      "expiresAt": "Expires on",
+      "createdAt": "Created on"
+    }
+  },
+  "status": {
+    "draft": "Draft",
+    "active": "Active",
+    "archived": "Archived"
+  }
+}

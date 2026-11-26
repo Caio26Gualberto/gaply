@@ -1,0 +1,8 @@
+{
+  "title": "Set your password",
+  "subtitle": "Welcome, {{name}}! Choose a password to access Gaply.",
+  "newPassword": "New password",
+  "confirmPassword": "Confirm new password",
+  "mismatch": "The passwords do not match",
+  "submit": "Save and sign in"
+}

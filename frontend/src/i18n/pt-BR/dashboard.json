@@ -1,0 +1,6 @@
+{
+  "title": "Início",
+  "description": "Ponto de partida do Gaply. A busca de jogador entra aqui.",
+  "welcome": "Olá, {{name}}",
+  "hint": "Use o menu ao lado. A seção Itens é a feature de referência para copiar."
+}

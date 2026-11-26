@@ -1,0 +1,30 @@
+{
+  "section": "Itens",
+  "list": {
+    "title": "Itens",
+    "description": "Registros criados pelos usuários",
+    "searchPlaceholder": "Buscar por nome",
+    "statusAll": "Todos os status",
+    "from": "De",
+    "to": "Até",
+    "archive": "Arquivar",
+    "archiveTitle": "Arquivar item",
+    "archiveMessage": "Arquivar \"{{name}}\"? O dono deixa de poder editá-lo.",
+    "delete": "Excluir",
+    "deleteTitle": "Excluir item",
+    "deleteMessage": "Excluir \"{{name}}\"? O registro sai das listas, mas continua na auditoria.",
+    "cols": {
+      "id": "ID",
+      "name": "Nome",
+      "owner": "Dono",
+      "status": "Status",
+      "expiresAt": "Vence em",
+      "createdAt": "Criado em"
+    }
+  },
+  "status": {
+    "draft": "Rascunho",
+    "active": "Ativo",
+    "archived": "Arquivado"
+  }
+}

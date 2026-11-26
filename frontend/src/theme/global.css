@@ -1,0 +1,129 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  --radius: 0.625rem;
+
+  --background: #f4f6f8;
+  --foreground: #16232e;
+  --card: #ffffff;
+  --card-foreground: #16232e;
+  --popover: #ffffff;
+  --popover-foreground: #16232e;
+  --primary: #0074bd;
+  --primary-foreground: #ffffff;
+  --secondary: #e0f4fd;
+  --secondary-foreground: #0064a7;
+  --muted: #eaeef2;
+  --muted-foreground: #65758a;
+  --accent: #eaeef2;
+  --accent-foreground: #16232e;
+  --destructive: #d92d20;
+  --success: #008a5e;
+  --warning: #a15c07;
+  --info: #0074bd;
+  --border: #e3e8ee;
+  --input: #d5dce4;
+  --ring: #05aff2;
+
+  --brand-from: #05aff2;
+  --brand-to: #04d99d;
+  --on-brand: #ffffff;
+}
+
+.dark {
+  --background: #101519;
+  --foreground: #e6edf3;
+  --card: #181f25;
+  --card-foreground: #e6edf3;
+  --popover: #181f25;
+  --popover-foreground: #e6edf3;
+  --primary: #4aa6eb;
+  --primary-foreground: #101519;
+  --secondary: #17303f;
+  --secondary-foreground: #a1d2f5;
+  --muted: #232e38;
+  --muted-foreground: #8fa1b3;
+  --accent: #232e38;
+  --accent-foreground: #e6edf3;
+  --destructive: #f97066;
+  --success: #2ade9a;
+  --warning: #fdb022;
+  --info: #6fbaf0;
+  --border: #2a343d;
+  --input: #34414c;
+  --ring: #05aff2;
+}
+
+@theme inline {
+  --font-sans:
+    'Plus Jakarta Sans Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-info: var(--info);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-on-brand: var(--on-brand);
+}
+
+@utility bg-brand-gradient {
+  background-image: linear-gradient(135deg, var(--brand-from), var(--brand-to));
+}
+
+@utility bg-brand-rail {
+  background-image: linear-gradient(180deg, var(--brand-from), var(--brand-to));
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+  }
+
+  table {
+    font-variant-numeric: tabular-nums;
+  }
+
+  h1 {
+    @apply text-3xl leading-tight font-extrabold;
+  }
+
+  h2 {
+    @apply text-2xl leading-tight font-extrabold;
+  }
+
+  h3 {
+    @apply text-xl leading-snug font-extrabold;
+  }
+
+  h4 {
+    @apply text-[1.0625rem] leading-snug font-extrabold;
+  }
+}

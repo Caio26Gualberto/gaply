@@ -1,0 +1,10 @@
+{
+  "title": "Change password",
+  "subtitle": "Choose a new password for your account",
+  "currentPassword": "Current password",
+  "newPassword": "New password",
+  "confirmPassword": "Confirm new password",
+  "sameAsCurrent": "The new password must be different from the current one",
+  "mismatch": "The passwords do not match",
+  "submit": "Save new password"
+}

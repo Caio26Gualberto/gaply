@@ -1,0 +1,10 @@
+{
+  "title": "Trocar senha",
+  "subtitle": "Escolha uma nova senha para a sua conta",
+  "currentPassword": "Senha atual",
+  "newPassword": "Nova senha",
+  "confirmPassword": "Confirmar nova senha",
+  "sameAsCurrent": "A nova senha deve ser diferente da atual",
+  "mismatch": "As senhas não conferem",
+  "submit": "Salvar nova senha"
+}

@@ -1,0 +1,7 @@
+namespace Gaply.Domain.Enums.Jobs
+{
+    public enum EBackgroundJobType
+    {
+        ItemsSnapshot = 0,
+    }
+}

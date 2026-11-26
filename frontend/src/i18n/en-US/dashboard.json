@@ -1,0 +1,6 @@
+{
+  "title": "Home",
+  "description": "Gaply's starting point. Player search goes here.",
+  "welcome": "Hi, {{name}}",
+  "hint": "Use the side menu. The Items section is the reference feature to copy."
+}

@@ -1,0 +1,8 @@
+{
+  "title": "Defina sua senha",
+  "subtitle": "Boas-vindas, {{name}}! Escolha uma senha para acessar o Gaply.",
+  "newPassword": "Nova senha",
+  "confirmPassword": "Confirmar nova senha",
+  "mismatch": "As senhas não conferem",
+  "submit": "Salvar e entrar"
+}

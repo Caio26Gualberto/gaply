@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src\Gaply.Workers\Gaply.Workers.csproj" />
+    <Project Path="src\Gaply.Api\Gaply.Api.csproj" />
+    <Project Path="src\Gaply.Application\Gaply.Application.csproj" />
+    <Project Path="src\Gaply.Domain\Gaply.Domain.csproj" />
+    <Project Path="src\Gaply.Infra.Data\Gaply.Infra.Data.csproj" />
+    <Project Path="src\Gaply.Infra.IoC\Gaply.Infra.IoC.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,72 @@
+{
+  "appName": "Gaply",
+  "actions": {
+    "confirm": "Confirmar",
+    "cancel": "Cancelar",
+    "save": "Salvar",
+    "close": "Fechar",
+    "logout": "Sair",
+    "retry": "Tentar novamente"
+  },
+  "validation": {
+    "required": "Campo obrigatório",
+    "invalidEmail": "Informe um e-mail válido",
+    "passwordTooShort": "A senha deve ter ao menos 6 caracteres"
+  },
+  "field": {
+    "showPassword": "Mostrar senha",
+    "hidePassword": "Ocultar senha"
+  },
+  "table": {
+    "empty": "Nenhum registro encontrado",
+    "error": "Não foi possível carregar os dados",
+    "loading": "Carregando...",
+    "export": {
+      "menu": "Mais opções",
+      "label": "Exportar esta página",
+      "excel": "Excel (.xlsx)",
+      "csv": "CSV (.csv)",
+      "sheetName": "Dados"
+    }
+  },
+  "pagination": {
+    "label": "Paginação",
+    "perPage": "Itens por página",
+    "range": "{{first}}–{{last}} de {{total}}",
+    "previous": "Página anterior",
+    "next": "Próxima página"
+  },
+  "dateInput": {
+    "placeholder": "dd/mm/aaaa",
+    "clear": "Limpar data"
+  },
+  "roles": {
+    "Admin": "Administrador",
+    "User": "Jogador"
+  },
+  "nav": {
+    "dashboard": "Início",
+    "menu": "Menu",
+    "toggleSidebar": "Abrir menu",
+    "collapseSidebar": "Recolher menu",
+    "expandSidebar": "Expandir menu"
+  },
+  "theme": {
+    "label": "Tema",
+    "light": "Claro",
+    "dark": "Escuro",
+    "system": "Do sistema"
+  },
+  "language": {
+    "label": "Idioma",
+    "pt-BR": "Português (Brasil)",
+    "en-US": "English (US)"
+  },
+  "userMenu": {
+    "open": "Abrir menu da conta de {{name}}",
+    "profile": "Perfil"
+  },
+  "confirm": {
+    "title": "Confirmar ação"
+  }
+}

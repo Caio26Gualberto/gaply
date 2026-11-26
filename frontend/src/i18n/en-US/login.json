@@ -1,0 +1,9 @@
+{
+  "title": "Sign in",
+  "subtitle": "Access your Gaply account",
+  "emailLabel": "Email",
+  "emailPlaceholder": "you@example.com",
+  "passwordLabel": "Password",
+  "passwordPlaceholder": "Your password",
+  "submit": "Sign in"
+}

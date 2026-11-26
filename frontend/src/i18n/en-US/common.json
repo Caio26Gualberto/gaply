@@ -1,0 +1,72 @@
+{
+  "appName": "Gaply",
+  "actions": {
+    "confirm": "Confirm",
+    "cancel": "Cancel",
+    "save": "Save",
+    "close": "Close",
+    "logout": "Sign out",
+    "retry": "Try again"
+  },
+  "validation": {
+    "required": "Required field",
+    "invalidEmail": "Enter a valid email",
+    "passwordTooShort": "The password must have at least 6 characters"
+  },
+  "field": {
+    "showPassword": "Show password",
+    "hidePassword": "Hide password"
+  },
+  "table": {
+    "empty": "No records found",
+    "error": "Could not load the data",
+    "loading": "Loading...",
+    "export": {
+      "menu": "More options",
+      "label": "Export this page",
+      "excel": "Excel (.xlsx)",
+      "csv": "CSV (.csv)",
+      "sheetName": "Data"
+    }
+  },
+  "pagination": {
+    "label": "Pagination",
+    "perPage": "Items per page",
+    "range": "{{first}}–{{last}} of {{total}}",
+    "previous": "Previous page",
+    "next": "Next page"
+  },
+  "dateInput": {
+    "placeholder": "mm/dd/yyyy",
+    "clear": "Clear date"
+  },
+  "roles": {
+    "Admin": "Administrator",
+    "User": "Player"
+  },
+  "nav": {
+    "dashboard": "Home",
+    "menu": "Menu",
+    "toggleSidebar": "Open menu",
+    "collapseSidebar": "Collapse menu",
+    "expandSidebar": "Expand menu"
+  },
+  "theme": {
+    "label": "Theme",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System"
+  },
+  "language": {
+    "label": "Language",
+    "pt-BR": "Português (Brasil)",
+    "en-US": "English (US)"
+  },
+  "userMenu": {
+    "open": "Open the account menu for {{name}}",
+    "profile": "Profile"
+  },
+  "confirm": {
+    "title": "Confirm action"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "title": "Profile",
+  "description": "Manage your account information",
+  "nameLabel": "Name",
+  "namePlaceholder": "Your name",
+  "emailLabel": "Email",
+  "roleLabel": "Access role",
+  "validation": {
+    "nameLength": "The name must have between 2 and 100 characters"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "title": "Entrar",
+  "subtitle": "Acesse a sua conta do Gaply",
+  "emailLabel": "E-mail",
+  "emailPlaceholder": "voce@exemplo.com",
+  "passwordLabel": "Senha",
+  "passwordPlaceholder": "Sua senha",
+  "submit": "Entrar"
+}

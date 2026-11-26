@@ -1,0 +1,16 @@
+# Build e dependências
+[Bb]in/
+[Oo]bj/
+node_modules/
+dist/
+.vs/
+.idea/
+
+# Segredos
+appsettings.Development.json
+.env
+.env.local
+
+# Sistema
+Thumbs.db
+.DS_Store

@@ -1,0 +1,14 @@
+using Gaply.Application.Abstractions.Authorization;
+using Gaply.Domain.Authorization;
+
+namespace Gaply.Application.Authorizations
+{
+    public class PermissionDefinitionProvider : IPermissionDefinitionProvider
+    {
+        public IReadOnlyList<PermissionGroupDefinition> GetGroups() => PermissionCatalog.GroupDefinitions;
+
+        public IReadOnlyList<PermissionDefinition> GetPermissions() => PermissionCatalog.All;
+
+        public bool Exists(string name) => PermissionCatalog.Exists(name);
+    }
+}
