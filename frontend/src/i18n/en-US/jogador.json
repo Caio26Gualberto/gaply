@@ -1,0 +1,148 @@
+{
+  "tier": {
+    "IRON": "Iron",
+    "BRONZE": "Bronze",
+    "SILVER": "Silver",
+    "GOLD": "Gold",
+    "PLATINUM": "Platinum",
+    "EMERALD": "Emerald",
+    "DIAMOND": "Diamond",
+    "MASTER": "Master",
+    "GRANDMASTER": "Grandmaster",
+    "CHALLENGER": "Challenger"
+  },
+  "tierShort": {
+    "IRON": "I",
+    "BRONZE": "B",
+    "SILVER": "S",
+    "GOLD": "G",
+    "PLATINUM": "P",
+    "EMERALD": "E",
+    "DIAMOND": "D",
+    "MASTER": "M",
+    "GRANDMASTER": "GM",
+    "CHALLENGER": "C"
+  },
+  "rankedQueue": {
+    "RANKED_SOLO_5x5": "Solo/Duo",
+    "RANKED_FLEX_SR": "Flex"
+  },
+  "queue": {
+    "420": "Solo/Duo",
+    "440": "Flex",
+    "450": "ARAM",
+    "400": "Normal",
+    "490": "Quickplay",
+    "other": "Other queue"
+  },
+  "position": {
+    "TOP": "Top",
+    "JUNGLE": "Jungle",
+    "MIDDLE": "Mid",
+    "BOTTOM": "Bot",
+    "UTILITY": "Support"
+  },
+  "multiKill": {
+    "double": "Double kill",
+    "triple": "Triple kill",
+    "quadra": "Quadra kill",
+    "penta": "Penta kill"
+  },
+  "kda": {
+    "perfect": "Perfect KDA",
+    "ratio": "{{value}} KDA"
+  },
+  "lp": "{{value}} LP",
+  "winsLosses": "{{wins}}W {{losses}}L",
+  "unranked": "Unranked",
+  "level": "Level",
+  "updated": "Updated {{when}}",
+  "refresh": "Update",
+  "items": "Items",
+  "result": {
+    "win": "Victory",
+    "loss": "Defeat",
+    "winUpper": "VICTORY",
+    "lossUpper": "DEFEAT"
+  },
+  "csPerMin": "CS ({{value}})",
+  "csShort": "{{value}} CS",
+  "killParticipation": "KP",
+  "damageValue": "{{value}} damage",
+  "goldDiffEnd": "gold at end",
+  "team": {
+    "blue": "Blue team",
+    "red": "Red team"
+  },
+  "teamStats": {
+    "kills": "Kills",
+    "gold": "Gold",
+    "towers": "Towers",
+    "dragons": "Dragons",
+    "barons": "Barons"
+  },
+  "detail": {
+    "label": "Match detail",
+    "scoreboard": "Scoreboard",
+    "timeline": "Timeline",
+    "expand": "Show match details",
+    "collapse": "Hide match details"
+  },
+  "timeline": {
+    "failed": "Couldn't load this match's timeline.",
+    "goldTitle": "Blue team gold lead",
+    "goldHint": "Above the line: blue ahead · below: red",
+    "goldChartLabel": "Gold difference per minute over {{minutes}} minutes; ended at {{value}} for the blue team",
+    "eventsTitle": "Objectives and key moments",
+    "event": {
+      "FIRST_BLOOD": "First blood — {{team}}",
+      "DRAGON": "Dragon — {{team}}",
+      "HERALD": "Rift Herald — {{team}}",
+      "TOWER": "Tower destroyed — {{team}}",
+      "BARON": "Baron — {{team}}",
+      "NEXUS": "Nexus destroyed — {{team}}"
+    }
+  },
+  "summary": {
+    "title_one": "Last game",
+    "title_other": "Last {{count}} games",
+    "wins_one": "{{count}}W",
+    "wins_other": "{{count}}W",
+    "losses_one": "{{count}}L",
+    "losses_other": "{{count}}L",
+    "streakLabel": "{{wins}} wins and {{losses}} losses, newest to oldest",
+    "kda": "Average KDA",
+    "positions": "Role"
+  },
+  "filter": {
+    "label": "Filter by queue",
+    "all": "All"
+  },
+  "matches": {
+    "empty": "No matches found in this queue.",
+    "loadMore": "Load more matches"
+  },
+  "champions": {
+    "scope": "Champions played in the last 20 games.",
+    "games_one": "{{count}} game",
+    "games_other": "{{count}} games"
+  },
+  "mastery": {
+    "level": "Level {{level}}",
+    "points": "{{points}} pts"
+  },
+  "tabs": {
+    "label": "Profile sections",
+    "matches": "Matches",
+    "champions": "Champions",
+    "mastery": "Mastery"
+  },
+  "live": {
+    "badge": "Live · {{time}}"
+  },
+  "notFound": {
+    "title": "Player not found",
+    "description": "We couldn't find {{riotId}} on this server. Check the name, tag and server.",
+    "back": "Back to search"
+  }
+}

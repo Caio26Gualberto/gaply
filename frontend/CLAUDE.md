@@ -8,7 +8,7 @@
 
 **O que não é:** não cobre outros jogos da Riot (TFT, Valorant, LoR, Wild Rift), não tem tier list nem builds agregadas, não é app de overlay no jogo e não tem recurso pago.
 
-**Fase atual:** esqueleto criado. O que existe ainda é a moldura de referência (login, perfil, `Items`), toda atrás de login; a primeira feature real é a home pública com a busca de jogador. Marca, paleta e tipografia atuais são provisórias: são decisão do dono.
+**Fase atual:** as quatro telas públicas (home com busca, perfil com histórico, detalhe da partida e partida ao vivo) existem com dados de **mock**, no visual escolhido pelo dono (direção "Arena"). Cada mock sai quando o endpoint da API correspondente for ligado. A moldura de referência do esqueleto (login, perfil da conta, `Items`) continua atrás de login, em `/painel`.
 
 ## Como trabalhar neste repositório
 
@@ -22,6 +22,7 @@ As **decisões por tela** vivem em `.claude/rules/`, com front matter `paths:`, 
 |---|---|
 | `.claude/rules/items.md` | a tela de referência: listagem paginada, filtros, ações por capacidade |
 | `.claude/rules/conta-e-senha.md` | login, as duas telas de senha, perfil, contas de dev |
+| `.claude/rules/site-publico.md` | home, perfil do jogador, detalhe da partida, ao vivo: desenho escolhido, rotas públicas, busca, mocks |
 
 **Rule nova entra nesta tabela no mesmo commit.**
 
@@ -41,7 +42,7 @@ Vite · React 19 · TypeScript · shadcn/ui + Tailwind CSS v4. A lib de UI foi e
 | `react-router-dom` | Rotas e guardas |
 | `i18next` + `react-i18next` | Tradução (pt-BR e en-US) |
 | `lucide-react` | Ícones |
-| `@fontsource-variable/plus-jakarta-sans` | Fonte auto-hospedada — **sem CDN externo** |
+| `@fontsource-variable/inter` + `@fontsource/chakra-petch` | Fontes auto-hospedadas (texto e títulos) — **sem CDN externo** |
 | `exceljs` | Exportação da página atual da tabela |
 
 Comandos: `npm run dev` (porta 5173), `npm run build`, `npm run lint` (oxlint), `npm run typecheck`, `npm run preview`.
@@ -102,9 +103,13 @@ src/
     app-page-header/
     app-stat-card/
     app-status-badge/
+    app-riot-id-search/    # busca por Riot ID + servidor + buscas recentes
+    app-champion-icon/     # ícone de campeão (placeholder até o Data Dragon)
   layout/
     nav-config.tsx         # FONTE ÚNICA de rota + menu (seções, itens, ícone, permissão, element)
-    app-shell.tsx          # header + sidebar + Outlet
+    app-shell.tsx          # header + sidebar + Outlet (painel, atrás de login)
+    site-shell.tsx         # cabeçalho + rodapé do site público
+    site-routes.ts         # caminhos e construtores das rotas públicas
     nav-menu.tsx           # renderiza nav-config, filtrado por permissão
     user-menu.tsx          # conta: perfil, tema, idioma e sair (rodapé da sidebar)
     use-navbar-collapsed.ts# estado retrátil persistido + atalho [
@@ -147,7 +152,7 @@ Rota e item de menu **nascem do mesmo lugar**: `layout/nav-config.tsx`. Ele expo
 - `app.tsx` mapeia `navSections` + `hiddenRoutes` em `<Route>`, cada uma em `<RequireAuth permission={item.permission ?? section.permission}>`.
 - `nav-menu.tsx` mapeia `navSections`, escondendo o item ou a seção inteira se a pessoa não tem a permissão.
 
-**Nunca adicione uma rota direto no `app.tsx` nem um item direto no `nav-menu`.** As únicas exceções são as telas **fora do shell**: `/login` e `/definir-senha` — não têm moldura, logo não têm menu para divergir da rota.
+**Nunca adicione uma rota direto no `app.tsx` nem um item direto no `nav-menu`.** As únicas exceções são as telas **fora do shell**: `/login` e `/definir-senha` — não têm moldura, logo não têm menu para divergir da rota. As telas públicas (`publicRoutes`, também no `nav-config.tsx`) são montadas no `SiteShell`, sem `RequireAuth` e sem menu (ver `.claude/rules/site-publico.md`).
 
 **Criação é rota própria, não modal** (`/items/novo`); detalhe/edição vai em `hiddenRoutes`; o item pai declara `subRoutes` para o menu continuar marcado.
 
@@ -229,9 +234,9 @@ O degradê de marca (`bg-brand-gradient`, e `bg-brand-rail` no trilho do item at
 
 ### Tipografia e tema
 
-Uma fonte, importada uma vez no `main.tsx`, auto-hospedada. A escala de títulos está na camada base do `global.css` (`h1` a `h4`) — usar a tag certa, não sobrescrever `text-*` em tela. Tabela usa `tabular-nums`.
+Duas fontes, importadas uma vez no `main.tsx`, auto-hospedadas: **Inter** (`font-sans`, texto) e **Chakra Petch** (`font-display`, títulos, rótulos em caixa alta e números de destaque). A escala de títulos está na camada base do `global.css` (`h1` a `h4`, já em `font-display`). Tabela usa `tabular-nums`.
 
-Tema claro, escuro ou do sistema (padrão), guardado em `localStorage` (`app-color-scheme`) por `theme/color-scheme.ts`; a classe `dark` no `<html>` é o que troca os tokens. 🔴 O script que aplica o tema **antes do primeiro paint** vive no `<head>` do `index.html` e lê a mesma chave. Mexeu na chave ou no padrão? Mude lá também, senão a página pisca. O mesmo bloco aplica o `lang` do idioma escolhido.
+Tema claro, escuro (padrão) ou do sistema, guardado em `localStorage` (`app-color-scheme`) por `theme/color-scheme.ts`; a classe `dark` no `<html>` é o que troca os tokens. 🔴 O script que aplica o tema **antes do primeiro paint** vive no `<head>` do `index.html` e lê a mesma chave. Mexeu na chave ou no padrão? Mude lá também, senão a página pisca. O mesmo bloco aplica o `lang` do idioma escolhido.
 
 ### Componentes
 
@@ -308,8 +313,10 @@ A página **não trata o erro**: o toast já saiu do `base-service`; o hook só 
 ## Armadilhas conhecidas
 
 - **O gate de papel não é controle de acesso** — é enfeite se o endpoint não estiver protegido.
-- **O site inteiro ainda está atrás de login e de `Admin.Access`.** É herança do esqueleto de painel e contradiz o escopo do Gaply (núcleo público, jogador comum com conta opcional). Enquanto a home pública não existir: todas as rotas passam por `RequireAuth`, o `AuthProvider` desloga quem não tem `Admin.Access`, e só a conta do seed entra. A primeira feature real tira as rotas públicas de dentro do `RequireAuth` e remove esse gate.
-- **Marca provisória.** A paleta, a fonte, o "G" da sidebar e o `favicon.svg` vieram do esqueleto e são só um ponto de partida; a identidade do Gaply é decisão do dono.
+- ~~**O site inteiro ainda está atrás de login e de `Admin.Access`.**~~ As telas públicas saíram do `RequireAuth` (2026-11-26). **O gate de `Admin.Access` no `AuthProvider` continua**, agora só protegendo o painel em `/painel`: o login ainda recusa o jogador comum. Ele sai quando a conta do jogador for construída, e só então o botão "Entrar" entra no cabeçalho do site.
+- ~~**Marca provisória.**~~ Paleta e fontes da direção Arena escolhidas pelo dono (2026-11-26). **O `favicon.svg` e o "G" da sidebar do painel ainda são do esqueleto.**
+- **Dados de mock nas telas públicas.** Tudo o que `pages/home`, `pages/jogador` e `pages/ao-vivo` mostram vem de `services/mocks.ts`, inclusive "Atualizado há 3 minutos" e o selo "Ao vivo". Imagens de campeão, item e runa ainda são placeholders.
+- **`sed -i` e o Vite no Windows.** Editar um arquivo com `sed -i` (que troca o arquivo em vez de reescrevê-lo) faz o observador do Vite perder o arquivo: a tela continua com o código antigo até reiniciar o `npm run dev`.
 - **Access token de 15 minutos.** Qualquer coisa que contorne o `auth-interceptor` derruba o usuário no meio do trabalho.
 - Não existe revogação imediata de sessão: desligar um usuário no backend **não** derruba o access token dele por até 15 minutos.
 - O CORS da API vem de `Cors:AllowedOrigins` (em dev libera só `http://localhost:5173`). Se o Vite subir em outra porta, toda request falha por CORS — a correção é acrescentar a origem lá.

@@ -4,66 +4,114 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  --radius: 0.625rem;
+  --radius: 0.25rem;
 
-  --background: #f4f6f8;
-  --foreground: #16232e;
+  --background: #f3f5f8;
+  --foreground: #0e1621;
   --card: #ffffff;
-  --card-foreground: #16232e;
+  --card-foreground: #0e1621;
   --popover: #ffffff;
-  --popover-foreground: #16232e;
-  --primary: #0074bd;
+  --popover-foreground: #0e1621;
+  --primary: #0a7ea4;
   --primary-foreground: #ffffff;
-  --secondary: #e0f4fd;
-  --secondary-foreground: #0064a7;
-  --muted: #eaeef2;
-  --muted-foreground: #65758a;
-  --accent: #eaeef2;
-  --accent-foreground: #16232e;
+  --secondary: #e6ecf2;
+  --secondary-foreground: #0e1621;
+  --muted: #e6ecf2;
+  --muted-foreground: #4e5d6e;
+  --subtle-foreground: #5d6b7b;
+  --accent: #dde5ee;
+  --accent-foreground: #0e1621;
   --destructive: #d92d20;
   --success: #008a5e;
   --warning: #a15c07;
-  --info: #0074bd;
-  --border: #e3e8ee;
-  --input: #d5dce4;
-  --ring: #05aff2;
+  --info: #0a7ea4;
+  --border: #d5dee8;
+  --input: #c3cfdb;
+  --ring: #0a7ea4;
 
-  --brand-from: #05aff2;
-  --brand-to: #04d99d;
+  --header: #ffffff;
+  --grid-line: #e3e9f0;
+
+  --win: #1f6fd1;
+  --loss: #c2560f;
+  --team-blue: #1f6fd1;
+  --team-red: #c2560f;
+  --highlight: #9a6b00;
+  --highlight-foreground: #ffffff;
+
+  --tier-iron: #6e6a62;
+  --tier-bronze: #8f5a35;
+  --tier-silver: #5e6e7d;
+  --tier-gold: #9a7410;
+  --tier-platinum: #1e8c85;
+  --tier-emerald: #12855a;
+  --tier-diamond: #2f6fd6;
+  --tier-master: #8a3fd1;
+  --tier-grandmaster: #c93434;
+  --tier-challenger: #a07e0c;
+
+  --brand-from: #0a7ea4;
+  --brand-to: #1f6fd1;
   --on-brand: #ffffff;
 }
 
 .dark {
-  --background: #101519;
-  --foreground: #e6edf3;
-  --card: #181f25;
-  --card-foreground: #e6edf3;
-  --popover: #181f25;
-  --popover-foreground: #e6edf3;
-  --primary: #4aa6eb;
-  --primary-foreground: #101519;
-  --secondary: #17303f;
-  --secondary-foreground: #a1d2f5;
-  --muted: #232e38;
-  --muted-foreground: #8fa1b3;
-  --accent: #232e38;
-  --accent-foreground: #e6edf3;
+  --background: #0a0e14;
+  --foreground: #e8eef5;
+  --card: #111824;
+  --card-foreground: #e8eef5;
+  --popover: #111824;
+  --popover-foreground: #e8eef5;
+  --primary: #3dd6f5;
+  --primary-foreground: #0a0e14;
+  --secondary: #16202e;
+  --secondary-foreground: #e8eef5;
+  --muted: #16202e;
+  --muted-foreground: #a9b6c6;
+  --subtle-foreground: #7f8ea1;
+  --accent: #1c2738;
+  --accent-foreground: #e8eef5;
   --destructive: #f97066;
   --success: #2ade9a;
   --warning: #fdb022;
   --info: #6fbaf0;
-  --border: #2a343d;
-  --input: #34414c;
-  --ring: #05aff2;
+  --border: #1c2533;
+  --input: #2a3a4f;
+  --ring: #3dd6f5;
+
+  --header: #0d121a;
+  --grid-line: #141c27;
+
+  --win: #5aa9ff;
+  --loss: #ff8a4c;
+  --team-blue: #5aa9ff;
+  --team-red: #ff8a4c;
+  --highlight: #f5c451;
+  --highlight-foreground: #0a0e14;
+
+  --tier-iron: #a19d94;
+  --tier-bronze: #c08a65;
+  --tier-silver: #b4c2cf;
+  --tier-gold: #e8c15a;
+  --tier-platinum: #4fc9c0;
+  --tier-emerald: #3fd69a;
+  --tier-diamond: #7fb5ff;
+  --tier-master: #c77dff;
+  --tier-grandmaster: #ff6b6b;
+  --tier-challenger: #f5d76e;
+
+  --brand-from: #3dd6f5;
+  --brand-to: #5aa9ff;
+  --on-brand: #0a0e14;
 }
 
 @theme inline {
-  --font-sans:
-    'Plus Jakarta Sans Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-sans: 'Inter Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Chakra Petch', 'Inter Variable', sans-serif;
 
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
+  --radius-sm: calc(var(--radius) - 2px);
+  --radius-md: var(--radius);
+  --radius-lg: calc(var(--radius) + 2px);
   --radius-xl: calc(var(--radius) + 4px);
 
   --color-background: var(--background);
@@ -78,6 +126,7 @@
   --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
+  --color-subtle-foreground: var(--subtle-foreground);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
@@ -88,6 +137,24 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-on-brand: var(--on-brand);
+  --color-header: var(--header);
+  --color-grid-line: var(--grid-line);
+  --color-win: var(--win);
+  --color-loss: var(--loss);
+  --color-team-blue: var(--team-blue);
+  --color-team-red: var(--team-red);
+  --color-highlight: var(--highlight);
+  --color-highlight-foreground: var(--highlight-foreground);
+  --color-tier-iron: var(--tier-iron);
+  --color-tier-bronze: var(--tier-bronze);
+  --color-tier-silver: var(--tier-silver);
+  --color-tier-gold: var(--tier-gold);
+  --color-tier-platinum: var(--tier-platinum);
+  --color-tier-emerald: var(--tier-emerald);
+  --color-tier-diamond: var(--tier-diamond);
+  --color-tier-master: var(--tier-master);
+  --color-tier-grandmaster: var(--tier-grandmaster);
+  --color-tier-challenger: var(--tier-challenger);
 }
 
 @utility bg-brand-gradient {
@@ -96,6 +163,21 @@
 
 @utility bg-brand-rail {
   background-image: linear-gradient(180deg, var(--brand-from), var(--brand-to));
+}
+
+@utility bg-grid {
+  background-image:
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+@utility clip-corner {
+  clip-path: polygon(18% 0, 100% 0, 100% 82%, 82% 100%, 0 100%, 0 18%);
+}
+
+@utility clip-hex {
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
 }
 
 @layer base {
@@ -112,18 +194,18 @@
   }
 
   h1 {
-    @apply text-3xl leading-tight font-extrabold;
+    @apply font-display text-3xl leading-tight font-bold;
   }
 
   h2 {
-    @apply text-2xl leading-tight font-extrabold;
+    @apply font-display text-2xl leading-tight font-bold;
   }
 
   h3 {
-    @apply text-xl leading-snug font-extrabold;
+    @apply font-display text-xl leading-snug font-bold;
   }
 
   h4 {
-    @apply text-[1.0625rem] leading-snug font-extrabold;
+    @apply font-display text-[1.0625rem] leading-snug font-bold;
   }
 }

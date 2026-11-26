@@ -1,0 +1,148 @@
+{
+  "tier": {
+    "IRON": "Ferro",
+    "BRONZE": "Bronze",
+    "SILVER": "Prata",
+    "GOLD": "Ouro",
+    "PLATINUM": "Platina",
+    "EMERALD": "Esmeralda",
+    "DIAMOND": "Diamante",
+    "MASTER": "Mestre",
+    "GRANDMASTER": "Grão-Mestre",
+    "CHALLENGER": "Desafiante"
+  },
+  "tierShort": {
+    "IRON": "F",
+    "BRONZE": "B",
+    "SILVER": "P",
+    "GOLD": "O",
+    "PLATINUM": "PL",
+    "EMERALD": "E",
+    "DIAMOND": "D",
+    "MASTER": "M",
+    "GRANDMASTER": "GM",
+    "CHALLENGER": "DS"
+  },
+  "rankedQueue": {
+    "RANKED_SOLO_5x5": "Solo/Duo",
+    "RANKED_FLEX_SR": "Flex"
+  },
+  "queue": {
+    "420": "Solo/Duo",
+    "440": "Flex",
+    "450": "ARAM",
+    "400": "Normal",
+    "490": "Partida rápida",
+    "other": "Outra fila"
+  },
+  "position": {
+    "TOP": "Topo",
+    "JUNGLE": "Selva",
+    "MIDDLE": "Meio",
+    "BOTTOM": "Atirador",
+    "UTILITY": "Suporte"
+  },
+  "multiKill": {
+    "double": "Double kill",
+    "triple": "Triple kill",
+    "quadra": "Quadra kill",
+    "penta": "Penta kill"
+  },
+  "kda": {
+    "perfect": "KDA perfeito",
+    "ratio": "{{value}} KDA"
+  },
+  "lp": "{{value}} PDL",
+  "winsLosses": "{{wins}}V {{losses}}D",
+  "unranked": "Sem classificação",
+  "level": "Nível",
+  "updated": "Atualizado {{when}}",
+  "refresh": "Atualizar",
+  "items": "Itens",
+  "result": {
+    "win": "Vitória",
+    "loss": "Derrota",
+    "winUpper": "VITÓRIA",
+    "lossUpper": "DERROTA"
+  },
+  "csPerMin": "CS ({{value}})",
+  "csShort": "{{value}} CS",
+  "killParticipation": "P/Kill",
+  "damageValue": "{{value}} de dano",
+  "goldDiffEnd": "ouro no fim",
+  "team": {
+    "blue": "Time azul",
+    "red": "Time vermelho"
+  },
+  "teamStats": {
+    "kills": "Abates",
+    "gold": "Ouro",
+    "towers": "Torres",
+    "dragons": "Dragões",
+    "barons": "Barões"
+  },
+  "detail": {
+    "label": "Detalhe da partida",
+    "scoreboard": "Placar",
+    "timeline": "Timeline",
+    "expand": "Ver detalhes da partida",
+    "collapse": "Recolher detalhes da partida"
+  },
+  "timeline": {
+    "failed": "Não foi possível carregar a timeline desta partida.",
+    "goldTitle": "Vantagem de ouro do time azul",
+    "goldHint": "Acima da linha: azul na frente · abaixo: vermelho",
+    "goldChartLabel": "Diferença de ouro por minuto ao longo de {{minutes}} minutos; terminou em {{value}} para o time azul",
+    "eventsTitle": "Objetivos e momentos",
+    "event": {
+      "FIRST_BLOOD": "Primeiro abate — {{team}}",
+      "DRAGON": "Dragão — {{team}}",
+      "HERALD": "Arauto do Vale — {{team}}",
+      "TOWER": "Torre destruída — {{team}}",
+      "BARON": "Barão — {{team}}",
+      "NEXUS": "Nexus destruído — {{team}}"
+    }
+  },
+  "summary": {
+    "title_one": "Última partida",
+    "title_other": "Últimas {{count}} partidas",
+    "wins_one": "{{count}}V",
+    "wins_other": "{{count}}V",
+    "losses_one": "{{count}}D",
+    "losses_other": "{{count}}D",
+    "streakLabel": "{{wins}} vitórias e {{losses}} derrotas, da mais recente à mais antiga",
+    "kda": "KDA médio",
+    "positions": "Posição"
+  },
+  "filter": {
+    "label": "Filtrar por fila",
+    "all": "Todas"
+  },
+  "matches": {
+    "empty": "Nenhuma partida encontrada nesta fila.",
+    "loadMore": "Carregar mais partidas"
+  },
+  "champions": {
+    "scope": "Campeões jogados nas últimas 20 partidas.",
+    "games_one": "{{count}} jogo",
+    "games_other": "{{count}} jogos"
+  },
+  "mastery": {
+    "level": "Nível {{level}}",
+    "points": "{{points}} pts"
+  },
+  "tabs": {
+    "label": "Seções do perfil",
+    "matches": "Partidas",
+    "champions": "Campeões",
+    "mastery": "Maestria"
+  },
+  "live": {
+    "badge": "Ao vivo · {{time}}"
+  },
+  "notFound": {
+    "title": "Jogador não encontrado",
+    "description": "Não achamos {{riotId}} neste servidor. Confira o nome, a tag e o servidor.",
+    "back": "Voltar para a busca"
+  }
+}

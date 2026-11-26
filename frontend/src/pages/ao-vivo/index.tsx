@@ -1,0 +1,206 @@
+import { ChevronLeft, Loader2, RefreshCw } from 'lucide-react'
+import { useCallback, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { Link, useParams } from 'react-router-dom'
+
+import { AppButton } from '../../components/app-button'
+import { AppChampionIcon } from '../../components/app-champion-icon'
+import { isRegion } from '../../components/app-riot-id-search'
+import type { Region } from '../../components/app-riot-id-search'
+import { usePolling } from '../../hooks/use-polling'
+import { playerPath } from '../../layout/site-routes'
+import { cn } from '../../lib/utils'
+import { KeystoneSlot, SpellSlots } from '../jogador/components/item-slots'
+import { useLoaded } from '../jogador/hooks/use-loaded'
+import {
+  formatDuration,
+  formatPercent,
+  positionLabel,
+  queueLabel,
+  rankLabel,
+  tierTextClass,
+  winRate,
+} from '../jogador/lol-format'
+import type { Position, TeamId } from '../jogador/services/jogador-service'
+import { getLiveGame } from './services/ao-vivo-service'
+import type { LiveParticipantDto } from './services/ao-vivo-service'
+
+const lanes: Position[] = ['TOP', 'JUNGLE', 'MIDDLE', 'BOTTOM', 'UTILITY']
+
+function Bans({ champions, align }: { champions: string[]; align: 'start' | 'end' }) {
+  const { t } = useTranslation('ao-vivo')
+  return (
+    <ul aria-label={t('bans')} className={cn('flex gap-1', align === 'end' && 'justify-end')}>
+      {champions.map((name) => (
+        <li key={name} className="relative">
+          <AppChampionIcon name={name} size="sm" />
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-[linear-gradient(135deg,transparent_48.5%,var(--loss)_48.5%,var(--loss)_51.5%,transparent_51.5%)]"
+          />
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+type SideProps = {
+  player: LiveParticipantDto
+  side: 'blue' | 'red'
+  region: Region
+  self: boolean
+}
+
+function Side({ player, side, region, self }: SideProps) {
+  const { t } = useTranslation(['ao-vivo', 'jogador'])
+  const mirrored = side === 'red'
+  const rank = player.rank
+
+  return (
+    <div
+      className={cn(
+        'flex items-center gap-3 px-3.5 py-3',
+        mirrored ? 'flex-row-reverse border-r-[3px] border-team-red text-right' : 'border-l-[3px] border-team-blue',
+        self && 'bg-primary/5',
+      )}
+    >
+      <AppChampionIcon name={player.championName} size="lg" />
+      <SpellSlots />
+      <KeystoneSlot />
+      <span className={cn('flex min-w-0 flex-1 flex-col', mirrored && 'items-end')}>
+        <Link
+          to={playerPath({ region, gameName: player.gameName, tagLine: player.tagLine })}
+          className={cn('max-w-full truncate text-sm font-semibold hover:underline', self ? 'text-primary' : 'text-foreground')}
+        >
+          {player.gameName}
+          <span className="font-normal text-subtle-foreground">#{player.tagLine}</span>
+        </Link>
+        <span className="text-xs text-muted-foreground">{player.championName}</span>
+      </span>
+      {rank ? (
+        <span className={cn('flex flex-col', mirrored ? 'items-start' : 'items-end')}>
+          <span className={cn('font-display text-sm font-bold', tierTextClass[rank.tier])}>
+            {rankLabel(t, rank.tier, rank.division)}
+          </span>
+          <span className="text-xs text-muted-foreground">
+            {t('jogador:lp', { value: rank.leaguePoints })} ·{' '}
+            <span className={winRate(rank.wins, rank.losses) >= 0.5 ? 'text-win' : 'text-loss'}>
+              {formatPercent(winRate(rank.wins, rank.losses))}
+            </span>
+          </span>
+        </span>
+      ) : (
+        <span className="text-xs text-muted-foreground">{t('jogador:unranked')}</span>
+      )}
+    </div>
+  )
+}
+
+export function AoVivoPage() {
+  const { t } = useTranslation(['ao-vivo', 'jogador'])
+  const params = useParams()
+  const region = isRegion(params.region) ? params.region : null
+  const gameName = params.gameName ?? ''
+  const tagLine = params.tagLine ?? ''
+  const [now, setNow] = useState(() => Date.now())
+
+  const loader = useCallback(
+    () => (region ? getLiveGame({ region, gameName, tagLine }) : Promise.reject(new Error('region'))),
+    [region, gameName, tagLine],
+  )
+  const { data: game, loading, reload } = useLoaded(loader)
+  usePolling(() => setNow(Date.now()), game ? 1000 : 0)
+
+  const backLink = region && (
+    <Link
+      to={playerPath({ region, gameName, tagLine })}
+      className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground"
+    >
+      <ChevronLeft className="size-4" aria-hidden="true" />
+      {t('back', { riotId: `${gameName} #${tagLine}` })}
+    </Link>
+  )
+
+  if (loading && !game) {
+    return (
+      <div className="grid min-h-[60vh] place-items-center text-muted-foreground" aria-busy="true">
+        <Loader2 className="size-7 animate-spin" />
+      </div>
+    )
+  }
+
+  if (!game || !region) {
+    return (
+      <div className="mx-auto flex min-h-[50vh] max-w-[640px] flex-col items-center justify-center gap-4 px-4 text-center">
+        <h1 className="text-3xl">{t('notInGame.title')}</h1>
+        <p className="text-muted-foreground">{t('notInGame.description', { riotId: `${gameName}#${tagLine}` })}</p>
+        {backLink}
+      </div>
+    )
+  }
+
+  const elapsed = Math.max(0, (now - new Date(game.gameStartTime).getTime()) / 1000)
+  const bansOf = (teamId: TeamId) => game.bans.filter((ban) => ban.teamId === teamId).map((ban) => ban.championName)
+  const selfPuuid = game.participants.find(
+    (p) => p.gameName.toLowerCase() === gameName.toLowerCase() && p.tagLine.toLowerCase() === tagLine.toLowerCase(),
+  )?.puuid
+
+  return (
+    <div className="mx-auto flex max-w-[1240px] flex-col gap-4 px-4 pt-6 pb-16 sm:px-6">
+      {backLink}
+
+      <section className="grid grid-cols-1 items-center gap-5 border bg-card px-5 py-4.5 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
+        <div className="flex flex-col gap-2">
+          <h2 className="font-display text-lg font-bold text-team-blue uppercase">{t('jogador:team.blue')}</h2>
+          <Bans champions={bansOf(100)} align="start" />
+        </div>
+
+        <div className="flex flex-col items-center gap-1 text-center">
+          <span className="flex items-center gap-2 border border-highlight px-2.5 py-1 font-display text-xs font-bold tracking-[0.08em] text-highlight uppercase">
+            <span aria-hidden="true" className="size-2 rounded-full bg-highlight motion-safe:animate-pulse" />
+            {t('live')}
+          </span>
+          <h1 className="text-4xl tabular-nums">
+            <span className="sr-only">{t('elapsed')} </span>
+            {formatDuration(elapsed)}
+          </h1>
+          <span className="text-[13px] text-muted-foreground">
+            {queueLabel(t, game.queueId)} · {t('map')}
+          </span>
+          <AppButton intent="ghost" size="sm" loading={loading} onClick={reload}>
+            {!loading && <RefreshCw aria-hidden="true" />}
+            {t('refresh')}
+          </AppButton>
+        </div>
+
+        <div className="flex flex-col gap-2 md:items-end">
+          <h2 className="font-display text-lg font-bold text-team-red uppercase">{t('jogador:team.red')}</h2>
+          <Bans champions={bansOf(200)} align="end" />
+        </div>
+      </section>
+
+      <div className="overflow-x-auto">
+        <div className="flex min-w-[980px] flex-col gap-1.5">
+          {lanes.map((lane) => {
+            const blue = game.participants.find((p) => p.teamId === 100 && p.inferredPosition === lane)
+            const red = game.participants.find((p) => p.teamId === 200 && p.inferredPosition === lane)
+            if (!blue || !red) return null
+            return (
+              <div key={lane} className="grid grid-cols-[minmax(0,1fr)_96px_minmax(0,1fr)] border bg-card">
+                <Side player={blue} side="blue" region={region} self={blue.puuid === selfPuuid} />
+                <div className="grid place-items-center border-x bg-header">
+                  <span className="font-display text-xs font-bold tracking-[0.14em] text-muted-foreground uppercase">
+                    {positionLabel(t, lane)}
+                  </span>
+                </div>
+                <Side player={red} side="red" region={region} self={red.puuid === selfPuuid} />
+              </div>
+            )
+          })}
+        </div>
+      </div>
+
+      <p className="text-xs text-subtle-foreground">{t('positionsInferred')}</p>
+    </div>
+  )
+}

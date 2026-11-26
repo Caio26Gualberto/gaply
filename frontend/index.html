@@ -9,8 +9,9 @@
       try {
         var storedScheme = window.localStorage.getItem('app-color-scheme')
         var dark =
-          storedScheme === 'dark' ||
-          (storedScheme !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches)
+          storedScheme === 'auto'
+            ? window.matchMedia('(prefers-color-scheme: dark)').matches
+            : storedScheme !== 'light'
         if (dark) document.documentElement.classList.add('dark')
       } catch (e) {}
 

@@ -4,7 +4,11 @@ import type { ReactNode } from 'react'
 
 import { Permissions } from '../auth/permissions'
 import type { Permission } from '../auth/permissions'
-import { changePasswordPath } from '../auth/routes'
+import { adminHomePath, changePasswordPath } from '../auth/routes'
+import { AoVivoPage } from '../pages/ao-vivo'
+import { HomePage } from '../pages/home'
+import { JogadorPage } from '../pages/jogador'
+import { homePath, liveGameRoutePattern, playerRoutePattern } from './site-routes'
 import { DashboardPage } from '../pages/dashboard'
 import { ItemsPage } from '../pages/items'
 import { PerfilPage } from '../pages/perfil'
@@ -36,7 +40,7 @@ export const navSections: NavSection[] = [
     icon: LayoutDashboard,
     standalone: true,
     items: [
-      { path: '/', labelKey: 'nav.dashboard', icon: LayoutDashboard, element: <DashboardPage /> },
+      { path: adminHomePath, labelKey: 'nav.dashboard', icon: LayoutDashboard, element: <DashboardPage /> },
     ],
   },
   {
@@ -51,7 +55,13 @@ export const navSections: NavSection[] = [
   },
 ]
 
-export const hiddenRoutes: { path: string; permission?: Permission; element: ReactNode }[] = [
+export const publicRoutes: { path: string; element: ReactNode }[] = [
+  { path: homePath, element: <HomePage /> },
+  { path: playerRoutePattern, element: <JogadorPage /> },
+  { path: liveGameRoutePattern, element: <AoVivoPage /> },
+]
+
+export const hiddenRoutes:{ path: string; permission?: Permission; element: ReactNode }[] = [
   { path: changePasswordPath, permission: Permissions.adminAccess, element: <TrocarSenhaPage /> },
   { path: '/perfil', permission: Permissions.adminAccess, element: <PerfilPage /> },
 ]

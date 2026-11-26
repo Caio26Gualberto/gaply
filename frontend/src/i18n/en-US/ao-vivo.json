@@ -1,0 +1,13 @@
+{
+  "live": "Live",
+  "elapsed": "Game time",
+  "map": "Summoner’s Rift",
+  "refresh": "Update",
+  "bans": "Bans",
+  "back": "Back to {{riotId}}'s profile",
+  "positionsInferred": "Each player's lane is estimated from their champion and summoner spells: the live game data doesn't include positions.",
+  "notInGame": {
+    "title": "Not in a game",
+    "description": "{{riotId}} isn't in a game right now."
+  }
+}

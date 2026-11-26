@@ -33,10 +33,10 @@ O seed da API cria `admin@gaply.local` (Admin), senha em `Seed:AdminPassword`, s
 
 ## Roteiro de verificação
 
-1. Abrir `/` sem sessão → redireciona para `/login`.
+1. Abrir `/painel` sem sessão → redireciona para `/login`. (`/` é a home pública: não redireciona.)
 2. Enviar o login vazio → "Informe um e-mail válido" e "A senha deve ter ao menos 6 caracteres" abaixo dos campos, sem request.
 3. Senha errada → toast `E-mail ou senha inválidos`, formulário continua na tela.
-4. Login com a conta do seed → entra no shell; o menu da conta mostra nome e papel.
+4. Login com a conta do seed → entra no painel (`/painel`); o menu da conta mostra nome e papel.
 5. `/perfil` → trocar o nome → toast `Perfil atualizado` e o nome muda na sidebar.
 6. `/trocar-senha` com a nova igual à atual → erro no campo; com confirmação diferente → "As senhas não conferem".
 7. "Sair" no menu da conta → volta para `/login`.

@@ -1,0 +1,13 @@
+{
+  "live": "Ao vivo",
+  "elapsed": "Tempo de jogo",
+  "map": "Summoner’s Rift",
+  "refresh": "Atualizar",
+  "bans": "Banimentos",
+  "back": "Voltar ao perfil de {{riotId}}",
+  "positionsInferred": "A rota de cada jogador é estimada pelo campeão e pelos feitiços: a partida ao vivo não informa a posição.",
+  "notInGame": {
+    "title": "Fora de partida",
+    "description": "{{riotId}} não está em uma partida agora."
+  }
+}

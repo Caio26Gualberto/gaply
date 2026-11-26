@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { Navigate } from 'react-router-dom'
 
+import { adminHomePath } from '../../auth/routes'
 import { useAuth } from '../../auth/use-auth'
 import { Card } from '../../components/ui/card'
 import { LoginForm } from './components/login-form'
@@ -10,7 +11,7 @@ export function LoginPage() {
   const { status } = useAuth()
 
   if (status === 'authenticated') {
-    return <Navigate to="/" replace />
+    return <Navigate to={adminHomePath} replace />
   }
 
   return (

@@ -1,0 +1,15 @@
+{
+  "hero": {
+    "kicker": "Estatísticas de League of Legends",
+    "title": "Veja o elo, o histórico e a partida ao vivo de qualquer jogador",
+    "subtitle": "Digite o Riot ID no formato nome#tag. Sem cadastro."
+  },
+  "recent": {
+    "title": "Buscas recentes",
+    "empty": "Os jogadores que você buscar aparecem aqui.",
+    "remove": "Remover {{riotId}} das buscas recentes"
+  },
+  "rotation": {
+    "title": "Rotação grátis da semana"
+  }
+}

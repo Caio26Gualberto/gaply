@@ -55,7 +55,9 @@
     "label": "Tema",
     "light": "Claro",
     "dark": "Escuro",
-    "system": "Do sistema"
+    "system": "Do sistema",
+    "switchToLight": "Usar tema claro",
+    "switchToDark": "Usar tema escuro"
   },
   "language": {
     "label": "Idioma",
@@ -68,5 +70,77 @@
   },
   "confirm": {
     "title": "Confirmar ação"
+  },
+  "search": {
+    "label": "Riot ID",
+    "placeholder": "Nome#TAG",
+    "submit": "Buscar",
+    "invalid": "Use o formato Nome#TAG, por exemplo Kaito#BR1.",
+    "regionLabel": "Servidor: {{region}}"
+  },
+  "site": {
+    "legal": "Gaply não é endossado pela Riot Games e não reflete as opiniões da Riot Games nem de ninguém oficialmente envolvido na produção ou gestão das propriedades da Riot Games. Riot Games e todas as propriedades associadas são marcas comerciais ou marcas registradas da Riot Games, Inc."
+  },
+  "regions": {
+    "br": {
+      "short": "BR",
+      "name": "Brasil"
+    },
+    "na": {
+      "short": "NA",
+      "name": "América do Norte"
+    },
+    "lan": {
+      "short": "LAN",
+      "name": "América Latina Norte"
+    },
+    "las": {
+      "short": "LAS",
+      "name": "América Latina Sul"
+    },
+    "euw": {
+      "short": "EUW",
+      "name": "Europa Ocidental"
+    },
+    "eune": {
+      "short": "EUNE",
+      "name": "Europa Nórdica e Leste"
+    },
+    "tr": {
+      "short": "TR",
+      "name": "Turquia"
+    },
+    "ru": {
+      "short": "RU",
+      "name": "Rússia"
+    },
+    "me": {
+      "short": "ME",
+      "name": "Oriente Médio"
+    },
+    "kr": {
+      "short": "KR",
+      "name": "Coreia"
+    },
+    "jp": {
+      "short": "JP",
+      "name": "Japão"
+    },
+    "oce": {
+      "short": "OCE",
+      "name": "Oceania"
+    },
+    "sea": {
+      "short": "SEA",
+      "name": "Sudeste Asiático"
+    },
+    "tw": {
+      "short": "TW",
+      "name": "Taiwan"
+    },
+    "vn": {
+      "short": "VN",
+      "name": "Vietnã"
+    }
   }
 }

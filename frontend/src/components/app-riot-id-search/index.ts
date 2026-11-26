@@ -1,0 +1,5 @@
+export { AppRiotIdSearch } from './app-riot-id-search'
+export { addRecentSearch, removeRecentSearch, useRecentSearches } from './recent-searches'
+export type { RecentSearch } from './recent-searches'
+export { defaultRegion, isRegion, parseRiotId, regions } from './regions'
+export type { Region, RiotId } from './regions'

@@ -3,6 +3,7 @@ import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { Navigate, useNavigate } from 'react-router-dom'
 
+import { adminHomePath } from '../../auth/routes'
 import { useAuth } from '../../auth/use-auth'
 import { AppButton } from '../../components/app-button'
 import { AppPasswordField } from '../../components/app-field'
@@ -26,7 +27,7 @@ export function DefinirSenhaPage() {
   const errors = form.formState.errors
 
   if (user && !user.isNeededChangePassword) {
-    return <Navigate to="/" replace />
+    return <Navigate to={adminHomePath} replace />
   }
 
   async function submit(newPassword: string) {
@@ -34,7 +35,7 @@ export function DefinirSenhaPage() {
     try {
       await setInitialPassword(newPassword)
       await refreshUser()
-      navigate('/', { replace: true })
+      navigate(adminHomePath, { replace: true })
     } catch {
       form.reset()
     } finally {

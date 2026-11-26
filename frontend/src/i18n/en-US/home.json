@@ -1,0 +1,15 @@
+{
+  "hero": {
+    "kicker": "League of Legends stats",
+    "title": "See the rank, match history and live game of any player",
+    "subtitle": "Type the Riot ID as name#tag. No sign-up needed."
+  },
+  "recent": {
+    "title": "Recent searches",
+    "empty": "Players you search for show up here.",
+    "remove": "Remove {{riotId}} from recent searches"
+  },
+  "rotation": {
+    "title": "Free champion rotation"
+  }
+}

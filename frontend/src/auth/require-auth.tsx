@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import { Navigate, useLocation } from 'react-router-dom'
 
 import type { Permission } from './permissions'
-import { initialPasswordPath, loginPath } from './routes'
+import { adminHomePath, initialPasswordPath, loginPath } from './routes'
 import { useAuth } from './use-auth'
 
 type RequireAuthProps = {
@@ -32,7 +32,7 @@ export function RequireAuth({ children, permission }: RequireAuthProps) {
   }
 
   if (permission && !(access?.effectivePermissions.includes(permission) ?? false)) {
-    return <Navigate to="/" replace />
+    return <Navigate to={adminHomePath} replace />
   }
 
   return <>{children}</>

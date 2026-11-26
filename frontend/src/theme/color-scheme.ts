@@ -10,9 +10,9 @@ const systemDark = window.matchMedia('(prefers-color-scheme: dark)')
 function readStored(): ColorScheme {
   try {
     const stored = localStorage.getItem(colorSchemeStorageKey)
-    return stored === 'light' || stored === 'dark' ? stored : 'auto'
+    return stored === 'light' || stored === 'auto' ? stored : 'dark'
   } catch {
-    return 'auto'
+    return 'dark'
   }
 }
 
