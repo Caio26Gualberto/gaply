@@ -1,8 +1,10 @@
 import type { Region } from '../components/app-riot-id-search/regions'
 
 export const homePath = '/'
-export const playerRoutePattern = '/jogador/:region/:gameName/:tagLine'
-export const liveGameRoutePattern = '/jogador/:region/:gameName/:tagLine/ao-vivo'
+export const playerRoutePattern = '/player/:region/:riotId'
+export const liveGameRoutePattern = '/player/:region/:riotId/live'
+export const legacyPlayerRoutePattern = '/jogador/:region/:gameName/:tagLine'
+export const legacyLiveGameRoutePattern = '/jogador/:region/:gameName/:tagLine/ao-vivo'
 export const serverStatusRoot = '/status'
 export const serverStatusRoutePattern = '/status/:region'
 
@@ -17,9 +19,16 @@ type PlayerRef = {
 }
 
 export function playerPath({ region, gameName, tagLine }: PlayerRef) {
-  return `/jogador/${region}/${encodeURIComponent(gameName)}/${encodeURIComponent(tagLine)}`
+  return `/player/${region}/${encodeURIComponent(`${gameName}-${tagLine}`)}`
 }
 
 export function liveGamePath(player: PlayerRef) {
-  return `${playerPath(player)}/ao-vivo`
+  return `${playerPath(player)}/live`
+}
+
+export function parsePlayerSlug(riotId: string | undefined) {
+  const value = riotId ?? ''
+  const separator = value.lastIndexOf('-')
+  if (separator <= 0) return { gameName: value, tagLine: '' }
+  return { gameName: value.slice(0, separator), tagLine: value.slice(separator + 1) }
 }

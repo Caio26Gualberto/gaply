@@ -9,7 +9,7 @@ import { AppChampionIcon } from '../../components/app-champion-icon'
 import { isRegion } from '../../components/app-riot-id-search'
 import type { Region } from '../../components/app-riot-id-search'
 import { usePolling } from '../../hooks/use-polling'
-import { playerPath } from '../../layout/site-routes'
+import { parsePlayerSlug, playerPath } from '../../layout/site-routes'
 import { cn } from '../../lib/utils'
 import { RuneSlots, SpellSlots } from '../jogador/components/item-slots'
 import { PlayerTooltip } from '../jogador/components/player-tooltip'
@@ -158,8 +158,7 @@ export function AoVivoPage() {
   const { t } = useTranslation(['ao-vivo', 'jogador'])
   const params = useParams()
   const region = isRegion(params.region) ? params.region : null
-  const gameName = params.gameName ?? ''
-  const tagLine = params.tagLine ?? ''
+  const { gameName, tagLine } = parsePlayerSlug(params.riotId)
   const [now, setNow] = useState(() => Date.now())
   const [rankQueue, setRankQueue] = useState<RankQueue>('flex')
   const [switches, setSwitches] = useState(0)

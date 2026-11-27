@@ -8,7 +8,7 @@ import { ApiError, retryAfterSeconds } from '../../api/types'
 import { AppButton } from '../../components/app-button'
 import { isRegion, updateRecentSearch } from '../../components/app-riot-id-search'
 import type { Region } from '../../components/app-riot-id-search'
-import { homePath, liveGamePath } from '../../layout/site-routes'
+import { homePath, liveGamePath, parsePlayerSlug } from '../../layout/site-routes'
 import { ChampionsPanel } from './components/champions-panel'
 import { CubeSwitcher } from './components/cube-switcher'
 import { LiveBadge } from './components/live-badge'
@@ -30,8 +30,7 @@ const idPrefix = 'profile'
 export function JogadorPage() {
   const params = useParams()
   const region = isRegion(params.region) ? params.region : null
-  const gameName = params.gameName ?? ''
-  const tagLine = params.tagLine ?? ''
+  const { gameName, tagLine } = parsePlayerSlug(params.riotId)
 
   return (
     <PlayerView

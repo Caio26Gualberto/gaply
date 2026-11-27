@@ -28,9 +28,11 @@ Cores que significam coisas diferentes têm tokens diferentes, mesmo quando o va
 
 ## Rotas públicas ficam fora do `nav-config` de menu
 
-`/`, `/jogador/:region/:gameName/:tagLine`, `/jogador/:region/:gameName/:tagLine/ao-vivo` e `/status` / `/status/:region` vivem em `publicRoutes` (no `nav-config.tsx`), montadas dentro do `SiteShell` e **fora** do `RequireAuth`. O site público não tem menu lateral, então não existe item de menu para divergir da rota. Os caminhos são construídos só por `playerPath`/`liveGamePath` de `layout/site-routes.ts`.
+`/`, `/player/:region/:riotId`, `/player/:region/:riotId/live` e `/status` / `/status/:region` vivem em `publicRoutes` (no `nav-config.tsx`), montadas dentro do `SiteShell` e **fora** do `RequireAuth`. O site público não tem menu lateral, então não existe item de menu para divergir da rota. Os caminhos são construídos só por `playerPath`/`liveGamePath` de `layout/site-routes.ts`.
 
-O Riot ID vai na URL em dois segmentos (`nome`/`tag`) com `encodeURIComponent`: o nome pode ter espaço e caracteres não latinos. A região vai como código curto minúsculo (`br`, `euw`…), validado por `isRegion`.
+O Riot ID vai na URL num segmento só, `Nome-TAG` (ex.: `/player/br/Symbolic-Deat`), com `encodeURIComponent`: o nome pode ter espaço e caracteres não latinos. A leitura separa no **último** hífen (`parsePlayerSlug`), porque a tag da Riot só tem letras e números. O formato em inglês, com uma barra a menos, foi pedido pelo dono em 2026-11-27, entre `/player/…`, `/br/…` e `/p/…`. A região vai como código curto minúsculo (`br`, `euw`…), validado por `isRegion`.
+
+Os links antigos (`/jogador/:region/:nome/:tag` e `…/ao-vivo`) redirecionam para os novos (`LegacyPlayerRedirect`), para não quebrar link compartilhado. As buscas recentes guardam servidor, nome e tag, não a URL, então não precisaram migrar.
 
 O painel do esqueleto (dashboard, itens, perfil da conta) saiu de `/` para `/painel` (`adminHomePath`). O gate de `Admin.Access` continua valendo **só para o painel**.
 
@@ -140,7 +142,7 @@ Como está montado:
 
 1. `/` sem sessão → home pública, sem redirecionar para o login.
 2. Buscar `Kaito` (sem tag) → "Use o formato Nome#TAG…" abaixo do campo, sem navegar.
-3. Buscar `Kaito#BR1` → `/jogador/br/Kaito/BR1`; ao voltar à home, aparece em "Buscas recentes"; o X remove.
+3. Buscar `Kaito#BR1` → `/player/br/Kaito-BR1` (e `/jogador/br/Kaito/BR1` redireciona para lá); ao voltar à home, aparece em "Buscas recentes"; o X remove.
 4. Perfil → cartões de Solo/Duo e Flex, resumo de 20, 10 partidas e "Carregar mais"; clicar traz as restantes e o botão some.
 4a. Abas Campeões e Maestria → só o painel de cima troca, girando como um cubo para cima; os filtros e as partidas continuam no mesmo lugar e com a mesma partida expandida. Para ver o meio do giro, desacelere no console: `.cube-face-in,.cube-face-out{animation-duration:6s !important}`; com `80ms` dá para ver o esqueleto ficar na face nova até os dados chegarem.
 5. Filtro ARAM → só ARAM, lista recomeça.

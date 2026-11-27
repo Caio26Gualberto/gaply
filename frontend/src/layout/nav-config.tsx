@@ -9,8 +9,11 @@ import { AoVivoPage } from '../pages/ao-vivo'
 import { HomePage } from '../pages/home'
 import { JogadorPage } from '../pages/jogador'
 import { StatusPage } from '../pages/status'
+import { LegacyPlayerRedirect } from './legacy-player-redirect'
 import {
   homePath,
+  legacyLiveGameRoutePattern,
+  legacyPlayerRoutePattern,
   liveGameRoutePattern,
   playerRoutePattern,
   serverStatusRoot,
@@ -66,6 +69,8 @@ export const publicRoutes: { path: string; element: ReactNode }[] = [
   { path: homePath, element: <HomePage /> },
   { path: playerRoutePattern, element: <JogadorPage /> },
   { path: liveGameRoutePattern, element: <AoVivoPage /> },
+  { path: legacyPlayerRoutePattern, element: <LegacyPlayerRedirect /> },
+  { path: legacyLiveGameRoutePattern, element: <LegacyPlayerRedirect live /> },
   { path: serverStatusRoot, element: <StatusPage /> },
   { path: serverStatusRoutePattern, element: <StatusPage /> },
 ]

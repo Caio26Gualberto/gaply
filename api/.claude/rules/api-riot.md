@@ -316,7 +316,7 @@ Eventos (`LogContext.ServerStatus`), todos Info: `SERVER_INCIDENT_OPENED`, `SERV
 5. Com a chave, `GET /api/players/kr/Hide%20on%20bush/KR1` → 200 `PLAYER_FOUND` em ~2 s, com elo, e linha `PLAYER_CREATED`. Repetir com outra caixa (`hide%20ON%20bush/kr1`) → mesmo jogador, na hora, sem linha nova.
 6. Riot ID inexistente → 404 `PLAYER_NOT_FOUND`. O mesmo Riot ID em `euw` → 404 `PLAYER_NOT_IN_REGION`. `xx` como servidor → 400 `PLAYER_REGION_INVALID`; nome de 2 letras → 400 `PLAYER_RIOT_ID_INVALID`.
 7. `POST .../refresh` logo depois da primeira busca → 429 `PLAYER_REFRESH_COOLDOWN`, header `Retry-After` e `data.retryAfterSeconds` iguais. Depois de 2 min → 200 `PLAYER_REFRESHED` com `updatedAt` novo.
-8. No site, `/jogador/kr/Hide on bush/KR1` mostra o perfil real. "Atualizar" duas vezes seguidas: a primeira atualiza ("Atualizado este minuto"), a segunda mostra o aviso com os segundos. `/jogador/euw/...` e um nome inexistente mostram cada um o seu texto de "não encontrado".
+8. No site, `/player/kr/Hide on bush-KR1` mostra o perfil real. "Atualizar" duas vezes seguidas: a primeira atualiza ("Atualizado este minuto"), a segunda mostra o aviso com os segundos. `/player/euw/...` e um nome inexistente mostram cada um o seu texto de "não encontrado".
 9. Chave vencida → 503 `RIOT_KEY_REJECTED` e linha `RIOT_KEY_REJECTED`; no site, "dados da Riot indisponíveis" com "Tentar de novo".
 
 10. `GET .../matches?start=0` do mesmo jogador → 10 partidas, `hasMore: true`, em ~5 s na primeira vez e na hora depois. `start=10` e `start=20` continuam sem repetir. `queue=420` traz só Solo/Duo. `queue=450` de quem não joga ARAM → lista vazia, `hasMore: false`.
