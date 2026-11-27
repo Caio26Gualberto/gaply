@@ -216,8 +216,8 @@
     bottom: -40%;
     left: -50%;
     width: 30%;
-    background: linear-gradient(100deg, transparent, var(--sheen), transparent);
-    opacity: 0.3;
+    background: linear-gradient(100deg, transparent, color-mix(in srgb, var(--tier, var(--primary)) 75%, var(--sheen)), transparent);
+    opacity: 0.45;
     transform: skewX(-20deg);
     animation: card-sheen 1500ms 100ms ease-in-out infinite;
     pointer-events: none;
