@@ -31,9 +31,10 @@ Produção do Gaply, decidida pelo dono em 2026-11-27: **API numa instância Lig
 
 1. Chave SSH do deploy: `ssh-keygen -t ed25519 -f ~/.ssh/gaply_deploy -N ""`.
 2. Estado: `terraform -chdir=infra/bootstrap init` e `terraform -chdir=infra/bootstrap apply` (**aprovação do dono**).
-3. Tokens, só como variáveis de ambiente da sessão:
-   - `CLOUDFLARE_API_TOKEN`: token com "Zone: DNS: Edit" só da zona `gaply.online`.
-   - `TF_VAR_amplify_github_token`: token do GitHub com acesso ao repositório e permissão de webhooks, que o Amplify usa para ouvir os pushes. Ele fica no estado do Terraform (S3 criptografado).
+3. Tokens no arquivo `infra/main/secrets.auto.tfvars`, fora do Git (modelo em `secrets.auto.tfvars.example`). O dono cria esse arquivo no editor; o token não passa pelo chat nem por linha de comando.
+   - `cloudflare_api_token`: token com "Zone: DNS: Edit" só da zona `gaply.online`. Não fica no estado.
+   - `amplify_github_token`: token do GitHub com acesso ao repositório e permissão de webhooks, que o Amplify usa para ouvir os pushes. Ele fica no estado do Terraform (S3 criptografado).
+   - `export` com `!` no Claude Code não serve: cada comando abre um shell novo, e o comando aparece inteiro no histórico da sessão.
 4. `terraform -chdir=infra/main init`, depois `plan`; revisar; `apply` (**aprovação do dono**).
 5. Secrets do GitHub (ambiente `production`): `LIGHTSAIL_SSH_KEY` (o conteúdo de `~/.ssh/gaply_deploy`), `LIGHTSAIL_HOST` (saída `api_ip`), `POSTGRES_PASSWORD` e `JWT_SECRET` (ex.: `openssl rand -hex 32`), `RIOT_API_KEY`. Variável do repositório: `DEPLOY_ENABLED=true`.
 6. Primeiro deploy: `gh workflow run deploy.yml`.
@@ -45,6 +46,9 @@ Produção do Gaply, decidida pelo dono em 2026-11-27: **API numa instância Lig
 - **Desligar o deploy automático:** `DEPLOY_ENABLED=false`.
 
 ## Armadilhas conhecidas
+
+- **O `user_data` da Lightsail roda com `/bin/sh`, não com `bash`.** A Lightsail junta o script dela (que começa com `#!/bin/sh`) ao nosso, e o `#!/bin/bash` da nossa primeira linha é ignorado. Na primeira subida (2026-11-27), o `set -o pipefail` parou o script no começo, e a instância ficou sem Docker. `user-data.sh` tem que ser POSIX `sh` (`set -eu`); para conferir, rode `sh -n user-data.sh` num container Ubuntu. Mudar o script recria a instância (a Lightsail só o roda na criação); o IP fixo continua o mesmo.
+- **O token do Amplify precisa administrar webhooks.** Com um token clássico só com `read:packages`, o `CreateApp` falhou com 404 ao listar os webhooks do repositório. Clássico: `repo` e `admin:repo_hook`. Fine-grained: Contents leitura e Webhooks leitura e escrita, só no repositório `gaply`.
 
 - **`--target-runtime`, não `--runtime`.** No `dotnet ef migrations bundle`, `--runtime linux-x64` gera um executável **Windows** quando o comando roda no Windows (começa com `MZ`); quem escolhe o sistema do bundle é `--target-runtime`. Antes, `dotnet restore --runtime linux-x64`. Verificado em 2026-11-27 rodando o bundle num container Linux contra um banco descartável.
 - **O `AppDbContextFactory` procurava `../Gaply.Api` sempre.** Fora da pasta do projeto (no bundle, no servidor) isso dava `NullReferenceException`. Agora cai na pasta atual, e a conexão vem de `ConnectionStrings__DefaultConnection`.

@@ -22,3 +22,5 @@ Thumbs.db
 *.tfvars
 crash.log
 efbundle
+*.tfplan
+infra/main/plan.txt

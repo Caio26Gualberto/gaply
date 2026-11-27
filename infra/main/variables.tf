@@ -33,6 +33,11 @@ variable "amplify_github_token" {
   sensitive = true
 }
 
+variable "cloudflare_api_token" {
+  type      = string
+  sensitive = true
+}
+
 variable "ssh_public_key_path" {
   type    = string
   default = "~/.ssh/gaply_deploy.pub"
