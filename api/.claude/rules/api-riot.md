@@ -257,6 +257,28 @@ Evento: `MATCHES_PURGED` (Info, `LogContext.Matches`), com quantas partidas o jo
 
 Eventos: nenhum. Ao vivo e rotação são leitura com cache curto; falha da Riot aparece no `RIOT_*` do cliente.
 
+## Ranking: Challenger e Grão-Mestre (planejado, decidido pelo dono em 2026-11-27)
+
+A `league-v4` devolve cada ladder numa chamada só: em 2026-11-27, no BR, eram 200 Challengers, 500 Grão-Mestres e 10.000 Mestres. Cada entrada traz `puuid`, PDL, vitórias, derrotas, `hotStreak`, `veteran`, `freshBlood` e `inactive`, **mas não o nome**. Cada nome custa 1 chamada à conta da Riot (`AccountRoute`, que no BR é `americas`, o mesmo orçamento das partidas). Nesse dia o Gaply conhecia só 19 dos 200 Challengers do BR.
+
+- **Elos:** Challenger e Grão-Mestre, em Solo/Duo e Flex. Mestre ficou de fora: 10.000 nomes levariam dias com a chave de dev.
+- **Nomes por job diário:** de madrugada, o job pega as listas e busca na conta da Riot só os `puuid` que ainda não têm nome. A busca é em lotes espaçados, para não travar quem estiver abrindo perfil. Os nomes entram em `Players` como registro pela metade, como no `RecordSeen`: o perfil se completa ao ser aberto, e os nomes passam a aparecer nas sugestões da busca. A Riot muda quem está nesses elos uma vez por dia, então, depois da primeira rodada, cada execução busca poucas dezenas de nomes.
+- **PDL e ordem ao abrir a página:** as listas vêm da Riot e ficam 15 minutos em memória (`TtlCache`). Custam 1 chamada por elo e fila a cada 15 minutos, e o PDL acompanha as partidas. Quem entrou depois do job aparece sem nome até a próxima rodada.
+- A alternativa descartada era o job gravar também PDL e ordem: nenhuma chamada ao abrir a página, mas até 24 h de atraso no PDL.
+- Limites: com a chave de dev (100 a cada 2 min), a primeira rodada dos ~700 nomes do BR usa uns 14 min de orçamento. Com a de produção, que até onde se sabe é 500 a cada 10 s e 30.000 a cada 10 min (o limitador adota o valor real pelo cabeçalho), leva segundos. Os ladders têm limite próprio (30 a cada 10 s, 500 a cada 10 min), que o limitador ainda não controla; com 4 chamadas a cada 15 min por servidor, não chega perto.
+
+## Status dos servidores (planejado, decidido pelo dono em 2026-11-27)
+
+O `status-v4` (`/lol/status/v4/platform-data`) informa só o que está **ativo agora**: manutenções (`maintenance_status`) e incidentes (`incident_severity`: `info`, `warning`, `critical`), cada um com título e atualizações em vários idiomas e com as plataformas afetadas. Não há histórico, disponibilidade nem componentes. A Riot também mantém incidentes antigos ativos: em 2026-11-27 o BR mostrava um `info` de 2024 sobre presentes, que também aparece no cliente do jogo.
+
+- **Histórico próprio:** um job a cada 5 minutos consulta os 15 servidores do `RiotRegions` (1 chamada por servidor, cada um no próprio orçamento de plataforma). Ele grava cada incidente e manutenção pelo id da Riot, com as atualizações e as datas em que apareceu e sumiu. A página e a faixa leem do banco, sem chamar a Riot na hora. O histórico começa no dia em que o job entra no ar.
+- **Dois níveis:**
+  - **Alerta:** manutenção agendada ou em andamento e incidente `warning` ou `critical`.
+  - **Aviso:** incidente `info`, com peso menor.
+- **Página de status:** estado atual de cada servidor, barras de 90 dias por servidor (cada dia na cor do pior alerta; os `info` não pintam as barras e só aparecem na lista), incidentes ativos e histórico com a linha do tempo das atualizações. Disponibilidade é leitura do Gaply sobre os incidentes, nunca apresentada como medição da Riot.
+- **Faixa:** só para alertas, no servidor da página atual, levando à página de status.
+- **Retenção:** 90 dias depois de encerrado, apagado por job.
+
 ## Roteiro de verificação
 
 1. `dotnet build Gaply.slnx -c Release -warnaserror` limpo.
