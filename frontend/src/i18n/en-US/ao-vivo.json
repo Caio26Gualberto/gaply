@@ -10,5 +10,6 @@
     "title": "Not in a game",
     "description": "{{riotId}} isn't in a game right now."
   },
-  "noBan": "No ban"
+  "noBan": "No ban",
+  "rankShown": "Rank shown"
 }

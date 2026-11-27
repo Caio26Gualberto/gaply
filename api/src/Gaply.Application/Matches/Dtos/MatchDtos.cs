@@ -72,7 +72,7 @@ namespace Gaply.Application.Matches.Dtos
 
     public sealed record TimelineDto(IReadOnlyList<int> GoldDiffByMinute, IReadOnlyList<TimelineEventDto> Events);
 
-    public sealed record ParticipantRankDto(string Puuid, RankBriefDto? Rank);
+    public sealed record ParticipantRankDto(string Puuid, RankBriefDto? Rank, RankBriefDto? FlexRank);
 
     public sealed record MatchRanksDto(IReadOnlyList<ParticipantRankDto> Ranks, bool Complete);
 }

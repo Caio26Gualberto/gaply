@@ -386,12 +386,12 @@ namespace Gaply.Application.Matches
         private async Task<List<MatchDto>> WithCachedRanksAsync(string region, List<MatchDto> matches)
         {
             var puuids = matches.SelectMany(m => m.Participants).Select(p => p.Puuid).Distinct().ToList();
-            var ranks = await _players.CachedSoloRanks(region, puuids);
+            var ranks = await _players.CachedRanks(region, puuids);
             return matches
                 .Select(m => m with
                 {
                     Participants = m.Participants
-                        .Select(p => p with { Rank = ranks.GetValueOrDefault(p.Puuid) })
+                        .Select(p => p with { Rank = ranks.GetValueOrDefault(p.Puuid)?.Rank })
                         .ToList(),
                 })
                 .ToList();

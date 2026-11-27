@@ -134,10 +134,12 @@ namespace Gaply.Application.LiveGames
         private async Task<LiveGameDto> WithCachedRanksAsync(string region, LiveGameDto game)
         {
             var puuids = game.Participants.Select(p => p.Puuid).Where(p => p.Length > 0).Distinct().ToList();
-            var ranks = await _players.CachedSoloRanks(region, puuids);
+            var ranks = await _players.CachedRanks(region, puuids);
             return game with
             {
-                Participants = game.Participants.Select(p => p with { Rank = ranks.GetValueOrDefault(p.Puuid) }).ToList(),
+                Participants = game.Participants
+                    .Select(p => ranks.TryGetValue(p.Puuid, out var r) ? p with { Rank = r.Rank, FlexRank = r.FlexRank } : p)
+                    .ToList(),
             };
         }
 
@@ -176,6 +178,7 @@ namespace Gaply.Application.LiveGames
                     perkIds.Count > 0 ? gameData.RuneIcons.GetValueOrDefault(perkIds[0]) ?? string.Empty : string.Empty,
                     p.Perks is null ? string.Empty : gameData.RuneIcons.GetValueOrDefault(p.Perks.PerkSubStyle) ?? string.Empty,
                     positions.GetValueOrDefault(p, Lanes[2]),
+                    null,
                     null);
             }).ToList();
 

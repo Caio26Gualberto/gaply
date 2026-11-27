@@ -239,10 +239,10 @@ namespace Gaply.Application.Players
             return player is null ? null : new PlayerRefDto(player.Id, player.Puuid, player.Region, player.RefreshedAt);
         }
 
-        public async Task<IReadOnlyDictionary<string, RankBriefDto?>> CachedSoloRanks(string region, IReadOnlyCollection<string> puuids)
+        public async Task<IReadOnlyDictionary<string, ParticipantRankDto>> CachedRanks(string region, IReadOnlyCollection<string> puuids)
         {
             var players = await LoadManyAsync(region, puuids, asNoTracking: true);
-            return players.ToDictionary(p => p.Puuid, SoloRank);
+            return players.ToDictionary(p => p.Puuid, p => RanksOf(p.Puuid, p));
         }
 
         public async Task<MatchRanksDto> FetchRanks(
@@ -267,13 +267,13 @@ namespace Gaply.Application.Players
                 var player = await FindAsync(riotRegion.Code, participant.Puuid);
                 if (player is not null && player.RanksRefreshedAt >= freshAfter)
                 {
-                    ranks.Add(new ParticipantRankDto(participant.Puuid, SoloRank(player)));
+                    ranks.Add(RanksOf(participant.Puuid, player));
                     continue;
                 }
 
                 if (!complete)
                 {
-                    ranks.Add(new ParticipantRankDto(participant.Puuid, player is null ? null : SoloRank(player)));
+                    ranks.Add(RanksOf(participant.Puuid, player));
                     continue;
                 }
 
@@ -282,7 +282,7 @@ namespace Gaply.Application.Players
                 if (!entries.IsOk)
                 {
                     complete = false;
-                    ranks.Add(new ParticipantRankDto(participant.Puuid, player is null ? null : SoloRank(player)));
+                    ranks.Add(RanksOf(participant.Puuid, player));
                     continue;
                 }
 
@@ -314,7 +314,7 @@ namespace Gaply.Application.Players
                     await _repository.UpdateAsync(player);
                 }
 
-                ranks.Add(new ParticipantRankDto(participant.Puuid, SoloRank(player)));
+                ranks.Add(RanksOf(participant.Puuid, player));
             }
 
             return new MatchRanksDto(ranks, complete);
@@ -329,11 +329,19 @@ namespace Gaply.Application.Players
                     AsNoTracking = asNoTracking,
                 });
 
-        private static RankBriefDto? SoloRank(Player player)
+        private static ParticipantRankDto RanksOf(string puuid, Player? player)
         {
-            var solo = (JsonSerializer.Deserialize<List<PlayerRankDto>>(player.RanksJson, JsonOptions) ?? [])
-                .FirstOrDefault(r => r.Queue == SoloQueue);
-            return solo is null ? null : new RankBriefDto(solo.Tier, solo.Division, solo.LeaguePoints, solo.Wins, solo.Losses);
+            if (player is null)
+                return new ParticipantRankDto(puuid, null, null);
+
+            var ranks = JsonSerializer.Deserialize<List<PlayerRankDto>>(player.RanksJson, JsonOptions) ?? [];
+            return new ParticipantRankDto(puuid, Brief(ranks, SoloQueue), Brief(ranks, FlexQueue));
+        }
+
+        private static RankBriefDto? Brief(List<PlayerRankDto> ranks, string queue)
+        {
+            var rank = ranks.FirstOrDefault(r => r.Queue == queue);
+            return rank is null ? null : new RankBriefDto(rank.Tier, rank.Division, rank.LeaguePoints, rank.Wins, rank.Losses);
         }
 
         private async Task<Error?> FetchProfileAsync(RiotRegion region, Player player, CancellationToken ct)

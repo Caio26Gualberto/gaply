@@ -1,5 +1,6 @@
 import { Ban, ChevronLeft, Loader2, RefreshCw } from 'lucide-react'
 import { useCallback, useMemo, useState } from 'react'
+import type { CSSProperties } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router-dom'
 
@@ -25,10 +26,22 @@ import {
 } from '../jogador/lol-format'
 import { getPlayerProfile } from '../jogador/services/jogador-service'
 import type { Position, TeamId } from '../jogador/services/jogador-service'
+import { CountUp } from './components/count-up'
 import { getLiveRanks, getLiveStatus } from './services/ao-vivo-service'
 import type { LiveParticipantDto } from './services/ao-vivo-service'
 
 const lanes: Position[] = ['TOP', 'JUNGLE', 'MIDDLE', 'BOTTOM', 'UTILITY']
+
+const flexQueueId = 440
+
+type RankQueue = 'solo' | 'flex'
+
+const rankQueues: { value: RankQueue; ranked: string }[] = [
+  { value: 'flex', ranked: 'RANKED_FLEX_SR' },
+  { value: 'solo', ranked: 'RANKED_SOLO_5x5' },
+]
+
+const cascadeStepMs = 70
 
 type Ban = { championKey: string; championName: string }
 
@@ -67,26 +80,43 @@ type SideProps = {
   region: Region
   self: boolean
   rankLoading: boolean
+  queue: RankQueue
+  showBothQueues: boolean
+  switches: number
+  delayMs: number
 }
 
-function Side({ player, side, region, self, rankLoading }: SideProps) {
+function Side({ player, side, region, self, rankLoading, queue, showBothQueues, switches, delayMs }: SideProps) {
   const { t } = useTranslation(['ao-vivo', 'jogador'])
   const mirrored = side === 'red'
-  const rank = player.rank
+  const rank = queue === 'flex' ? player.flexRank : player.rank
+  const previous = queue === 'flex' ? player.rank : player.flexRank
+  const animate = switches > 0
+  const motionStyle = {
+    '--delay': `${delayMs}ms`,
+    '--tier': rank ? `var(--tier-${rank.tier.toLowerCase()})` : 'var(--primary)',
+  } as CSSProperties
 
   return (
     <div
+      style={motionStyle}
       className={cn(
-        'flex items-center gap-3 px-3.5 py-3',
+        'relative flex items-center gap-3 overflow-hidden px-3.5 py-3',
         mirrored ? 'flex-row-reverse border-r-[3px] border-team-red text-right' : 'border-l-[3px] border-team-blue',
         self && 'bg-primary/5',
       )}
     >
+      {animate && <span key={switches} aria-hidden="true" className="queue-sweep" />}
       <AppChampionIcon name={player.championName} championKey={player.championKey} size="lg" />
       <SpellSlots spells={player.summonerSpells} />
       <RuneSlots keystoneIcon={player.keystoneIcon} secondaryStyleIcon={player.secondaryStyleIcon} />
       <span className={cn('flex min-w-0 flex-1 flex-col', mirrored && 'items-end')}>
-        <PlayerTooltip gameName={player.gameName} tagLine={player.tagLine} rank={rank}>
+        <PlayerTooltip
+          gameName={player.gameName}
+          tagLine={player.tagLine}
+          rank={player.rank}
+          flexRank={showBothQueues ? player.flexRank : undefined}
+        >
           <Link
             to={playerPath({ region, gameName: player.gameName, tagLine: player.tagLine })}
             className={cn('max-w-full truncate text-sm font-semibold hover:underline', self ? 'text-primary' : 'text-foreground')}
@@ -98,24 +128,27 @@ function Side({ player, side, region, self, rankLoading }: SideProps) {
         <span className="text-xs text-muted-foreground">{player.championName}</span>
       </span>
       {rank ? (
-        <span className={cn('flex items-center gap-1.5', mirrored && 'flex-row-reverse')}>
-          <span className={cn('flex flex-col', mirrored ? 'items-start' : 'items-end')}>
+        <span key={`${queue}-${switches}`} className={cn('flex items-center gap-1.5', mirrored && 'flex-row-reverse')}>
+          <span className={cn('flex flex-col', mirrored ? 'items-start' : 'items-end', animate && 'rank-fade')}>
             <span className={cn('font-display text-sm font-bold', tierTextClass[rank.tier])}>
               {rankLabel(t, rank.tier, rank.division)}
             </span>
             <span className="text-xs text-muted-foreground">
-              {t('jogador:lp', { value: rank.leaguePoints })} ·{' '}
+              {animate ? <CountUp from={previous?.leaguePoints ?? 0} to={rank.leaguePoints} delayMs={delayMs + 120} /> : rank.leaguePoints}{' '}
+              {t('jogador:lpUnit')} ·{' '}
               <span className={winRate(rank.wins, rank.losses) >= 0.5 ? 'text-win' : 'text-loss'}>
                 {formatPercent(winRate(rank.wins, rank.losses))}
               </span>
             </span>
           </span>
-          <TierEmblem tier={rank.tier} className="size-10" />
+          <TierEmblem tier={rank.tier} className={cn('size-10', animate && 'rank-pop')} />
         </span>
       ) : rankLoading ? (
         <span aria-hidden="true" className="h-3 w-20 animate-pulse bg-accent motion-reduce:animate-none" />
       ) : (
-        <span className="text-xs text-muted-foreground">{t('jogador:unranked')}</span>
+        <span key={`${queue}-${switches}`} className={cn('text-xs text-muted-foreground', animate && 'rank-fade')}>
+          {t('jogador:unranked')}
+        </span>
       )}
     </div>
   )
@@ -128,6 +161,13 @@ export function AoVivoPage() {
   const gameName = params.gameName ?? ''
   const tagLine = params.tagLine ?? ''
   const [now, setNow] = useState(() => Date.now())
+  const [rankQueue, setRankQueue] = useState<RankQueue>('flex')
+  const [switches, setSwitches] = useState(0)
+  const changeRankQueue = (value: RankQueue) => {
+    if (value === rankQueue) return
+    setRankQueue(value)
+    setSwitches((current) => current + 1)
+  }
 
   const loader = useCallback(async () => {
     if (!region) throw new Error('region')
@@ -144,10 +184,13 @@ export function AoVivoPage() {
   const game = useMemo(() => {
     if (!live) return null
     if (!ranks) return live.game
-    const byPuuid = new Map(ranks.ranks.map((item) => [item.puuid, item.rank]))
+    const byPuuid = new Map(ranks.ranks.map((item) => [item.puuid, item]))
     return {
       ...live.game,
-      participants: live.game.participants.map((p) => (byPuuid.has(p.puuid) ? { ...p, rank: byPuuid.get(p.puuid) ?? null } : p)),
+      participants: live.game.participants.map((p) => {
+        const found = byPuuid.get(p.puuid)
+        return found ? { ...p, rank: found.rank, flexRank: found.flexRank } : p
+      }),
     }
   }, [live, ranks])
   usePolling(() => setNow(Date.now()), game ? 1000 : 0)
@@ -190,6 +233,8 @@ export function AoVivoPage() {
   const elapsed = game.gameStartTime ? Math.max(0, (now - new Date(game.gameStartTime).getTime()) / 1000) : 0
   const bansOf = (teamId: TeamId) => game.bans.filter((ban) => ban.teamId === teamId)
   const selfPuuid = live.puuid
+  const isFlex = game.queueId === flexQueueId
+  const shownQueue: RankQueue = isFlex ? rankQueue : 'solo'
 
   return (
     <div className="mx-auto flex max-w-[1240px] flex-col gap-4 px-4 pt-6 pb-16 sm:px-6">
@@ -225,21 +270,64 @@ export function AoVivoPage() {
         </div>
       </section>
 
+      {isFlex && (
+        <div role="group" aria-label={t('rankShown')} className="flex justify-center">
+          {rankQueues.map((option, index) => {
+            const selected = option.value === rankQueue
+            return (
+              <button
+                key={option.value}
+                type="button"
+                aria-pressed={selected}
+                onClick={() => changeRankQueue(option.value)}
+                className={cn(
+                  'min-h-9 border px-4 font-display text-xs font-semibold tracking-[0.1em] uppercase outline-none transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/50 motion-reduce:transition-none',
+                  index > 0 && 'border-l-0',
+                  selected ? 'border-primary bg-secondary text-primary' : 'border-input text-muted-foreground hover:text-foreground',
+                )}
+              >
+                {t(`jogador:rankedQueue.${option.ranked}`)}
+              </button>
+            )
+          })}
+        </div>
+      )}
+
       <div className="overflow-x-auto">
         <div className="flex min-w-[980px] flex-col gap-1.5">
-          {lanes.map((lane) => {
+          {lanes.map((lane, laneIndex) => {
             const blue = game.participants.find((p) => p.teamId === 100 && p.inferredPosition === lane)
             const red = game.participants.find((p) => p.teamId === 200 && p.inferredPosition === lane)
             if (!blue || !red) return null
             return (
               <div key={lane} className="grid grid-cols-[minmax(0,1fr)_96px_minmax(0,1fr)] border bg-card">
-                <Side player={blue} side="blue" region={region} self={blue.puuid === selfPuuid} rankLoading={ranksLoading} />
+                <Side
+                  player={blue}
+                  side="blue"
+                  region={region}
+                  self={blue.puuid === selfPuuid}
+                  rankLoading={ranksLoading}
+                  queue={shownQueue}
+                  showBothQueues={isFlex}
+                  switches={switches}
+                  delayMs={laneIndex * 2 * cascadeStepMs}
+                />
                 <div className="grid place-items-center border-x bg-header">
                   <span className="font-display text-xs font-bold tracking-[0.14em] text-muted-foreground uppercase">
                     {positionLabel(t, lane)}
                   </span>
                 </div>
-                <Side player={red} side="red" region={region} self={red.puuid === selfPuuid} rankLoading={ranksLoading} />
+                <Side
+                  player={red}
+                  side="red"
+                  region={region}
+                  self={red.puuid === selfPuuid}
+                  rankLoading={ranksLoading}
+                  queue={shownQueue}
+                  showBothQueues={isFlex}
+                  switches={switches}
+                  delayMs={(laneIndex * 2 + 1) * cascadeStepMs}
+                />
               </div>
             )
           })}

@@ -15,7 +15,8 @@ namespace Gaply.Application.LiveGames.Dtos
         string KeystoneIcon,
         string SecondaryStyleIcon,
         string InferredPosition,
-        RankBriefDto? Rank);
+        RankBriefDto? Rank,
+        RankBriefDto? FlexRank);
 
     public sealed record LiveGameDto(
         int QueueId,

@@ -11,12 +11,23 @@ type PlayerTooltipProps = {
   gameName: string
   tagLine: string
   rank: RankBriefDto | null
+  flexRank?: RankBriefDto | null
   children: ReactNode
 }
 
-export function PlayerTooltip({ gameName, tagLine, rank, children }: PlayerTooltipProps) {
+export function PlayerTooltip({ gameName, tagLine, rank, flexRank, children }: PlayerTooltipProps) {
   const { t } = useTranslation('jogador')
-  const tierStyle = rank ? ({ '--tier': `var(--tier-${rank.tier.toLowerCase()})` } as CSSProperties) : undefined
+  const showQueues = flexRank !== undefined
+  const lines = showQueues
+    ? [
+        { queue: 'RANKED_SOLO_5x5', rank },
+        { queue: 'RANKED_FLEX_SR', rank: flexRank ?? null },
+      ].filter((line): line is { queue: string; rank: RankBriefDto } => line.rank !== null)
+    : rank
+      ? [{ queue: null, rank }]
+      : []
+  const lead = lines[0]?.rank ?? null
+  const tierStyle = lead ? ({ '--tier': `var(--tier-${lead.tier.toLowerCase()})` } as CSSProperties) : undefined
 
   return (
     <TooltipPrimitive.Root>
@@ -30,17 +41,21 @@ export function PlayerTooltip({ gameName, tagLine, rank, children }: PlayerToolt
           className="card-tooltip z-50 animate-in fade-in-0 zoom-in-95 slide-in-from-bottom-1 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 motion-reduce:animate-none"
         >
           <div className="card-tooltip-face flex items-center gap-2.5 py-2.5 pr-3.5 pl-2.5">
-            {rank && <TierEmblem tier={rank.tier} className="relative size-10" />}
+            {lead && <TierEmblem tier={lead.tier} className="relative size-10" />}
             <span className="relative flex flex-col gap-px">
               <span className="text-[13px] font-semibold whitespace-nowrap">
                 {gameName}
                 <span className="font-medium text-subtle-foreground">#{tagLine}</span>
               </span>
-              {rank && (
-                <span className={cn('font-display text-[11px] font-semibold tracking-[0.1em] whitespace-nowrap uppercase', tierTextClass[rank.tier])}>
-                  {rankLabel(t, rank.tier, rank.division)} · {t('lp', { value: rank.leaguePoints })}
+              {lines.map((line) => (
+                <span
+                  key={line.queue ?? 'rank'}
+                  className={cn('font-display text-[11px] font-semibold tracking-[0.1em] whitespace-nowrap uppercase', tierTextClass[line.rank.tier])}
+                >
+                  {line.queue && <span className="text-subtle-foreground">{t(`rankedQueue.${line.queue}`)} · </span>}
+                  {rankLabel(t, line.rank.tier, line.rank.division)} · {t('lp', { value: line.rank.leaguePoints })}
                 </span>
-              )}
+              ))}
             </span>
           </div>
         </TooltipPrimitive.Content>

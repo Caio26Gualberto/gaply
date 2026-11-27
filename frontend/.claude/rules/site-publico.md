@@ -67,7 +67,17 @@ O detalhe não faz chamada nova: a partida que veio na lista já tem os 10 jogad
 
 Página própria. No topo, banimentos dos dois times e, no centro, tempo de jogo (relógio por `usePolling` de 1s), fila e o botão Atualizar. Abaixo, as cinco rotas espelhadas, com o elo de cada jogador.
 
-A partida ao vivo da Riot **não informa a posição**: a rota é estimada pelo backend (campeão e feitiços; Golpear = selva) e chega como `inferredPosition`. A tela avisa isso no rodapé. Banimento vazio (`championKey` vazio) aparece como quadrado tracejado com o ícone `Ban` e o texto "Sem banimento" para leitor de tela. A página primeiro acha o jogador (`getPlayerProfile`), depois a partida (`getLiveStatus`), e por último o elo dos 10 (`getLiveRanks`, com skeleton enquanto chega). O selo "Ao vivo" do perfil vem de `getLiveStatus`, chamado a cada visita ao perfil (a API guarda a resposta 2 min).
+A partida ao vivo da Riot **não informa a posição**: a rota é estimada pelo backend (campeão e feitiços; Golpear = selva) e chega como `inferredPosition`. A tela avisa isso no rodapé. **Partida Flex: Flex e Solo/Duo** (decidido pelo dono em 2026-11-26, opção C entre quatro protótipos: https://claude.ai/artifact/NQi6YGSwfY4MNtn2hr4M5J). Na fila 440, um seletor "Flex | Solo/Duo" acima dos times troca o elo de todos de uma vez, começando no Flex. Nas outras filas o seletor não aparece e a linha mostra o Solo/Duo. A carta do nome mostra as duas filas, com o rótulo de cada uma.
+
+Animação da troca: mistura da varredura no card (D) com o contador (E), escolhida entre cinco (https://claude.ai/artifact/HDgZcdWqajt3AQXEZ8jUR2).
+- Um reflexo na cor do novo tier atravessa cada lado do card, e a borda acende nessa cor (`queue-sweep`).
+- O emblema entra com um pequeno salto (`rank-pop`) e o texto aparece (`rank-fade`).
+- Os PDL contam do valor da outra fila até o novo (`CountUp`, 600 ms).
+- Tudo em cascata de 70 ms por lado, de cima para baixo.
+
+Com `prefers-reduced-motion`, a troca é direta.
+
+Banimento vazio (`championKey` vazio) aparece como quadrado tracejado com o ícone `Ban` e o texto "Sem banimento" para leitor de tela. A página primeiro acha o jogador (`getPlayerProfile`), depois a partida (`getLiveStatus`), e por último o elo dos 10 (`getLiveRanks`, com skeleton enquanto chega). O selo "Ao vivo" do perfil vem de `getLiveStatus`, chamado a cada visita ao perfil (a API guarda a resposta 2 min).
 
 ## Mock
 

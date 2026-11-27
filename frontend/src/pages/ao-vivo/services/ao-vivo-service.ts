@@ -14,6 +14,7 @@ export type LiveParticipantDto = {
   secondaryStyleIcon: string
   inferredPosition: Position
   rank: RankBriefDto | null
+  flexRank: RankBriefDto | null
 }
 
 export type LiveGameDto = {

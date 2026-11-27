@@ -14,7 +14,7 @@ namespace Gaply.Application.Players.Interfaces
 
         Task<PlayerRefDto?> FindRef(string region, string puuid);
 
-        Task<IReadOnlyDictionary<string, RankBriefDto?>> CachedSoloRanks(string region, IReadOnlyCollection<string> puuids);
+        Task<IReadOnlyDictionary<string, ParticipantRankDto>> CachedRanks(string region, IReadOnlyCollection<string> puuids);
 
         Task<MatchRanksDto> FetchRanks(string region, IReadOnlyList<MatchParticipantDto> participants, DateTime dataAsOfUtc, CancellationToken ct = default);
     }

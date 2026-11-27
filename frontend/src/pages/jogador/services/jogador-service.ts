@@ -143,6 +143,7 @@ export const matchPageSize = 10
 export type ParticipantRankDto = {
   puuid: string
   rank: RankBriefDto | null
+  flexRank: RankBriefDto | null
 }
 
 export type MatchRanksDto = {
