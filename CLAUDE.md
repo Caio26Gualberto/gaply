@@ -28,6 +28,7 @@ Os `CLAUDE.md` de cada projeto são **convenção** (como codar); `<projeto>/.cl
 - **Envelope** `{ isSuccess, code, message, data }` (camelCase). `code` é SCREAMING_SNAKE, estável e específico; é a chave de i18n nos clientes. Code novo na API → espelhado em `frontend/src/api/api-codes.ts` + `api.json` dos dois idiomas, no mesmo commit, quando o frontend o exibe.
 - **Permissões** `Area.Recurso.Acao`: catálogo na API (`PermissionCatalog`), espelho em `frontend/src/auth/permissions.ts`, string idêntica. Gate do front é UX; segurança é a policy do endpoint.
 - **API da Riot**: só a `api/` fala com a Riot. A chave fica em configuração do servidor e nunca chega ao frontend nem ao Git.
+- **Políticas da Riot**: toda funcionalidade nova passa por `api/.claude/rules/politicas-riot.md` antes de ir para o dono (sem MMR ou elo estimado, sem rótulo negativo de jogador, sem recurso pago, só API oficial e Data Dragon). Descumprir pode render revogação definitiva do acesso à API.
 
 ## Decisões fechadas que não se reabrem sem o dono
 

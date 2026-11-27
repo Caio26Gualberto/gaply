@@ -25,6 +25,7 @@ As **decisões** — o porquê de cada regra — vivem em `.claude/rules/`, um a
 | `.claude/rules/observabilidade.md` | as quatro categorias de falha, `UNHANDLED_EXCEPTION`/`REQUEST_FAILED`/`RATE_LIMIT_REJECTED`, cadeia de exceções |
 | `.claude/rules/abuso-e-limites.md` | rate limit por IP/conta e limites de volume por regra de negócio |
 | `.claude/rules/api-riot.md` | o que a chave da Riot libera, o orçamento de chamadas, cache obrigatório, histórico paginado, timeline sob demanda |
+| `.claude/rules/politicas-riot.md` | as políticas da Riot para produtos de terceiros: o que é proibido (MMR, rótulos negativos, recurso pago, chave de dev em site público…) e o que consultar antes de planejar uma funcionalidade |
 
 **Rule nova entra nesta tabela no mesmo commit.** Rule fora do índice é rule que ninguém lê ao planejar.
 
