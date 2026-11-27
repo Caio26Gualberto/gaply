@@ -16,6 +16,7 @@ namespace Gaply.Application.Ranking
     {
         public static readonly TimeSpan LadderFreshness = TimeSpan.FromMinutes(15);
         public const int NamesPerRoutePerRun = 40;
+        public static readonly TimeSpan CheckedFreshness = TimeSpan.FromHours(24);
 
         private const string Challenger = "CHALLENGER";
         private const string Grandmaster = "GRANDMASTER";
@@ -111,6 +112,11 @@ namespace Gaply.Application.Ranking
             var resolved = 0;
             var pending = 0;
 
+            bool HasBudget(string route) =>
+                !exhaustedRoutes.Contains(route) && spentByRoute.GetValueOrDefault(route) < NamesPerRoutePerRun;
+
+            void Spend(string route) => spentByRoute[route] = spentByRoute.GetValueOrDefault(route) + 1;
+
             foreach (var region in RiotRegions.All)
             {
                 var puuids = new HashSet<string>(StringComparer.Ordinal);
@@ -132,38 +138,70 @@ namespace Gaply.Application.Ranking
                     continue;
 
                 var known = await _players.FindIdentities(region.Code, puuids);
-                var missing = puuids.Where(p => !known.ContainsKey(p)).ToList();
-                if (missing.Count == 0)
+                var incomplete = puuids
+                    .Where(p => !known.TryGetValue(p, out var identity) || identity.ProfileIconId == 0)
+                    .Where(p => !_cache.TryGet<bool>(CheckedKey(region.Code, p), out _))
+                    .ToList();
+                if (incomplete.Count == 0)
                     continue;
 
                 var seen = new List<PlayerSeenDto>();
-                foreach (var puuid in missing)
+                foreach (var puuid in incomplete)
                 {
-                    var route = region.AccountRoute;
-                    if (exhaustedRoutes.Contains(route) || spentByRoute.GetValueOrDefault(route) >= NamesPerRoutePerRun)
+                    var accountRoute = region.AccountRoute;
+                    var platform = region.Platform;
+                    var identity = known.GetValueOrDefault(puuid);
+                    var needsName = identity is null;
+
+                    if ((needsName && !HasBudget(accountRoute)) || !HasBudget(platform))
                     {
                         pending++;
                         continue;
                     }
 
-                    var account = await _riot.GetAsync<RiotAccountDto>(route, RiotEndpoints.AccountByPuuid(puuid), ct);
-                    spentByRoute[route] = spentByRoute.GetValueOrDefault(route) + 1;
+                    var gameName = identity?.GameName;
+                    var tagLine = identity?.TagLine;
+                    if (needsName)
+                    {
+                        var account = await _riot.GetAsync<RiotAccountDto>(accountRoute, RiotEndpoints.AccountByPuuid(puuid), ct);
+                        Spend(accountRoute);
+                        if (account.Status == ERiotCallStatus.KeyRejected)
+                        {
+                            await RecordAsync(region.Code, seen);
+                            return Finish(resolved + seen.Count, pending, keyRejected: true);
+                        }
 
-                    if (account.Status == ERiotCallStatus.KeyRejected)
+                        if (account.Status == ERiotCallStatus.RateLimited)
+                        {
+                            exhaustedRoutes.Add(accountRoute);
+                            pending++;
+                            continue;
+                        }
+
+                        if (!account.IsOk || string.IsNullOrWhiteSpace(account.Data!.GameName) || string.IsNullOrWhiteSpace(account.Data.TagLine))
+                            continue;
+
+                        gameName = account.Data.GameName;
+                        tagLine = account.Data.TagLine;
+                    }
+
+                    var summoner = await _riot.GetAsync<RiotSummonerDto>(platform, RiotEndpoints.SummonerByPuuid(puuid), ct);
+                    Spend(platform);
+                    if (summoner.Status == ERiotCallStatus.KeyRejected)
                     {
                         await RecordAsync(region.Code, seen);
                         return Finish(resolved + seen.Count, pending, keyRejected: true);
                     }
 
-                    if (account.Status == ERiotCallStatus.RateLimited)
-                    {
-                        exhaustedRoutes.Add(route);
-                        pending++;
-                        continue;
-                    }
+                    if (summoner.Status == ERiotCallStatus.RateLimited)
+                        exhaustedRoutes.Add(platform);
+                    else
+                        _cache.Set(CheckedKey(region.Code, puuid), true, CheckedFreshness);
 
-                    if (account.IsOk && !string.IsNullOrWhiteSpace(account.Data!.GameName) && !string.IsNullOrWhiteSpace(account.Data.TagLine))
-                        seen.Add(new PlayerSeenDto(puuid, account.Data.GameName!, account.Data.TagLine!, 0, 0));
+                    var iconId = summoner.IsOk ? summoner.Data!.ProfileIconId : 0;
+                    var level = summoner.IsOk ? (int)Math.Min(summoner.Data!.SummonerLevel, int.MaxValue) : 0;
+                    if (needsName || iconId > 0)
+                        seen.Add(new PlayerSeenDto(puuid, gameName!, tagLine!, iconId, level));
                 }
 
                 await RecordAsync(region.Code, seen);
@@ -172,6 +210,8 @@ namespace Gaply.Application.Ranking
 
             return Finish(resolved, pending, keyRejected: false);
         }
+
+        private static string CheckedKey(string region, string puuid) => $"ranking:checked:{region}:{puuid}";
 
         private async Task RecordAsync(string region, List<PlayerSeenDto> seen)
         {

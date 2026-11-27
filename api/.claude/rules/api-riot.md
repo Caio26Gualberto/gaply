@@ -277,7 +277,12 @@ A `league-v4` devolve cada ladder numa chamada só: em 2026-11-27, no BR, eram 2
 - **Ordem:** todos os Challengers por PDL (desempate por vitórias, depois `puuid`), depois todos os Grão-Mestres. Um Grão-Mestre pode ter mais PDL que o último Challenger (em 2026-11-27, no BR: 2.134 contra 2.104), porque a Riot só troca jogadores entre os elos uma vez por dia. A ordem segue a do jogo, e não o PDL puro.
 - **Corte** de cada elo = o menor PDL da lista dele. **Vagas** = quantos estão na lista (200 e 500 no BR).
 - **Lista inteira numa resposta** (700 jogadores, ~20 KB comprimidos): a tela revela de 50 em 50 e depois de 20 em 20. Paginar no servidor faria a ordem mudar entre um pedido e outro quando os ladders se renovam.
-- **Nomes:** `IPlayerAppService.FindIdentities` (lê `Players`); o job grava com `RecordSeen` (registro pela metade, sem ícone e nível).
+- **Nomes e fotos:** `IPlayerAppService.FindIdentities` (lê `Players`); o job grava com `RecordSeen`.
+  - O ladder e a conta da Riot não trazem o ícone. Por isso o job também chama o `summoner-v4` (ícone e nível) de quem está sem nome ou sem ícone. Pedido do dono em 2026-11-27, ao ver a lista quase sem fotos.
+  - Essa chamada sai do orçamento da plataforma (`br1`), separado do das contas, com o mesmo teto de 40 por rodada.
+  - Cada jogador consultado fica marcado por 24 h em memória (`ranking:checked:*`). O ícone 0 é o ícone padrão do jogo, e sem a marca quem o usa seria consultado de novo a cada rodada.
+  - O registro continua pela metade, sem elo: a busca por nome completa o jogador quando alguém abre o perfil.
+  - Na primeira rodada com essa mudança, o top 20 do BR foi de 3 para 20 jogadores com foto.
 - **Job `ranking:resolve-names`** (fila `ranking`, a cada 10 min): para na primeira chave recusada; região de conta que esbarrar no limitador fica de fora até a próxima rodada.
 - Rate limit `ranking`: 60 a cada 5 min por IP.
 

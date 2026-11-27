@@ -103,7 +103,7 @@ Página `/ranking/:region` (`/ranking` abre no BR; Flex por `?queue=flex`). O de
   - O **pódio**: os três primeiros em cartões baixos, com a borda de cima em ouro (`highlight`), prata e bronze (`tier-silver`, `tier-bronze`), fora da lista.
   - A **lista contínua do 4º em diante**: todos os Challengers e, depois deles, os Grão-Mestres. Entre os dois elos, uma linha tracejada "Fim do Challenger · começa o Grão-Mestre" com o corte.
 - **Scroll infinito** (pedido do dono, no lugar de páginas): a lista mostra 50 e revela mais 20 quando a pessoa chega perto do fim (`IntersectionObserver` com margem de 400px). O botão "Mostrar mais" fica junto, para quem navega pelo teclado. Tudo vem numa resposta só; o scroll só revela o que já chegou. A lista termina no último Grão-Mestre, então o rodapé com o aviso legal continua alcançável.
-- Jogador sem nome guardado aparece como "nome ainda não carregado", sem link e com "?" no lugar do ícone. Com nome, leva ao perfil. Quem veio do job de nomes não tem ícone (o `RecordSeen` grava 0) e aparece com as iniciais.
+- Jogador sem nome guardado aparece como "nome ainda não carregado", sem link e com "?" no lugar do ícone. Com nome, leva ao perfil. O job também busca a foto (ícone de perfil) de cada um. Enquanto ela não chega, ou se a imagem falhar, aparecem as iniciais.
 - Link **"Ranking"** no cabeçalho, antes do "Status", leva ao ranking do servidor da página.
 
 ## Status dos servidores (opção C)
