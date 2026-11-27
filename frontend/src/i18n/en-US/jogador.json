@@ -116,6 +116,12 @@
     "games_one": "{{count}} game",
     "games_other": "{{count}} games"
   },
+  "duos": {
+    "scope": "Played with in the last 20 games",
+    "games_one": "{{count}} game together",
+    "games_other": "{{count}} games together",
+    "empty": "Nobody was on the same team in 2 or more of the last 20 games."
+  },
   "mastery": {
     "level": "Level {{level}}",
     "points": "{{points}} pts",
@@ -125,7 +131,8 @@
     "label": "Profile sections",
     "matches": "Matches",
     "champions": "Champions",
-    "mastery": "Mastery"
+    "mastery": "Mastery",
+    "duos": "Played with"
   },
   "live": {
     "badge": "Live · {{time}}"

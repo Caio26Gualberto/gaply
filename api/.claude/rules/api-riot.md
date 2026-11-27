@@ -192,7 +192,7 @@ Evento: `PLAYER_CREATED` (Info, `LogContext.Players`) na primeira busca de um jo
 | Endpoint | Faz | Custo na Riot |
 |---|---|---|
 | `GET /api/players/{region}/{puuid}/matches?queue=&start=` | página de 10 partidas | 1 pela lista de IDs (só na primeira vez, depois de "Atualizar" ou ao passar do que está guardado) + 1 por partida nunca buscada |
-| `GET /api/players/{region}/{puuid}/recent` | resumo e top 5 campeões das últimas 20 | o mesmo, para as 20 primeiras |
+| `GET /api/players/{region}/{puuid}/recent` | resumo, top 5 campeões e até 5 duplas das últimas 20 | o mesmo, para as 20 primeiras |
 | `GET /api/matches/{region}/{matchId}/ranks` | elo dos 10 jogadores, ao abrir o detalhe | 1 por jogador sem elo guardado nas últimas 6 h |
 | `GET /api/matches/{region}/{matchId}/timeline` | aba Timeline | 1 na primeira vez; depois fica guardada |
 
@@ -217,7 +217,8 @@ A primeira visita a um perfil custa ~24 chamadas (3 do perfil + 1 da lista + 20 
 - **Feitiços e runas:** pelo catálogo do Data Dragon (runa principal = primeira escolha do `primaryStyle`; secundária = ícone do `subStyle`).
 - **CS** = tropas + monstros neutros.
 - **Posição:** a da Riot (`teamPosition`). Em modo sem rota (ARAM e modos especiais) ou quando vem vazia, a posição é a ordem do jogador no time, para o confronto de rotas parear 1×1.
-- **Modos que não são 5×5** (ex.: fila 1750, com 18 jogadores): aparecem no histórico, mas sem detalhe (a tela esconde o botão) e não entram na contagem de posições do resumo.
+- **Modos que não são 5×5** (ex.: fila 1750, com 18 jogadores): aparecem no histórico, mas sem detalhe (a tela esconde o botão) e não entram na contagem de posições do resumo nem nas duplas.
+- **Duplas ("Jogou junto", decidido pelo dono em 2026-11-27):** saem das mesmas 20 partidas do resumo, sem chamada a mais (`TeammateStatsDto` em `RecentDto.Teammates`). Contam só os jogadores do mesmo time do jogador, em partidas 5×5, com 2 ou mais partidas juntos (`MinGamesTogether`). Vão até 5 (`TopTeammates`), ordenados por partidas juntos e depois por vitórias. Nome, tag e ícone são os da partida mais recente. Jogador anônimo (sem `puuid`) não entra.
 
 ### Elo dos outros jogadores (decidido pelo dono em 2026-11-26)
 
@@ -348,7 +349,7 @@ Eventos (`LogContext.ServerStatus`), todos Info: `SERVER_INCIDENT_OPENED`, `SERV
 9. Chave vencida → 503 `RIOT_KEY_REJECTED` e linha `RIOT_KEY_REJECTED`; no site, "dados da Riot indisponíveis" com "Tentar de novo".
 
 10. `GET .../matches?start=0` do mesmo jogador → 10 partidas, `hasMore: true`, em ~5 s na primeira vez e na hora depois. `start=10` e `start=20` continuam sem repetir. `queue=420` traz só Solo/Duo. `queue=450` de quem não joga ARAM → lista vazia, `hasMore: false`.
-11. `GET .../recent` → 20 resultados (cada um com `win`, `championKey`, `championName` e o KDA da partida), KDA somado, posições e até 5 campeões.
+11. `GET .../recent` → 20 resultados (cada um com `win`, `championKey`, `championName` e o KDA da partida), KDA somado, posições, até 5 campeões e até 5 duplas (`teammates`). Verificado em 2026-11-27 com `Symbolic#Deat` no BR: 4 duplas, com os mesmos números que o op.gg mostrava para as últimas 20.
 12. `GET /api/matches/kr/{matchId}/ranks` → elo dos 10, `complete: true`, ~3 s na primeira vez e na hora dentro de 6 h. `.../timeline` → ouro por minuto e eventos (primeiro abate, dragões, arauto, torres, nexus).
 13. No site: o histórico real, o resumo das 20, o detalhe com elo de todos (skeleton enquanto carrega) e a Timeline. "Carregar mais" duas vezes → 30 partidas; as de modo não 5×5 sem botão de detalhe.
 14. No `/hangfire`, disparar `matches:purge-expired` → `INFO ... MATCHES_PURGED` com a contagem.

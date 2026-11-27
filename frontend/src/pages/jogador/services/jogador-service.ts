@@ -160,9 +160,19 @@ export type MatchRanksDto = {
   complete: boolean
 }
 
+export type TeammateStatsDto = {
+  puuid: string
+  gameName: string
+  tagLine: string
+  profileIconId: number
+  games: number
+  wins: number
+}
+
 type RecentDto = {
   summary: RecentSummaryDto
   champions: ChampionStatsDto[]
+  teammates: TeammateStatsDto[]
 }
 
 const playersPath = '/api/players'
@@ -211,6 +221,10 @@ export async function getRecentSummary(region: Region, puuid: string) {
 
 export async function getChampionStats(region: Region, puuid: string) {
   return (await getRecent(region, puuid)).champions
+}
+
+export async function getTeammates(region: Region, puuid: string) {
+  return (await getRecent(region, puuid)).teammates
 }
 
 export function getMastery(region: Region, puuid: string) {

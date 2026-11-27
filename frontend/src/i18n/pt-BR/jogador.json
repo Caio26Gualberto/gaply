@@ -116,6 +116,12 @@
     "games_one": "{{count}} jogo",
     "games_other": "{{count}} jogos"
   },
+  "duos": {
+    "scope": "Jogou junto nas últimas 20 partidas",
+    "games_one": "{{count}} partida juntos",
+    "games_other": "{{count}} partidas juntos",
+    "empty": "Ninguém jogou no mesmo time em 2 ou mais das últimas 20 partidas."
+  },
   "mastery": {
     "level": "Nível {{level}}",
     "points": "{{points}} pts",
@@ -125,7 +131,8 @@
     "label": "Seções do perfil",
     "matches": "Partidas",
     "champions": "Campeões",
-    "mastery": "Maestria"
+    "mastery": "Maestria",
+    "duos": "Jogou junto"
   },
   "live": {
     "badge": "Ao vivo · {{time}}"

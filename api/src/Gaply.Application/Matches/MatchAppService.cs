@@ -22,6 +22,8 @@ namespace Gaply.Application.Matches
         public const int PageSize = 10;
         public const int RecentCount = 20;
         public const int TopChampions = 5;
+        public const int TopTeammates = 5;
+        public const int MinGamesTogether = 2;
         public static readonly TimeSpan Retention = TimeSpan.FromDays(90);
 
         private const int AllQueues = 0;
@@ -461,7 +463,31 @@ namespace Gaply.Application.Matches
                 .Take(TopChampions)
                 .ToList();
 
-            return new RecentDto(summary, champions);
+            var teammates = games
+                .Where(g => g.Match.Participants.Count == StandardParticipants)
+                .OrderByDescending(g => g.Match.GameEndTimestamp)
+                .SelectMany(g => g.Match.Participants
+                    .Where(p => p.TeamId == g.Self.TeamId && p.Puuid != puuid && !string.IsNullOrEmpty(p.Puuid))
+                    .Select(p => (Mate: p, g.Win)))
+                .GroupBy(x => x.Mate.Puuid)
+                .Where(group => group.Count() >= MinGamesTogether)
+                .Select(group =>
+                {
+                    var latest = group.First().Mate;
+                    return new TeammateStatsDto(
+                        group.Key,
+                        latest.GameName,
+                        latest.TagLine,
+                        latest.ProfileIconId,
+                        group.Count(),
+                        group.Count(x => x.Win));
+                })
+                .OrderByDescending(t => t.Games)
+                .ThenByDescending(t => t.Wins)
+                .Take(TopTeammates)
+                .ToList();
+
+            return new RecentDto(summary, champions, teammates);
         }
 
         private static MatchDto Project(RiotMatchDto match, GameDataDto gameData)

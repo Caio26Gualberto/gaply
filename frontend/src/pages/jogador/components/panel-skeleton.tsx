@@ -58,6 +58,26 @@ export function ChampionsSkeleton() {
   )
 }
 
+export function DuosSkeleton() {
+  return (
+    <div aria-busy="true" className="flex flex-col gap-3">
+      <Bar className="h-3 w-60" />
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+        {Array.from({ length: 5 }, (_, index) => (
+          <div key={index} className="flex flex-col gap-2.5 border bg-card px-4 py-3.5">
+            <div className="flex items-center gap-2.5">
+              <Bar className="size-9 shrink-0" />
+              <Bar className="h-3.5 w-24" />
+            </div>
+            <Bar className="h-1.5 w-full" />
+            <Bar className="h-2.5 w-28" />
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
+
 export function MasterySkeleton() {
   return (
     <div aria-busy="true" className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-5">
