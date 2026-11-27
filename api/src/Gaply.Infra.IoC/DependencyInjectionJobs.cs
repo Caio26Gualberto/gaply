@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
+using Gaply.Workers.Wrappers.Recurring.GameData;
 using Gaply.Workers.Wrappers.Recurring.Items;
 
 namespace Gaply.Infra.IoC
@@ -11,6 +12,7 @@ namespace Gaply.Infra.IoC
             using var scope = app.Services.CreateScope();
 
             scope.ServiceProvider.GetRequiredService<ItemRecurringJobsWrapper>().Register();
+            scope.ServiceProvider.GetRequiredService<GameDataRecurringJobsWrapper>().Register();
 
             return app;
         }

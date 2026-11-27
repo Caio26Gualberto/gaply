@@ -10,6 +10,8 @@ using Gaply.Api.Authorization;
 using Gaply.Api.Middlewares;
 using Gaply.Api.RateLimiting;
 using Gaply.Application.Abstractions.Authentication;
+using Gaply.Application.Abstractions.Logging;
+using Gaply.Application.Riot.Interfaces;
 using Gaply.Infra.Data.Context;
 using Gaply.Infra.Data.Context.Seeding;
 using Gaply.Infra.IoC;
@@ -31,7 +33,7 @@ builder.Services.AddHangfire(config =>
 builder.Services.AddHangfireServer(options =>
 {
     options.ServerName = "gaply-main";
-    options.Queues = new[] { "default", "items" };
+    options.Queues = new[] { "default", "items", "game-data" };
 });
 
 builder.Services.AddControllers(options =>
@@ -127,6 +129,13 @@ using (var scope = app.Services.CreateScope())
 
     var seeder = scope.ServiceProvider.GetRequiredService<SeedData>();
     await seeder.SeedAsync(includeAdminAccount: !app.Environment.IsProduction());
+
+    if (!scope.ServiceProvider.GetRequiredService<IRiotClient>().IsConfigured)
+        scope.ServiceProvider.GetRequiredService<IApplicationLoggerFactory>()
+            .Create(LogContext.Riot)
+            .Warning(
+                eventName: "RIOT_KEY_MISSING",
+                message: "Riot:ApiKey is not configured; every Riot call will fail until it is set");
 }
 
 app.UseCors(CorsPolicy);

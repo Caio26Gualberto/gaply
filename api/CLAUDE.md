@@ -8,7 +8,7 @@
 
 **O que não é:** não cobre outros jogos da Riot (TFT, Valorant, LoR, Wild Rift), não tem tier list nem builds agregadas, não é app de overlay no jogo e não tem recurso pago.
 
-**Fase atual:** esqueleto criado; `Items` continua como feature de referência até a primeira feature real (busca de jogador) existir.
+**Fase atual:** a base da Riot existe (cliente com limitador, tabela de servidores e tradução de IDs pelo Data Dragon; ver `.claude/rules/api-riot.md`), mas nenhum endpoint de jogador ainda. `Items` continua como feature de referência até a primeira feature real (busca de jogador) existir.
 
 ## Como trabalhar neste repositório
 
@@ -333,7 +333,7 @@ O Postgres de desenvolvimento é um container próprio do projeto, na porta **54
 docker run -d --name gaply-postgres -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=gaply -p 5437:5432 -v gaply-postgres-data:/var/lib/postgresql postgres:18
 ```
 
-Depois de criado, é só `docker start gaply-postgres` e `docker stop gaply-postgres`. O `appsettings.Development.json` fica fora do Git; quem clona o repositório cria o seu com `ConnectionStrings:DefaultConnection` (`Host=localhost;Port=5437;Database=gaply;Username=postgres;Password=postgres`), `Database:Provider` e `MigrateOnStartup: true`, `JWT:SecretKey` (32 caracteres ou mais), `JWT:Issuer`, `Cors:AllowedOrigins` (`http://localhost:5173`) e `Seed:AdminPassword`. A API sobe em `http://localhost:5041`, que é o que o `.env.example` do frontend aponta.
+Depois de criado, é só `docker start gaply-postgres` e `docker stop gaply-postgres`. O `appsettings.Development.json` fica fora do Git; quem clona o repositório cria o seu com `ConnectionStrings:DefaultConnection` (`Host=localhost;Port=5437;Database=gaply;Username=postgres;Password=postgres`), `Database:Provider` e `MigrateOnStartup: true`, `JWT:SecretKey` (32 caracteres ou mais), `JWT:Issuer`, `Cors:AllowedOrigins` (`http://localhost:5173`), `Seed:AdminPassword` e `Riot:ApiKey` (a chave de desenvolvimento do portal da Riot, que vence a cada 24 h; sem ela a API sobe, mas toda chamada à Riot falha). A API sobe em `http://localhost:5041`, que é o que o `.env.example` do frontend aponta.
 
 ## Armadilhas conhecidas
 

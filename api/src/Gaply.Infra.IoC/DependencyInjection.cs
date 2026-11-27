@@ -21,11 +21,14 @@ using Gaply.Application.BackgroundJobs;
 using Gaply.Application.BackgroundJobs.Handlers;
 using Gaply.Application.BackgroundJobs.Interfaces;
 using Gaply.Application.Common.Time;
+using Gaply.Application.GameData;
+using Gaply.Application.GameData.Interfaces;
 using Gaply.Application.Interfaces;
 using Gaply.Application.Items;
 using Gaply.Application.Items.Interfaces;
 using Gaply.Application.Profiles;
 using Gaply.Application.Profiles.Interfaces;
+using Gaply.Application.Riot.Interfaces;
 using Gaply.Application.Users;
 using Gaply.Application.Users.Interfaces;
 using Gaply.Domain.Constants;
@@ -44,11 +47,14 @@ using Gaply.Infra.Data.Repositories.AuditLogs;
 using Gaply.Infra.Data.Repositories.BackgroundJobRuns;
 using Gaply.Infra.Data.Repositories.Items;
 using Gaply.Infra.Data.Repositories.UnitOfWork;
+using Gaply.Infra.Data.Riot;
 using Gaply.Workers.Dispatch;
 using Gaply.Workers.Monitoring;
 using Gaply.Workers.Triggers.Enqueued.BackgroundJobs;
 using Gaply.Workers.Triggers.Enqueued.Items;
+using Gaply.Workers.Triggers.Recurring.GameData;
 using Gaply.Workers.Triggers.Recurring.Items;
+using Gaply.Workers.Wrappers.Recurring.GameData;
 using Gaply.Workers.Wrappers.Recurring.Items;
 
 namespace Gaply.Infra.IoC
@@ -139,9 +145,15 @@ namespace Gaply.Infra.IoC
 
             // Services
             services.AddScoped<IItemAppService, ItemAppService>();
+            services.AddSingleton<GameDataStore>();
+            services.AddScoped<IGameDataAppService, GameDataAppService>();
 
             // External services
             services.AddScoped<IEmailService, ConsoleEmailService>();
+            services.AddSingleton(TimeProvider.System);
+            services.AddSingleton<RiotRateLimiter>();
+            services.AddHttpClient<IRiotClient, RiotClient>(client => client.Timeout = TimeSpan.FromSeconds(10));
+            services.AddHttpClient<IGameDataSource, DataDragonSource>(client => client.Timeout = TimeSpan.FromSeconds(30));
 
             // Jobs
             services.AddScoped<IRecurringJobReader, RecurringJobReader>();
@@ -152,6 +164,8 @@ namespace Gaply.Infra.IoC
             services.AddScoped<ItemsEnqueuedJobsTrigger>();
             services.AddScoped<ItemRecurringJobsTrigger>();
             services.AddScoped<ItemRecurringJobsWrapper>();
+            services.AddScoped<GameDataRecurringJobsTrigger>();
+            services.AddScoped<GameDataRecurringJobsWrapper>();
 
             // Repositories
             services.AddScoped(typeof(IRepository<>), typeof(Repository<>));

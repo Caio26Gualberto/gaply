@@ -7,6 +7,8 @@ namespace Gaply.Application.Abstractions.Logging
         Users,
         Items,
         BackgroundJobs,
-        Email
+        Email,
+        Riot,
+        GameData
     }
 }

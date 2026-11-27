@@ -2,6 +2,8 @@
 paths:
   - "**/Gaply.Application/Riot/**"
   - "**/Gaply.Infra.Data/Riot/**"
+  - "**/Gaply.Application/GameData/**"
+  - "**/Gaply.Workers/**/GameData/**"
   - "**/Gaply.Application/Players/**"
   - "**/Gaply.Application/Matches/**"
 ---
@@ -58,7 +60,7 @@ Partida terminada **nunca muda**: o detalhe de uma partida, uma vez buscado, nã
 
 - **Onde:** no Postgres do Gaply, em tabelas próprias. Sobrevive a reinício e deploy, e sustenta o "Atualizado há X" da tela. As alternativas eram cache só em memória (perde tudo a cada reinício) e Redis (infraestrutura nova sem necessidade com uma instância só); ambas foram descartadas.
 - **Partida:** guardada uma vez e não buscada de novo. Timeline, quando buscada sob demanda (Decisão 3), também fica guardada.
-- **Retenção:** um job do Hangfire apaga partidas (e timelines) muito antigas, para o banco não crescer sem limite. O prazo ainda não foi definido.
+- **Retenção:** um job do Hangfire apaga partidas (e timelines) muito antigas, para o banco não crescer sem limite. Prazo: **90 dias pela data em que a partida foi jogada** (decidido pelo dono em 2026-11-26). Partida apagada que volte a ser pedida no "carregar mais" é buscada de novo na Riot (uma chamada). A alternativa descartada era contar pelo último acesso: guarda mais o que é visto, mas pede uma escrita a cada leitura.
 - **Perfil e elo:** a primeira visita busca na Riot e guarda com a data da busca. Visitas seguintes mostram o guardado com "Atualizado há X" e **não** buscam de novo sozinhas, por mais antigo que esteja. Só o botão **"Atualizar"** busca de novo, com espera de **2 minutos por jogador** entre duas atualizações. A alternativa descartada era atualizar sozinho quando o guardado passasse de N minutos: dado mais fresco, mas gasta o orçamento a cada visita.
 - **Orçamento esgotado:** o limitador da API espera **até ~3 s** por vaga. Se não abrir, a resposta é um erro específico com o tempo para tentar de novo, e a tela continua mostrando o que já estiver guardado. As alternativas eram falhar na hora (falha demais em pico curto) e esperar até abrir vaga (tela carregando por até 2 minutos).
 
@@ -69,3 +71,64 @@ A lista de partidas nunca vem inteira. O histórico carrega uma página pequena 
 ## Decisão 3: timeline só sob demanda
 
 `matches/{matchId}/timeline` (minuto a minuto: ouro, ordem de itens, eventos) **não** é buscado ao listar o histórico. Só quando o jogador abre o detalhe de uma partida específica e a parte que usa a timeline é exibida.
+
+## A base: como a API fala com a Riot
+
+Toda chamada passa por `IRiotClient.GetAsync<T>(route, path)` (`Application/Riot/Interfaces/`, implementado em `Infra.Data/Riot/RiotClient.cs`). Nenhum AppService monta URL da Riot nem usa `HttpClient` direto.
+
+- **Servidor → roteamento:** `RiotRegions` (`Application/Riot/`) é a única tabela. O código da região é o mesmo da URL do site (`br`, `euw`…), igual ao `regions.ts` do frontend. Cada região tem três roteamentos:
+  - `Platform` (`br1`): summoner, league, mastery, spectator, rotação;
+  - `RegionalRoute` (`americas`, `europe`, `asia`, `sea`): match-v5;
+  - `AccountRoute`: account-v1, que só existe em `americas`, `europe` e `asia`. Por isso `oce`, `sea`, `tw` e `vn` usam `asia` para a conta e `sea` para as partidas.
+- **Caminho:** quem chama monta o `path` com `Uri.EscapeDataString` em todo pedaço que veio do usuário (nome, tag). O cliente recusa roteamento fora do formato esperado (`ArgumentException`), para nenhum valor de fora virar host.
+- **Resposta:** `RiotResponse<T>` com `ERiotCallStatus`:
+  - `Ok`;
+  - `NotFound` (jogador ou partida que não existe; não é erro);
+  - `RateLimited` (com `RetryAfter`);
+  - `KeyRejected` (chave ausente, vencida ou endpoint fora da chave);
+  - `Unavailable` (Riot fora, timeout de 10 s ou status inesperado).
+
+  O AppService traduz cada um num `Result` com code próprio. Os codes nascem com a primeira feature que os devolve, não antes.
+
+### O limitador (`RiotRateLimiter`, Singleton)
+
+- **Orçamento por roteamento**, como a Riot conta: `br1` e `americas` não dividem orçamento.
+- **Janela deslizante:** guarda o instante de cada chamada e só libera se todas as janelas tiverem vaga. Começa com os limites da chave de desenvolvimento (20/1 s e 100/120 s) e **adota os que a Riot informa** no cabeçalho `X-App-Rate-Limit` de cada resposta. A chave de produção é aplicada sozinha, sem configuração. A deslizante é mais conservadora que a janela fixa da Riot; o preço é, no máximo, esperar um pouco mais que o necessário.
+- **Espera de até 3 s** (`RiotClient.MaxBudgetWait`), conforme a Decisão 1. Se a vaga demorar mais, devolve `RateLimited` com o tempo até abrir, sem esperar à toa.
+- **429 da Riot:** respeita o `Retry-After` (10 s se não vier) e bloqueia o roteamento inteiro até lá. Só não bloqueia quando `X-Rate-Limit-Type: service`: nesse caso o limite é do serviço da Riot, não do nosso orçamento.
+- Os limites por método (só os de ladder são menores que o da aplicação) **não** são controlados. Quando a feature de ladder existir, ela trata.
+
+### A chave
+
+`Riot:ApiKey` vem do `appsettings.Development.json` (fora do Git) ou da variável `Riot__ApiKey` em produção. Sem chave a API sobe mesmo assim: o boot emite `RIOT_KEY_MISSING` (Warning) e toda chamada devolve `KeyRejected` sem sair da máquina. A chave nunca entra em log.
+
+### Eventos de log (`LogContext.Riot`)
+
+| Evento | Nível | Quando |
+|---|---|---|
+| `RIOT_KEY_MISSING` | Warning | boot sem chave, e cada chamada tentada sem ela |
+| `RIOT_BUDGET_EXHAUSTED` | Warning | o limitador não abriu vaga em 3 s |
+| `RIOT_RATE_LIMITED` | Warning | a Riot respondeu 429 |
+| `RIOT_KEY_REJECTED` | Error | 401/403: chave vencida (a de dev dura 24 h) ou endpoint fora da chave |
+| `RIOT_UNAVAILABLE` | Error | falha de rede, timeout ou status inesperado |
+
+404 não é logado: é resposta normal ("jogador não existe").
+
+## Dados estáticos: IDs da Riot → Data Dragon
+
+A Riot devolve IDs numéricos (campeão `62`, feitiço `4`, runa `8112`), e a tela usa a chave e o ícone do Data Dragon (`MonkeyKing`, `SummonerFlash`, `perk-images/...png`). Quem traduz é a API, com `IGameDataAppService.GetAsync()` (`Application/GameData/`):
+
+- **Fonte:** `DataDragonSource` (`Infra.Data/Riot/`) lê `versions.json` e, da versão mais nova, `champion.json`, `summoner.json` e `runesReforged.json` (en_US). Ela não usa chave nem gasta o orçamento.
+- **Guarda:** em memória (`GameDataStore`, Singleton), não no banco. São ~100 KB que se recompõem em um segundo a cada boot, e não há o que preservar.
+- **Carga:** carrega sozinho na primeira vez que alguém pede, e o job `game-data:refresh` atualiza todo dia às 06:00 (`America/Sao_Paulo`). Se a versão não mudou, não baixa nada. Se a atualização falhar, os dados anteriores continuam valendo.
+- **Nome do campeão só em inglês** (en_US). Quase todos os nomes são iguais em pt-BR; os que diferem ("Nunu e Willump") ficam em inglês até haver motivo para guardar os dois idiomas.
+
+Eventos (`LogContext.GameData`): `GAME_DATA_REFRESHED` (Info, com versão e contagens) e `GAME_DATA_REFRESH_FAILED` (Error, e o job relança para o retry do Hangfire).
+
+## Roteiro de verificação
+
+1. `dotnet build Gaply.slnx -c Release -warnaserror` limpo.
+2. Subir a API sem `Riot:ApiKey` → uma linha `WARN ... RIOT_KEY_MISSING` no boot, e `/health` responde 200.
+3. No `/hangfire`, disparar `game-data:refresh` → `INFO ... GAME_DATA_REFRESHED` com a versão atual e contagens na casa de 170 campeões, 30 feitiços e 60 runas. Disparar de novo, sem versão nova → nenhuma linha nova.
+4. Limitador: 101 chamadas seguidas no mesmo roteamento → as 20 primeiras na hora, a 21ª depois de ~1 s, a 101ª recusada com espera de ~116 s; outro roteamento continua livre. (Verificado em 2026-11-26 com um console descartável sobre o `RiotRateLimiter`.)
+5. Com a chave (a partir da fatia de busca): uma busca real devolve `Ok`. Com a chave vencida → `RIOT_KEY_REJECTED`.
