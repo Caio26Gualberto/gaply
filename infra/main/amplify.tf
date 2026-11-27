@@ -37,6 +37,10 @@ resource "aws_amplify_app" "site" {
     target = "/index.html"
     status = "200"
   }
+
+  lifecycle {
+    ignore_changes = [access_token, oauth_token]
+  }
 }
 
 resource "aws_amplify_branch" "main" {

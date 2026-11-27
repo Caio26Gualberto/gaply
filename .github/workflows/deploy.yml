@@ -36,6 +36,8 @@ jobs:
 
       - name: Migration bundle
         working-directory: api
+        env:
+          ConnectionStrings__DefaultConnection: Host=localhost;Database=build;Username=build;Password=build
         run: |
           dotnet tool install --global dotnet-ef --version "10.*"
           dotnet restore src/Gaply.Infra.Data --runtime linux-x64
