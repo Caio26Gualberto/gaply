@@ -79,6 +79,10 @@ Com `prefers-reduced-motion`, a troca é direta.
 
 Banimento vazio (`championKey` vazio) aparece como quadrado tracejado com o ícone `Ban` e o texto "Sem banimento" para leitor de tela. A página primeiro acha o jogador (`getPlayerProfile`), depois a partida (`getLiveStatus`), e por último o elo dos 10 (`getLiveRanks`, com skeleton enquanto chega). O selo "Ao vivo" do perfil vem de `getLiveStatus`, chamado a cada visita ao perfil (a API guarda a resposta 2 min).
 
+## Sugestões na busca
+
+O campo de Riot ID (`AppRiotIdSearch`, na home e no cabeçalho) sugere jogadores enquanto a pessoa digita: a partir de 2 letras, 250 ms depois da última tecla, até 8 nomes do servidor escolhido (`src/api/player-suggestions.ts` → `/api/players/{region}/suggest`). Cada sugestão mostra ícone, `nome#tag`, nível e emblema com elo. É uma combobox acessível: setas para andar, Enter para abrir, Esc para fechar, `aria-activedescendant` no campo. Clicar ou dar Enter numa sugestão abre o perfil e entra nas buscas recentes, como uma busca normal. Trocar o servidor refaz a sugestão. Só aparece quem o Gaply já conhece (ver `api-riot.md`); a busca exata por `nome#tag` continua valendo para qualquer um. Visual básico no padrão do site, sem protótipo (o dono pediu para ir direto, em 2026-11-26). A faixa de cima da home não tem mais `overflow-hidden`, porque cortava a lista.
+
 ## Mock
 
 Cada página tem `services/mocks.ts`, chamado pelo service com um atraso artificial (`respond`). Os tipos (`*Dto`) no service são o contrato que a API vai ter que devolver. Ao ligar um endpoint, a função do service passa a usar o `base-service` e a função do mock correspondente morre; quando o último sair, o `mocks.ts` morre.

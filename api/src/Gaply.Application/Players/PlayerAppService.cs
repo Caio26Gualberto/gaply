@@ -19,6 +19,8 @@ namespace Gaply.Application.Players
         public static readonly TimeSpan RefreshCooldown = TimeSpan.FromMinutes(2);
         public static readonly TimeSpan OtherPlayerRankFreshness = TimeSpan.FromHours(6);
         public const int TopMasteries = 10;
+        public const int SuggestionLimit = 8;
+        public const int SuggestionMinLength = 2;
 
         private const int GameNameMinLength = 3;
         private const int GameNameMaxLength = 16;
@@ -233,6 +235,97 @@ namespace Gaply.Application.Players
         private static Result<IReadOnlyList<ChampionMasteryDto>> MasteryFound(IReadOnlyList<ChampionMasteryDto> masteries) =>
             Result<IReadOnlyList<ChampionMasteryDto>>.Ok(masteries, "PLAYER_MASTERY_FOUND", "Champion mastery found");
 
+        public async Task<Result<IReadOnlyList<PlayerSuggestionDto>>> Suggest(string region, string query)
+        {
+            var riotRegion = RiotRegions.FindByCode(region);
+            if (riotRegion is null)
+                return Result<IReadOnlyList<PlayerSuggestionDto>>.Fail(RegionInvalid());
+
+            var text = (query ?? string.Empty).Trim();
+            var separator = text.IndexOf('#');
+            var namePart = Key(separator >= 0 ? text[..separator] : text);
+            var tagPart = separator >= 0 ? Key(text[(separator + 1)..]) : string.Empty;
+
+            if (namePart.Length < SuggestionMinLength || namePart.Length > GameNameMaxLength || tagPart.Length > TagLineMaxLength)
+                return Result<IReadOnlyList<PlayerSuggestionDto>>.Ok([], "PLAYER_SUGGESTIONS_FOUND", "Player suggestions");
+
+            var players = await _repository.ListAsync(new QueryOptions<Player>
+            {
+                Predicate = p => p.Region == riotRegion.Code
+                    && p.GameNameKey.StartsWith(namePart)
+                    && (tagPart == string.Empty || p.TagLineKey.StartsWith(tagPart)),
+                OrderBy = q => q
+                    .OrderByDescending(p => p.GameNameKey == namePart)
+                    .ThenBy(p => p.GameNameKey.Length)
+                    .ThenByDescending(p => p.SummonerLevel)
+                    .ThenBy(p => p.Id),
+                Take = SuggestionLimit,
+                AsNoTracking = true,
+            });
+
+            var suggestions = players
+                .Select(p => new PlayerSuggestionDto(p.GameName, p.TagLine, p.ProfileIconId, p.SummonerLevel, RanksOf(p.Puuid, p).Rank))
+                .ToList();
+            return Result<IReadOnlyList<PlayerSuggestionDto>>.Ok(suggestions, "PLAYER_SUGGESTIONS_FOUND", "Player suggestions");
+        }
+
+        public async Task<int> RecordSeen(string region, IReadOnlyList<PlayerSeenDto> players, DateTime seenAtUtc)
+        {
+            var candidates = players
+                .Where(p => !string.IsNullOrEmpty(p.Puuid) && !string.IsNullOrWhiteSpace(p.GameName) && !string.IsNullOrWhiteSpace(p.TagLine))
+                .GroupBy(p => p.Puuid)
+                .Select(g => g.First())
+                .ToList();
+            if (candidates.Count == 0)
+                return 0;
+
+            using var _ = await _locks.AcquireAsync($"players-seen:{region}");
+
+            var existing = await LoadManyAsync(region, candidates.Select(p => p.Puuid).ToList(), asNoTracking: false);
+            var byPuuid = existing.ToDictionary(p => p.Puuid);
+            var added = new List<Player>();
+
+            foreach (var seen in candidates)
+            {
+                if (byPuuid.TryGetValue(seen.Puuid, out var player))
+                {
+                    if (IsComplete(player) || seenAtUtc <= player.RefreshedAt)
+                        continue;
+
+                    player.GameName = seen.GameName;
+                    player.TagLine = seen.TagLine;
+                    player.GameNameKey = Key(seen.GameName);
+                    player.TagLineKey = Key(seen.TagLine);
+                    if (seen.ProfileIconId > 0)
+                        player.ProfileIconId = seen.ProfileIconId;
+                    if (seen.SummonerLevel > player.SummonerLevel)
+                        player.SummonerLevel = seen.SummonerLevel;
+                    player.RefreshedAt = seenAtUtc;
+                    await _repository.UpdateAsync(player);
+                    continue;
+                }
+
+                added.Add(new Player
+                {
+                    Puuid = seen.Puuid,
+                    Region = region,
+                    GameName = seen.GameName,
+                    TagLine = seen.TagLine,
+                    GameNameKey = Key(seen.GameName),
+                    TagLineKey = Key(seen.TagLine),
+                    ProfileIconId = seen.ProfileIconId,
+                    SummonerLevel = seen.SummonerLevel,
+                    RefreshedAt = seenAtUtc,
+                    RefreshRequestedAt = seenAtUtc,
+                });
+            }
+
+            if (added.Count > 0)
+                await _repository.AddRangeAsync(added);
+
+            return added.Count;
+        }
+
         public async Task<PlayerRefDto?> FindRef(string region, string puuid)
         {
             var player = await FindAsync(region, puuid, asNoTracking: true);
@@ -408,7 +501,7 @@ namespace Gaply.Application.Players
             player.RefreshedAt,
             JsonSerializer.Deserialize<List<PlayerRankDto>>(player.RanksJson, JsonOptions) ?? []);
 
-        private static bool IsComplete(Player player) => player.SummonerLevel > 0;
+        private static bool IsComplete(Player player) => player.SummonerLevel > 0 && player.RanksRefreshedAt > DateTime.MinValue;
 
         private static string Key(string value) => value.Trim().ToLowerInvariant();
 

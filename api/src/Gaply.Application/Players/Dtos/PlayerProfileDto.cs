@@ -8,6 +8,15 @@ namespace Gaply.Application.Players.Dtos
         int Wins,
         int Losses);
 
+    public sealed record PlayerSuggestionDto(
+        string GameName,
+        string TagLine,
+        int ProfileIconId,
+        int SummonerLevel,
+        Gaply.Application.Matches.Dtos.RankBriefDto? Rank);
+
+    public sealed record PlayerSeenDto(string Puuid, string GameName, string TagLine, int ProfileIconId, int SummonerLevel);
+
     public sealed record ChampionMasteryDto(string ChampionKey, string ChampionName, int Level, int Points);
 
     public sealed record PlayerProfileDto(

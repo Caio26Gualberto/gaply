@@ -27,6 +27,15 @@ namespace Gaply.Api.Controllers
         }
 
         [AllowAnonymous]
+        [EnableRateLimiting(ApiRateLimitPolicies.PlayerSuggest)]
+        [HttpGet("{region}/suggest")]
+        public async Task<ActionResult> Suggest(string region, [FromQuery] string? q)
+        {
+            var result = await _playerAppService.Suggest(region, q ?? string.Empty);
+            return ToResponse(result);
+        }
+
+        [AllowAnonymous]
         [EnableRateLimiting(ApiRateLimitPolicies.PlayerLookup)]
         [HttpGet("{region}/{gameName}/{tagLine}")]
         public async Task<ActionResult> GetByRiotId(string region, string gameName, string tagLine, CancellationToken ct)

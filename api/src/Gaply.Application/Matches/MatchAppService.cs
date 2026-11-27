@@ -332,6 +332,8 @@ namespace Gaply.Application.Matches
 
             var stored = await StoredAsync(ids);
             var missing = ids.Where(id => !stored.ContainsKey(id)).ToList();
+            var fetchedMatches = new List<MatchDto>();
+            Error? failure = null;
             GameDataDto? gameData = null;
 
             foreach (var id in missing)
@@ -349,7 +351,10 @@ namespace Gaply.Application.Matches
                 if (fetched.Status == ERiotCallStatus.NotFound)
                     continue;
                 if (!fetched.IsOk)
-                    return ([], RiotErrors.From(fetched.Status, fetched.RetryAfter));
+                {
+                    failure = RiotErrors.From(fetched.Status, fetched.RetryAfter);
+                    break;
+                }
 
                 gameData ??= await _gameData.GetAsync(ct);
                 var projected = Project(fetched.Data!, gameData);
@@ -361,7 +366,21 @@ namespace Gaply.Application.Matches
                     PayloadJson = JsonSerializer.Serialize(projected, JsonOptions),
                 });
                 stored[id] = projected;
+                fetchedMatches.Add(projected);
             }
+
+            foreach (var match in fetchedMatches)
+            {
+                await _players.RecordSeen(
+                    region.Code,
+                    match.Participants
+                        .Select(p => new PlayerSeenDto(p.Puuid, p.GameName, p.TagLine, p.ProfileIconId, p.SummonerLevel))
+                        .ToList(),
+                    match.GameEndTimestamp);
+            }
+
+            if (failure is not null)
+                return ([], failure);
 
             return (ids.Where(stored.ContainsKey).Select(id => stored[id]).ToList(), null);
         }

@@ -29,6 +29,7 @@ Só rate limit não basta porque IP roda barato. Só regra de negócio não bast
 | `player-history` | 60/5min por IP | página do histórico e resumo; cada partida nunca vista custa 1 chamada à Riot, mas a lista é guardada e a segunda visita sai de graça |
 | `champion-rotation` | 60/5min por IP | rotação grátis da home; guardada 6 h, quase nunca chega à Riot |
 | `match-detail` | 60/5min por IP | elo dos 10 jogadores e timeline ao abrir um detalhe; até 9 chamadas na primeira abertura |
+| `player-suggest` | 120/min por IP | sugestões enquanto a pessoa digita; só consulta o banco, sem chamar a Riot |
 | `player-refresh` | 10/5min por IP | cada atualização custa 3 chamadas à Riot; a espera de 2 min por jogador (`api-riot.md`) já segura o mesmo jogador, esta trava a pessoa que atualiza vários |
 
 Endpoint novo que **cria**, **envia** ou **chama fora** nasce com política própria e uma linha nesta tabela. Os números são ponto de partida; o projeto ajusta e registra o porquê.

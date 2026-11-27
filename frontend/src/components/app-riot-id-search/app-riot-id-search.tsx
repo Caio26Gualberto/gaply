@@ -1,9 +1,11 @@
 import { ChevronDown, Search } from 'lucide-react'
-import { useId, useState } from 'react'
-import type { FormEvent } from 'react'
+import { useId, useRef, useState } from 'react'
+import type { FormEvent, KeyboardEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 
+import { getPlayerSuggestions } from '../../api/player-suggestions'
+import type { PlayerSuggestionDto } from '../../api/player-suggestions'
 import { playerPath } from '../../layout/site-routes'
 import { cn } from '../../lib/utils'
 import {
@@ -13,9 +15,13 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from '../ui/dropdown-menu'
+import { PlayerSuggestions } from './player-suggestions'
 import { addRecentSearch } from './recent-searches'
 import { defaultRegion, isRegion, parseRiotId, regions } from './regions'
 import type { Region } from './regions'
+
+const suggestDelayMs = 250
+const suggestMinLength = 2
 
 type AppRiotIdSearchProps = {
   size?: 'compact' | 'hero'
@@ -28,11 +34,76 @@ export function AppRiotIdSearch({ size = 'compact', initialRegion = defaultRegio
   const navigate = useNavigate()
   const inputId = useId()
   const errorId = useId()
+  const listId = useId()
   const [region, setRegion] = useState<Region>(initialRegion)
   const [value, setValue] = useState('')
   const [error, setError] = useState(false)
+  const [suggestions, setSuggestions] = useState<PlayerSuggestionDto[]>([])
+  const [activeIndex, setActiveIndex] = useState(-1)
+  const [open, setOpen] = useState(false)
+  const timer = useRef<number | undefined>(undefined)
+  const request = useRef(0)
 
   const hero = size === 'hero'
+
+  const optionId = (index: number) => `${listId}-option-${index}`
+
+  const closeSuggestions = () => {
+    window.clearTimeout(timer.current)
+    request.current += 1
+    setOpen(false)
+    setActiveIndex(-1)
+  }
+
+  const requestSuggestions = (text: string, forRegion: Region) => {
+    window.clearTimeout(timer.current)
+    const name = text.split('#')[0].trim()
+    if (name.length < suggestMinLength) {
+      request.current += 1
+      setSuggestions([])
+      setOpen(false)
+      return
+    }
+    timer.current = window.setTimeout(() => {
+      const current = ++request.current
+      getPlayerSuggestions(forRegion, text.trim())
+        .then((found) => {
+          if (current !== request.current) return
+          setSuggestions(found)
+          setActiveIndex(-1)
+          setOpen(found.length > 0)
+        })
+        .catch(() => {
+          if (current === request.current) setOpen(false)
+        })
+    }, suggestDelayMs)
+  }
+
+  const goTo = (gameName: string, tagLine: string) => {
+    closeSuggestions()
+    setError(false)
+    setValue('')
+    addRecentSearch({ region, gameName, tagLine })
+    void navigate(playerPath({ region, gameName, tagLine }))
+  }
+
+  const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+    if (!open || suggestions.length === 0) return
+    if (event.key === 'ArrowDown') {
+      event.preventDefault()
+      setActiveIndex((current) => (current + 1) % suggestions.length)
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault()
+      setActiveIndex((current) => (current <= 0 ? suggestions.length - 1 : current - 1))
+    } else if (event.key === 'Enter' && activeIndex >= 0) {
+      event.preventDefault()
+      const picked = suggestions[activeIndex]
+      goTo(picked.gameName, picked.tagLine)
+    } else if (event.key === 'Escape') {
+      event.preventDefault()
+      closeSuggestions()
+    }
+  }
 
   const submit = (event: FormEvent) => {
     event.preventDefault()
@@ -41,17 +112,14 @@ export function AppRiotIdSearch({ size = 'compact', initialRegion = defaultRegio
       setError(true)
       return
     }
-    setError(false)
-    setValue('')
-    addRecentSearch({ region, ...riotId })
-    void navigate(playerPath({ region, ...riotId }))
+    goTo(riotId.gameName, riotId.tagLine)
   }
 
   return (
     <form noValidate onSubmit={submit} className={cn('flex w-full flex-col gap-2', className)}>
       <div
         className={cn(
-          'flex w-full border bg-card transition-shadow focus-within:border-primary',
+          'relative flex w-full border bg-card transition-shadow focus-within:border-primary',
           error ? 'border-destructive' : 'border-input',
           hero && 'shadow-[0_0_0_4px] shadow-primary/10',
         )}
@@ -68,7 +136,14 @@ export function AppRiotIdSearch({ size = 'compact', initialRegion = defaultRegio
             <ChevronDown className="size-3.5" aria-hidden="true" />
           </DropdownMenuTrigger>
           <DropdownMenuContent align="start" className="max-h-80 overflow-y-auto">
-            <DropdownMenuRadioGroup value={region} onValueChange={(next) => isRegion(next) && setRegion(next)}>
+            <DropdownMenuRadioGroup
+              value={region}
+              onValueChange={(next) => {
+                if (!isRegion(next)) return
+                setRegion(next)
+                requestSuggestions(value, next)
+              }}
+            >
               {regions.map((item) => (
                 <DropdownMenuRadioItem key={item} value={item}>
                   <span className="w-12 font-display font-semibold">{t(`regions.${item}.short`)}</span>
@@ -88,10 +163,19 @@ export function AppRiotIdSearch({ size = 'compact', initialRegion = defaultRegio
           autoComplete="off"
           spellCheck={false}
           value={value}
+          role="combobox"
+          aria-autocomplete="list"
+          aria-expanded={open}
+          aria-controls={open ? listId : undefined}
+          aria-activedescendant={open && activeIndex >= 0 ? optionId(activeIndex) : undefined}
           onChange={(event) => {
             setValue(event.target.value)
             if (error) setError(false)
+            requestSuggestions(event.target.value, region)
           }}
+          onKeyDown={onKeyDown}
+          onFocus={() => suggestions.length > 0 && value.trim().length >= suggestMinLength && setOpen(true)}
+          onBlur={() => setOpen(false)}
           placeholder={t('search.placeholder')}
           aria-invalid={error || undefined}
           aria-describedby={error ? errorId : undefined}
@@ -100,6 +184,17 @@ export function AppRiotIdSearch({ size = 'compact', initialRegion = defaultRegio
             hero ? 'px-5 text-lg' : 'px-3.5 text-[15px]',
           )}
         />
+
+        {open && (
+          <PlayerSuggestions
+            id={listId}
+            optionId={optionId}
+            suggestions={suggestions}
+            activeIndex={activeIndex}
+            onHover={setActiveIndex}
+            onPick={(picked) => goTo(picked.gameName, picked.tagLine)}
+          />
+        )}
 
         {hero ? (
           <button

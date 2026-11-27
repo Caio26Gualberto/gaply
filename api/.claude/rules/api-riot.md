@@ -163,6 +163,20 @@ As duas datas são separadas para uma atualização que falhou na Riot não most
 | `RIOT_KEY_REJECTED` | 503 | chave ausente ou vencida |
 | `RIOT_UNAVAILABLE` | 503 | Riot fora, timeout ou status inesperado |
 
+**Sugestões de nome** (`GET /api/players/{region}/suggest?q=`), decidido pelo dono em 2026-11-26:
+- A Riot não tem busca por começo de nome, só a exata por `nome#tag`. O autocompletar usa só a tabela `Players`: custo zero na Riot, e sugere apenas quem o Gaply já viu.
+- `q` é o começo do nome, a partir de 2 letras; com `#`, também filtra o começo da tag. Volta até 8 jogadores do servidor, nesta ordem: nome idêntico primeiro, depois nomes mais curtos, depois maior nível.
+- Rate limit `player-suggest`: 120 por minuto por IP, porque a tela pergunta enquanto a pessoa digita (com espera de 250 ms).
+- ⚠️ A busca é `LIKE 'x%'` sobre `GameNameKey`. No Postgres com a colação padrão, ela não usa o índice `(Region, GameNameKey, TagLineKey)` e varre a tabela. Serve enquanto a tabela tiver poucas centenas de milhares de linhas. Quando crescer, o caminho é um índice com `text_pattern_ops` (só no Postgres, isolado na migration).
+
+**Ingestão para as sugestões:** toda partida que a API busca na Riot registra os 10 jogadores dela em `Players` (`RecordSeen`), com nome, tag, ícone e nível que a partida já traz, sem chamada extra. Cada perfil novo aberto traz até ~200 nomes.
+- Um jogador já guardado e completo não é tocado.
+- Um guardado pela metade só é atualizado se a partida for mais nova que o que está guardado.
+- O registro acontece fora do lock da partida, porque o `KeyedLocks` é por faixas e um lock dentro de outro pode travar.
+- As partidas guardadas antes de 2026-11-27 não foram reprocessadas.
+
+**Registro completo vs. pela metade:** um jogador só conta como guardado para a busca (sem chamar a Riot) quando tem `SummonerLevel > 0` **e** `RanksRefreshedAt` preenchido. Os vindos de partida (`RecordSeen`) não têm elo, e os vindos do ao vivo não têm nível. Os dois são completados na primeira busca (3 chamadas).
+
 **Maestria** (`GET /api/players/{region}/{puuid}/mastery`): os 10 campeões com mais pontos (`champion-mastery-v4` top, 1 chamada), buscados só quando alguém abre a aba Maestria. Ficam guardados no jogador (`MasteryJson`, já com chave e nome do Data Dragon, e `MasteryRefreshedAt`). Só são buscados de novo quando o "Atualizar" deixa `RefreshedAt` mais novo que a maestria guardada. Code de sucesso: `PLAYER_MASTERY_FOUND`. Os erros são os mesmos do jogador.
 
 Evento: `PLAYER_CREATED` (Info, `LogContext.Players`) na primeira busca de um jogador. Busca em cache e atualização não logam: são o caminho normal.

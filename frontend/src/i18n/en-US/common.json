@@ -76,7 +76,9 @@
     "placeholder": "Name#TAG",
     "submit": "Search",
     "invalid": "Use the Name#TAG format, for example Kaito#BR1.",
-    "regionLabel": "Server: {{region}}"
+    "regionLabel": "Server: {{region}}",
+    "suggestions": "Suggested players",
+    "level": "Level {{level}}"
   },
   "site": {
     "legal": "Gaply isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc."
