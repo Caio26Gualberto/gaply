@@ -17,7 +17,7 @@ O desenho das quatro telas foi escolhido pelo dono em 2026-11-26, comparando op�
 
 ## Identidade: Arena
 
-Escuro como padrão (o claro existe e tem os mesmos tokens), fundo azul-noite, destaque ciano, dourado para o que é especial (multikill, maestria), vermelho (`--live`) só para o "ao vivo": o selo do perfil e o da página ao vivo têm uma bolinha que pulsa e solta um anel (`live-dot` no `global.css`, parada com `prefers-reduced-motion`), pedido do dono em 2026-11-26, cantos retos (`--radius` pequeno), logotipo com canto cortado (`clip-corner`), grade de fundo no topo das páginas (`bg-grid`). Títulos em **Chakra Petch** (`font-display`), texto em **Inter**, as duas auto-hospedadas pelo fontsource.
+Escuro como padrão (o claro existe e tem os mesmos tokens), fundo azul-noite, destaque ciano, dourado para o que é especial (multikill, maestria), vermelho (`--live`) só para o "ao vivo": o selo do perfil e o da página ao vivo têm uma bolinha que pulsa e solta um anel (`live-dot` no `global.css`, parada com `prefers-reduced-motion`), pedido do dono em 2026-11-26, cantos retos (`--radius` pequeno), logotipo com canto cortado (`clip-corner`), grade de fundo no topo das páginas (`bg-grid`). Barras de rolagem finas em todo o site, na cor `--input` com fundo transparente, e ciano ao passar o mouse onde o navegador permite (`@layer base` do `global.css`, pedido do dono em 2026-11-27). Títulos em **Chakra Petch** (`font-display`), texto em **Inter**, as duas auto-hospedadas pelo fontsource.
 
 Cores que significam coisas diferentes têm tokens diferentes, mesmo quando o valor é igual hoje:
 
