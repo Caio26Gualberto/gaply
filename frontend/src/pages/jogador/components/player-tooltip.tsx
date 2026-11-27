@@ -27,20 +27,22 @@ export function PlayerTooltip({ gameName, tagLine, rank, children }: PlayerToolt
           sideOffset={8}
           collisionPadding={8}
           style={tierStyle}
-          className="card-tooltip z-50 flex items-center gap-2.5 py-2.5 pr-3.5 pl-2.5 animate-in fade-in-0 zoom-in-95 slide-in-from-bottom-1 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 motion-reduce:animate-none"
+          className="card-tooltip z-50 animate-in fade-in-0 zoom-in-95 slide-in-from-bottom-1 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 motion-reduce:animate-none"
         >
-          {rank && <TierEmblem tier={rank.tier} className="relative size-10" />}
-          <span className="relative flex flex-col gap-px">
-            <span className="text-[13px] font-semibold whitespace-nowrap">
-              {gameName}
-              <span className="font-medium text-subtle-foreground">#{tagLine}</span>
-            </span>
-            {rank && (
-              <span className={cn('font-display text-[11px] font-semibold tracking-[0.1em] whitespace-nowrap uppercase', tierTextClass[rank.tier])}>
-                {rankLabel(t, rank.tier, rank.division)} · {t('lp', { value: rank.leaguePoints })}
+          <div className="card-tooltip-face flex items-center gap-2.5 py-2.5 pr-3.5 pl-2.5">
+            {rank && <TierEmblem tier={rank.tier} className="relative size-10" />}
+            <span className="relative flex flex-col gap-px">
+              <span className="text-[13px] font-semibold whitespace-nowrap">
+                {gameName}
+                <span className="font-medium text-subtle-foreground">#{tagLine}</span>
               </span>
-            )}
-          </span>
+              {rank && (
+                <span className={cn('font-display text-[11px] font-semibold tracking-[0.1em] whitespace-nowrap uppercase', tierTextClass[rank.tier])}>
+                  {rankLabel(t, rank.tier, rank.division)} · {t('lp', { value: rank.leaguePoints })}
+                </span>
+              )}
+            </span>
+          </div>
         </TooltipPrimitive.Content>
       </TooltipPrimitive.Portal>
     </TooltipPrimitive.Root>
