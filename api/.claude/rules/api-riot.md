@@ -270,7 +270,7 @@ Eventos: nenhum. Ao vivo e rotação são leitura com cache curto; falha da Riot
 9. Chave vencida → 503 `RIOT_KEY_REJECTED` e linha `RIOT_KEY_REJECTED`; no site, "dados da Riot indisponíveis" com "Tentar de novo".
 
 10. `GET .../matches?start=0` do mesmo jogador → 10 partidas, `hasMore: true`, em ~5 s na primeira vez e na hora depois. `start=10` e `start=20` continuam sem repetir. `queue=420` traz só Solo/Duo. `queue=450` de quem não joga ARAM → lista vazia, `hasMore: false`.
-11. `GET .../recent` → 20 resultados, KDA somado, posições e até 5 campeões.
+11. `GET .../recent` → 20 resultados (cada um com `win`, `championKey`, `championName` e o KDA da partida), KDA somado, posições e até 5 campeões.
 12. `GET /api/matches/kr/{matchId}/ranks` → elo dos 10, `complete: true`, ~3 s na primeira vez e na hora dentro de 6 h. `.../timeline` → ouro por minuto e eventos (primeiro abate, dragões, arauto, torres, nexus).
 13. No site: o histórico real, o resumo das 20, o detalhe com elo de todos (skeleton enquanto carrega) e a Timeline. "Carregar mais" duas vezes → 30 partidas; as de modo não 5×5 sem botão de detalhe.
 14. No `/hangfire`, disparar `matches:purge-expired` → `INFO ... MATCHES_PURGED` com a contagem.

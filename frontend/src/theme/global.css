@@ -424,6 +424,12 @@
   }
 }
 
+@utility no-sheen {
+  &::after {
+    content: none !important;
+  }
+}
+
 @keyframes cube-face-out {
   from {
     transform: translateY(0) rotateX(0deg);

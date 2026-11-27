@@ -54,6 +54,8 @@ O histórico é paginado com **"Carregar mais"**, não com `AppPagination`: a AP
 
 O resumo do topo (últimas 20, KDA médio, posição) vem de um endpoint próprio (`getRecentSummary`), não das partidas carregadas na tela: a página tem 10, o resumo fala de 20.
 
+Cada uma das últimas 20 é a foto do campeão com uma barra fina embaixo na cor do resultado (`win`/`loss`), da mais recente à mais antiga. Passar o mouse mostra campeão, resultado e KDA daquela partida. É a opção A, escolhida pelo dono em 2026-11-27 entre quatro (https://claude.ai/artifact/VPowSsE7e2u8P7DRL1vvoa); as descartadas eram moldura colorida, triângulo no canto e fotos sobre a faixa antiga.
+
 ## Detalhe da partida (opção 2): duelo por rota
 
 Abre **expandido dentro do histórico**, uma partida por vez, sem rota própria, com uma animação simples de entrada (desliza 8px de cima e aparece, 250ms; sem animação com `prefers-reduced-motion`). Abas **Placar / Timeline**.
@@ -81,7 +83,7 @@ Banimento vazio (`championKey` vazio) aparece como quadrado tracejado com o íco
 
 ## Dica dos itens
 
-Passar o mouse num item (histórico, detalhe e ao vivo) abre uma carta (`ItemTooltip`, mesmo estilo `card-tooltip` da carta do nome) com nome, preço, atributos em ciano e cada efeito com o nome em destaque. Os dados vêm da API (`src/api/game-data.ts` → `/api/game-data/items/{id}`, no idioma do site), buscados no primeiro hover e guardados em memória na sessão. A imagem do item continua vindo direto do Data Dragon. Enquanto carrega, a carta mostra um skeleton. Item vazio (0) não tem dica. Só funciona com o mouse; teclado não tem foco nos itens.
+Passar o mouse num item (histórico, detalhe e ao vivo) abre uma carta (`ItemTooltip`, mesmo estilo `card-tooltip` da carta do nome, mas sem o reflexo que atravessa: `no-sheen`, pedido do dono em 2026-11-27) com nome, preço, atributos em ciano e cada efeito com o nome em destaque. Os dados vêm da API (`src/api/game-data.ts` → `/api/game-data/items/{id}`, no idioma do site), buscados no primeiro hover e guardados em memória na sessão. A imagem do item continua vindo direto do Data Dragon. Enquanto carrega, a carta mostra um skeleton. Item vazio (0) não tem dica. Só funciona com o mouse; teclado não tem foco nos itens.
 
 ## Buscas recentes
 

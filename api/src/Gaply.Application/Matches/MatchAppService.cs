@@ -432,7 +432,15 @@ namespace Gaply.Application.Matches
                 .ToList();
 
             var summary = new RecentSummaryDto(
-                games.Select(g => g.Win).ToList(),
+                games
+                    .Select(g => new RecentResultDto(
+                        g.Win,
+                        g.Self.ChampionKey,
+                        g.Self.ChampionName,
+                        g.Self.Kills,
+                        g.Self.Deaths,
+                        g.Self.Assists))
+                    .ToList(),
                 games.Sum(g => g.Self.Kills),
                 games.Sum(g => g.Self.Deaths),
                 games.Sum(g => g.Self.Assists),

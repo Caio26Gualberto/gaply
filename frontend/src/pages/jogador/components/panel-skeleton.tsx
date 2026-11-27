@@ -16,7 +16,10 @@ export function SummarySkeleton() {
         </div>
         <div className="grid grid-cols-[repeat(20,minmax(0,1fr))] gap-[3px]">
           {Array.from({ length: 20 }, (_, index) => (
-            <Bar key={index} className="h-7" />
+            <span key={index} className="flex flex-col gap-0.5">
+              <Bar className="aspect-square w-full" />
+              <Bar className="h-1" />
+            </span>
           ))}
         </div>
       </div>

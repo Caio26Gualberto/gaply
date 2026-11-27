@@ -50,8 +50,16 @@ namespace Gaply.Application.Matches.Dtos
 
     public sealed record PositionGamesDto(string Position, int Games);
 
+    public sealed record RecentResultDto(
+        bool Win,
+        string ChampionKey,
+        string ChampionName,
+        int Kills,
+        int Deaths,
+        int Assists);
+
     public sealed record RecentSummaryDto(
-        IReadOnlyList<bool> Results,
+        IReadOnlyList<RecentResultDto> Results,
         int Kills,
         int Deaths,
         int Assists,

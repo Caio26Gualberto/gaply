@@ -1,6 +1,8 @@
 import { useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { AppChampionIcon } from '../../../components/app-champion-icon'
+import { Tooltip, TooltipContent, TooltipTrigger } from '../../../components/ui/tooltip'
 import { cn } from '../../../lib/utils'
 import { useLoaded } from '../hooks/use-loaded'
 import { formatDecimal, formatPercent, positionLabel } from '../lol-format'
@@ -16,7 +18,7 @@ export function SummaryPanel({ region, puuid }: { region: Region; puuid: string 
   if (!summary) return <SummarySkeleton />
 
   const games = summary.results.length
-  const wins = summary.results.filter(Boolean).length
+  const wins = summary.results.filter((game) => game.win).length
   const losses = games - wins
   const perGame = (value: number) => formatDecimal(value / Math.max(1, games), 1)
   const totalPositions = summary.positions.reduce((sum, item) => sum + item.games, 0)
@@ -39,8 +41,22 @@ export function SummaryPanel({ region, puuid }: { region: Region; puuid: string 
           className="grid gap-[3px]"
           style={{ gridTemplateColumns: `repeat(${games}, minmax(0, 1fr))` }}
         >
-          {summary.results.map((win, index) => (
-            <span key={index} className={cn('h-7', win ? 'bg-win' : 'bg-loss')} />
+          {summary.results.map((game, index) => (
+            <Tooltip key={index}>
+              <TooltipTrigger asChild>
+                <span className="flex min-w-0 flex-col gap-0.5">
+                  <AppChampionIcon name={game.championName} championKey={game.championKey} className="size-auto aspect-square w-full text-[9px]" />
+                  <span aria-hidden="true" className={cn('h-1', game.win ? 'bg-win' : 'bg-loss')} />
+                </span>
+              </TooltipTrigger>
+              <TooltipContent>
+                {game.championName} ·{' '}
+                <span className={game.win ? 'text-win' : 'text-loss'}>
+                  {t(game.win ? 'result.win' : 'result.loss')}
+                </span>{' '}
+                · {game.kills}/{game.deaths}/{game.assists}
+              </TooltipContent>
+            </Tooltip>
           ))}
         </div>
       </section>

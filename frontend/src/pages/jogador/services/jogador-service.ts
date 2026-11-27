@@ -100,8 +100,17 @@ export type MatchPageDto = {
   hasMore: boolean
 }
 
+export type RecentResultDto = {
+  win: boolean
+  championKey: string
+  championName: string
+  kills: number
+  deaths: number
+  assists: number
+}
+
 export type RecentSummaryDto = {
-  results: boolean[]
+  results: RecentResultDto[]
   kills: number
   deaths: number
   assists: number

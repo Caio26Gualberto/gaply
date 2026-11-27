@@ -37,7 +37,7 @@ export function ItemTooltip({ itemId, children }: ItemTooltipProps) {
           collisionPadding={8}
           className="card-tooltip z-50 animate-in fade-in-0 zoom-in-95 slide-in-from-bottom-1 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 motion-reduce:animate-none"
         >
-          <div className="card-tooltip-face flex w-72 max-w-[80vw] flex-col gap-2 px-3.5 py-3">
+          <div className="card-tooltip-face no-sheen flex w-72 max-w-[80vw] flex-col gap-2 px-3.5 py-3">
             {info ? (
               <>
                 <span className="relative flex items-baseline justify-between gap-3">
