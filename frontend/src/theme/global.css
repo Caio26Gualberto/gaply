@@ -295,6 +295,73 @@
   animation-delay: calc(var(--delay, 0ms) + 120ms);
 }
 
+@keyframes detail-open {
+  from {
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
+  to {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+}
+
+@keyframes orbit-head {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: -100;
+  }
+}
+
+@keyframes orbit-trail {
+  from {
+    stroke-dashoffset: 10;
+  }
+  to {
+    stroke-dashoffset: -90;
+  }
+}
+
+@utility detail-open {
+  display: grid;
+  animation: detail-open 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@utility detail-orbit {
+  position: absolute;
+  inset: -1px;
+  width: calc(100% + 2px);
+  height: calc(100% + 2px);
+  overflow: visible;
+  pointer-events: none;
+
+  & rect {
+    x: 1px;
+    y: 1px;
+    width: calc(100% - 2px);
+    height: calc(100% - 2px);
+    fill: none;
+    stroke: var(--primary);
+    stroke-linecap: round;
+  }
+
+  & .orbit-head {
+    stroke-width: 2;
+    stroke-dasharray: 4 96;
+    filter: drop-shadow(0 0 4px var(--grid-glow));
+    animation: orbit-head 6s linear infinite;
+  }
+
+  & .orbit-trail {
+    stroke-width: 1.5;
+    stroke-dasharray: 14 86;
+    opacity: 0.35;
+    animation: orbit-trail 6s linear infinite;
+  }
+}
+
 @keyframes card-sheen {
   0% {
     left: -50%;
@@ -395,6 +462,8 @@
   .live-dot::after,
   .queue-sweep,
   .queue-sweep::after,
+  .detail-open,
+  .detail-orbit rect,
   .rank-pop,
   .rank-fade {
     animation: none;

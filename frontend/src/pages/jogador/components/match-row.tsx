@@ -36,7 +36,13 @@ export function MatchRow({ region, match, self, expanded, onToggle }: MatchRowPr
   const hasDetail = match.participants.length === 10 && match.teams.length === 2
 
   return (
-    <article className={cn('border bg-card', expanded && 'border-primary')}>
+    <article className={cn('relative border bg-card', expanded && 'border-primary/40')}>
+      {expanded && hasDetail && (
+        <svg aria-hidden="true" className="detail-orbit">
+          <rect pathLength={100} className="orbit-trail" />
+          <rect pathLength={100} className="orbit-head" />
+        </svg>
+      )}
       <div className="flex flex-wrap items-center gap-x-5 gap-y-3 px-4 py-2.5">
         <span aria-hidden="true" className={cn('w-1 self-stretch', win ? 'bg-win' : 'bg-loss')} />
         <span className={cn('w-16 font-display text-sm font-bold', win ? 'text-win' : 'text-loss')}>
@@ -106,11 +112,12 @@ export function MatchRow({ region, match, self, expanded, onToggle }: MatchRowPr
       </div>
 
       {expanded && hasDetail && (
-        <div
-          id={panelId}
-          className="bg-header px-4 pb-5 animate-in duration-250 ease-out fade-in slide-in-from-top-2 motion-reduce:animate-none"
-        >
-          <MatchDetail region={region} match={match} selfPuuid={self.puuid} />
+        <div id={panelId} className="detail-open">
+          <div className="min-h-0 overflow-hidden">
+            <div className="bg-header px-4 pb-5">
+              <MatchDetail region={region} match={match} selfPuuid={self.puuid} />
+            </div>
+          </div>
         </div>
       )}
     </article>
