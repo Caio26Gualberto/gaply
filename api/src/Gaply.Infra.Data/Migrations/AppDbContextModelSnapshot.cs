@@ -399,6 +399,12 @@ namespace Gaply.Infra.Data.Migrations
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("boolean");
 
+                    b.Property<string>("MasteryJson")
+                        .HasColumnType("jsonb");
+
+                    b.Property<DateTime?>("MasteryRefreshedAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<int>("ProfileIconId")
                         .HasColumnType("integer");
 

@@ -162,6 +162,8 @@ As duas datas são separadas para uma atualização que falhou na Riot não most
 | `RIOT_KEY_REJECTED` | 503 | chave ausente ou vencida |
 | `RIOT_UNAVAILABLE` | 503 | Riot fora, timeout ou status inesperado |
 
+**Maestria** (`GET /api/players/{region}/{puuid}/mastery`): os 10 campeões com mais pontos (`champion-mastery-v4` top, 1 chamada), buscados só quando alguém abre a aba Maestria. Ficam guardados no jogador (`MasteryJson`, já com chave e nome do Data Dragon, e `MasteryRefreshedAt`). Só são buscados de novo quando o "Atualizar" deixa `RefreshedAt` mais novo que a maestria guardada. Code de sucesso: `PLAYER_MASTERY_FOUND`. Os erros são os mesmos do jogador.
+
 Evento: `PLAYER_CREATED` (Info, `LogContext.Players`) na primeira busca de um jogador. Busca em cache e atualização não logam: são o caminho normal.
 
 ## Histórico, resumo, detalhe e timeline (`Matches`)

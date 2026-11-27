@@ -1,6 +1,5 @@
 import { apiGet, apiPost } from '../../../api/base-service'
 import type { Region } from '../../../components/app-riot-id-search'
-import { mockMastery, respond } from './mocks'
 
 export const tiers = [
   'IRON',
@@ -203,8 +202,8 @@ export async function getChampionStats(region: Region, puuid: string) {
   return (await getRecent(region, puuid)).champions
 }
 
-export function getMastery(puuid: string) {
-  return respond<MasteryDto[]>(mockMastery(puuid))
+export function getMastery(region: Region, puuid: string) {
+  return apiGet<MasteryDto[]>(`${playersPath}/${region}/${encodeURIComponent(puuid)}/mastery`, undefined, quiet)
 }
 
 export function getMatchTimeline(region: Region, matchId: string) {

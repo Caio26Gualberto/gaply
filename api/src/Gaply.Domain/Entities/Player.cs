@@ -14,5 +14,7 @@ namespace Gaply.Domain.Entities
         public DateTime RefreshedAt { get; set; }
         public DateTime RefreshRequestedAt { get; set; }
         public DateTime RanksRefreshedAt { get; set; }
+        public string? MasteryJson { get; set; }
+        public DateTime? MasteryRefreshedAt { get; set; }
     }
 }

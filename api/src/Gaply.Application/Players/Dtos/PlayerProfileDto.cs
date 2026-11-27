@@ -8,6 +8,8 @@ namespace Gaply.Application.Players.Dtos
         int Wins,
         int Losses);
 
+    public sealed record ChampionMasteryDto(string ChampionKey, string ChampionName, int Level, int Points);
+
     public sealed record PlayerProfileDto(
         string Puuid,
         string GameName,

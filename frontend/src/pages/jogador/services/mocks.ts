@@ -1,10 +1,4 @@
-import type { MasteryDto, Position } from './jogador-service'
-
-const mockDelayMs = 350
-
-export function respond<T>(data: T): Promise<T> {
-  return new Promise((resolve) => window.setTimeout(() => resolve(data), mockDelayMs))
-}
+import type { Position } from './jogador-service'
 
 export function mockChampionKey(name: string) {
   return name.replace(/[^A-Za-z]/g, '')
@@ -48,19 +42,4 @@ export const mockKits: Record<Position, Kit> = {
     keystoneIcon: 'perk-images/Styles/Resolve/VeteranAftershock/VeteranAftershock.png',
     secondaryStyleIcon: 'perk-images/Styles/7203_Whimsy.png',
   },
-}
-
-export function mockMastery(_puuid: string): MasteryDto[] {
-  return [
-    { championKey: mockChampionKey('Ahri'), championName: 'Ahri', level: 42, points: 512340 },
-    { championKey: mockChampionKey('Syndra'), championName: 'Syndra', level: 18, points: 201120 },
-    { championKey: mockChampionKey('Lux'), championName: 'Lux', level: 12, points: 148900 },
-    { championKey: mockChampionKey('Orianna'), championName: 'Orianna', level: 9, points: 98410 },
-    { championKey: mockChampionKey('Ezreal'), championName: 'Ezreal', level: 7, points: 76200 },
-    { championKey: mockChampionKey('Viktor'), championName: 'Viktor', level: 6, points: 61050 },
-    { championKey: mockChampionKey('Zed'), championName: 'Zed', level: 5, points: 44880 },
-    { championKey: mockChampionKey('Thresh'), championName: 'Thresh', level: 5, points: 40120 },
-    { championKey: mockChampionKey('Jinx'), championName: 'Jinx', level: 4, points: 33900 },
-    { championKey: mockChampionKey('Garen'), championName: 'Garen', level: 3, points: 21700 },
-  ]
 }

@@ -118,7 +118,8 @@
   },
   "mastery": {
     "level": "Nível {{level}}",
-    "points": "{{points}} pts"
+    "points": "{{points}} pts",
+    "empty": "Este jogador ainda não tem pontos de maestria."
   },
   "tabs": {
     "label": "Seções do perfil",

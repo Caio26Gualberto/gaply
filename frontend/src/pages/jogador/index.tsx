@@ -155,7 +155,7 @@ function PlayerView({ region, gameName, tagLine }: PlayerViewProps) {
             className="lg:min-h-[134px]"
             render={(key) => {
               if (key === 'champions') return <ChampionsPanel region={region} puuid={profile.puuid} />
-              if (key === 'mastery') return <MasteryPanel puuid={profile.puuid} />
+              if (key === 'mastery') return <MasteryPanel region={region} puuid={profile.puuid} />
               return <SummaryPanel region={region} puuid={profile.puuid} />
             }}
           />

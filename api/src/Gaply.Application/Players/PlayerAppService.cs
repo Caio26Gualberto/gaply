@@ -2,6 +2,7 @@ using System.Text.Json;
 using Gaply.Application.Abstractions.Logging;
 using Gaply.Application.Abstractions.Repository;
 using Gaply.Application.Common.Concurrency;
+using Gaply.Application.GameData.Interfaces;
 using Gaply.Application.Matches.Dtos;
 using Gaply.Application.Players.Dtos;
 using Gaply.Application.Players.Interfaces;
@@ -17,6 +18,7 @@ namespace Gaply.Application.Players
     {
         public static readonly TimeSpan RefreshCooldown = TimeSpan.FromMinutes(2);
         public static readonly TimeSpan OtherPlayerRankFreshness = TimeSpan.FromHours(6);
+        public const int TopMasteries = 10;
 
         private const int GameNameMinLength = 3;
         private const int GameNameMaxLength = 16;
@@ -31,17 +33,20 @@ namespace Gaply.Application.Players
         private readonly IPlayerRepository _repository;
         private readonly IRiotClient _riot;
         private readonly KeyedLocks _locks;
+        private readonly IGameDataAppService _gameData;
         private readonly IApplicationLogger _logger;
 
         public PlayerAppService(
             IPlayerRepository repository,
             IRiotClient riot,
             KeyedLocks locks,
+            IGameDataAppService gameData,
             IApplicationLoggerFactory loggerFactory)
         {
             _repository = repository;
             _riot = riot;
             _locks = locks;
+            _gameData = gameData;
             _logger = loggerFactory.Create(LogContext.Players);
         }
 
@@ -167,6 +172,54 @@ namespace Gaply.Application.Players
 
             return Result<PlayerProfileDto>.Ok(Map(player), "PLAYER_REFRESHED", "Player updated from Riot");
         }
+
+        public async Task<Result<IReadOnlyList<ChampionMasteryDto>>> GetMastery(string region, string puuid, CancellationToken ct = default)
+        {
+            _logger.SetOperation("GetPlayerMastery");
+
+            var riotRegion = RiotRegions.FindByCode(region);
+            if (riotRegion is null)
+                return Result<IReadOnlyList<ChampionMasteryDto>>.Fail(RegionInvalid());
+
+            _logger.Set("Region", riotRegion.Code);
+            _logger.Set("Puuid", puuid);
+
+            using var _ = await _locks.AcquireAsync($"player:{riotRegion.Code}:{puuid}", ct);
+
+            var player = await FindAsync(riotRegion.Code, puuid);
+            if (player is null)
+                return Result<IReadOnlyList<ChampionMasteryDto>>.Fail(PlayerNotFound());
+
+            if (player.MasteryJson is not null && player.MasteryRefreshedAt >= player.RefreshedAt)
+                return MasteryFound(JsonSerializer.Deserialize<List<ChampionMasteryDto>>(player.MasteryJson, JsonOptions) ?? []);
+
+            var masteries = await _riot.GetAsync<List<RiotChampionMasteryDto>>(
+                riotRegion.Platform, RiotEndpoints.TopMasteriesByPuuid(puuid, TopMasteries), ct);
+            if (!masteries.IsOk)
+                return Result<IReadOnlyList<ChampionMasteryDto>>.Fail(RiotErrors.From(masteries.Status, masteries.RetryAfter));
+
+            var gameData = await _gameData.GetAsync(ct);
+            var projected = masteries.Data!
+                .Select(m =>
+                {
+                    var champion = gameData.Champions.GetValueOrDefault(m.ChampionId);
+                    return new ChampionMasteryDto(
+                        champion?.Key ?? m.ChampionId.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                        champion?.Name ?? string.Empty,
+                        m.ChampionLevel,
+                        m.ChampionPoints);
+                })
+                .ToList();
+
+            player.MasteryJson = JsonSerializer.Serialize(projected, JsonOptions);
+            player.MasteryRefreshedAt = UtcNow();
+            await _repository.UpdateAsync(player);
+
+            return MasteryFound(projected);
+        }
+
+        private static Result<IReadOnlyList<ChampionMasteryDto>> MasteryFound(IReadOnlyList<ChampionMasteryDto> masteries) =>
+            Result<IReadOnlyList<ChampionMasteryDto>>.Ok(masteries, "PLAYER_MASTERY_FOUND", "Champion mastery found");
 
         public async Task<PlayerRefDto?> FindRef(string region, string puuid)
         {

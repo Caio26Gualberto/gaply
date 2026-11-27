@@ -118,7 +118,8 @@
   },
   "mastery": {
     "level": "Level {{level}}",
-    "points": "{{points}} pts"
+    "points": "{{points}} pts",
+    "empty": "This player has no mastery points yet."
   },
   "tabs": {
     "label": "Profile sections",

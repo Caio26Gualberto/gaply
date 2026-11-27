@@ -130,6 +130,7 @@ namespace Gaply.Infra.Data.Context
                 b.Property(p => p.GameNameKey).HasMaxLength(32).IsRequired();
                 b.Property(p => p.TagLineKey).HasMaxLength(8).IsRequired();
                 b.Property(p => p.RanksJson).HasColumnType(jsonType).IsRequired();
+                b.Property(p => p.MasteryJson).HasColumnType(jsonType);
 
                 b.HasIndex(p => new { p.Puuid, p.Region })
                     .IsUnique()

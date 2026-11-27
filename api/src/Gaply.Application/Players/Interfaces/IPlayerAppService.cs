@@ -10,6 +10,8 @@ namespace Gaply.Application.Players.Interfaces
 
         Task<Result<PlayerProfileDto>> Refresh(string region, string puuid, CancellationToken ct = default);
 
+        Task<Result<IReadOnlyList<ChampionMasteryDto>>> GetMastery(string region, string puuid, CancellationToken ct = default);
+
         Task<PlayerRefDto?> FindRef(string region, string puuid);
 
         Task<IReadOnlyDictionary<string, RankBriefDto?>> CachedSoloRanks(string region, IReadOnlyCollection<string> puuids);
