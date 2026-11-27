@@ -55,4 +55,4 @@ Produção do Gaply, decidida pelo dono em 2026-11-27: **API numa instância Lig
 - **`--target-runtime`, não `--runtime`.** No `dotnet ef migrations bundle`, `--runtime linux-x64` gera um executável **Windows** quando o comando roda no Windows (começa com `MZ`); quem escolhe o sistema do bundle é `--target-runtime`. Antes, `dotnet restore --runtime linux-x64`. Verificado em 2026-11-27 rodando o bundle num container Linux contra um banco descartável.
 - **O `AppDbContextFactory` procurava `../Gaply.Api` sempre.** Fora da pasta do projeto (no bundle, no servidor) isso dava `NullReferenceException`. Agora cai na pasta atual, e a conexão vem de `ConnectionStrings__DefaultConnection`.
 - **Montar pasta do Windows num `docker run`** falhou no Docker Desktop desta máquina (`UtilBindVsockAnyPort`). Para testar um binário Linux, copie-o para uma imagem com `docker build`.
-- **`og:image`** no `index.html` ainda é relativo; trocar pelo endereço completo depois que o domínio estiver no ar (ver `frontend/CLAUDE.md`).
+- ~~**`og:image`** relativo~~: trocado pelo endereço completo em 2026-11-27 (ver `frontend/CLAUDE.md`).
