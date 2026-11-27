@@ -8,8 +8,10 @@ namespace Gaply.Infra.Data.Context.Factory
     {
         public AppDbContext CreateDbContext(string[] args)
         {
-            var basePath = Directory.GetParent(Directory.GetCurrentDirectory())!.FullName;
-            var configurationPath = Path.Combine(basePath, "Gaply.Api");
+            var currentDirectory = Directory.GetCurrentDirectory();
+            var parent = Directory.GetParent(currentDirectory);
+            var apiDirectory = parent is null ? null : Path.Combine(parent.FullName, "Gaply.Api");
+            var configurationPath = apiDirectory is not null && Directory.Exists(apiDirectory) ? apiDirectory : currentDirectory;
             var environment = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") ?? "Development";
 
             IConfigurationRoot configuration = new ConfigurationBuilder()

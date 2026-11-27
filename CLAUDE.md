@@ -16,7 +16,8 @@
 |---|---|---|---|
 | `api/` | API | .NET 10 · EF Core · Identity + JWT · Hangfire | `api/CLAUDE.md` |
 | `frontend/` | Site | Vite · React 19 · TypeScript · shadcn/ui + Tailwind v4 | `frontend/CLAUDE.md` |
-| `.github/workflows/` | CI (`ci.yml`, com o check `ci-ok`) | GitHub Actions | este arquivo |
+| `infra/` | Produção (Lightsail + Amplify + DNS na Cloudflare) | Terraform · Docker Compose · Caddy | `infra/CLAUDE.md` |
+| `.github/workflows/` | CI (`ci.yml`, com o check `ci-ok`) e deploy da API (`deploy.yml`) | GitHub Actions | este arquivo e `infra/CLAUDE.md` |
 
 Ordem de trabalho: **api → frontend**. O frontend espelha codes e permissões da API; a API não sabe que ele existe.
 
@@ -63,3 +64,5 @@ Uma rule que contradiz o `CLAUDE.md` do projeto diz por quê; se não diz, está
 ## Ambientes
 
 Development (local) e Production. Segredos só em `appsettings.Development.json` e `.env` (fora do Git) e nas variáveis do ambiente de produção.
+
+Production (2026-11-27): API numa instância Lightsail em `sa-east-1` (`api.gaply.online`), site no Amplify (`gaply.online`), DNS na Cloudflare, tudo em Terraform na conta AWS pessoal **992382691552** (perfil `pessoal`; o `default` desta máquina é a conta do trabalho e não se usa). Ver `infra/CLAUDE.md`.

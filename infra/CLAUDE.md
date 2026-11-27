@@ -1,0 +1,52 @@
+# CLAUDE.md — Infraestrutura (produção)
+
+Produção do Gaply, decidida pelo dono em 2026-11-27: **API numa instância Lightsail** e **site no Amplify**, tudo descrito em Terraform, com o DNS na Cloudflare (`gaply.online`).
+
+🔴 **Conta AWS: só a pessoal, `992382691552`, perfil `pessoal`.** O perfil `default` desta máquina é a conta do trabalho (`247001415684`) e não pode ser usado para nada do Gaply. Os providers travam isso com `profile` e `allowed_account_ids`: com outra credencial, o Terraform se recusa antes de criar qualquer coisa. Sessão vencida: `aws login --profile pessoal`.
+
+🔴 **Nada é provisionado sem aprovação explícita e separada do dono** (`CLAUDE.md` da raiz). `terraform plan` pode rodar; `apply` e `destroy`, só com o "sim" dele para aquela execução.
+
+## Mapa
+
+| Pasta | O que é |
+|---|---|
+| `bootstrap/` | O bucket S3 do estado do Terraform (`gaply-tfstate-992382691552`, privado, criptografado, com versões). Roda uma vez, com estado local fora do Git. |
+| `main/` | A infraestrutura: Lightsail (instância, IP fixo, portas, chave SSH, snapshot diário), Amplify (app, branch `main`, domínio) e os registros DNS na Cloudflare. Estado no S3, com trava por arquivo (`use_lockfile`). |
+| `server/` | O que roda na instância: `docker-compose.yml` (Postgres, API e Caddy), `Caddyfile` (HTTPS automático para `api.gaply.online`) e `release.sh` (o passo final do deploy). O workflow de deploy copia estes arquivos a cada versão; a instância não guarda cópia própria. |
+
+## Como as peças se ligam
+
+- **Site:** o Amplify faz o build de `frontend/` a cada push na `main` (`appRoot: frontend`, Node 24) com `VITE_API_BASE_URL=https://api.gaply.online` e serve em `gaply.online` e `www.gaply.online`. Rotas do React caem no `index.html` pela regra de SPA.
+- **API:** `.github/workflows/deploy.yml` roda depois do `ci` verde na `main` (ou manual). Ele:
+  1. gera o migration bundle do EF para Linux;
+  2. publica a imagem em `ghcr.io/caio26gualberto/gaply-api` (com o SHA e `latest`);
+  3. monta o `.env` a partir dos secrets do GitHub e copia tudo para `/opt/gaply`;
+  4. roda `release.sh`, que sobe o Postgres, aplica as migrations e troca a API.
+- **Migrations em produção:** pelo bundle, antes da API nova subir. `Database:MigrateOnStartup` continua `false` em produção, como manda o `CLAUDE.md` da API.
+- **HTTPS da API:** Caddy com certificado do Let's Encrypt. O registro `api` na Cloudflare fica **sem proxy** (nuvem cinza), para o Let's Encrypt validar direto. Os registros do Amplify também ficam sem proxy.
+- **Banco:** Postgres 18 em container na própria instância, exposto só em `127.0.0.1`. Backup = snapshot automático diário da instância (06:00 UTC). O banco é quase todo cache da Riot; perder um dia não é grave (decisão do dono).
+- **Segredos:** nunca no Terraform nem no Git. Ficam nos secrets do GitHub (ambiente `production`) e chegam ao servidor só no `.env` (`chmod 600`). O token do GHCR passa ao servidor pela entrada padrão, nunca pela linha de comando.
+
+## Primeira subida (passo a passo)
+
+1. Chave SSH do deploy: `ssh-keygen -t ed25519 -f ~/.ssh/gaply_deploy -N ""`.
+2. Estado: `terraform -chdir=infra/bootstrap init` e `terraform -chdir=infra/bootstrap apply` (**aprovação do dono**).
+3. Tokens, só como variáveis de ambiente da sessão:
+   - `CLOUDFLARE_API_TOKEN`: token com "Zone: DNS: Edit" só da zona `gaply.online`.
+   - `TF_VAR_amplify_github_token`: token do GitHub com acesso ao repositório e permissão de webhooks, que o Amplify usa para ouvir os pushes. Ele fica no estado do Terraform (S3 criptografado).
+4. `terraform -chdir=infra/main init`, depois `plan`; revisar; `apply` (**aprovação do dono**).
+5. Secrets do GitHub (ambiente `production`): `LIGHTSAIL_SSH_KEY` (o conteúdo de `~/.ssh/gaply_deploy`), `LIGHTSAIL_HOST` (saída `api_ip`), `POSTGRES_PASSWORD` e `JWT_SECRET` (ex.: `openssl rand -hex 32`), `RIOT_API_KEY`. Variável do repositório: `DEPLOY_ENABLED=true`.
+6. Primeiro deploy: `gh workflow run deploy.yml`.
+
+## Rotina
+
+- **Chave da Riot (a de desenvolvimento vence a cada 24 h):** `gh secret set RIOT_API_KEY --env production` e `gh workflow run deploy.yml`. O deploy refaz o `.env` e reinicia a API; as migrations não fazem nada se não houver novas.
+- **Versão nova:** push na `main`; o site e a API se publicam sozinhos depois do `ci` verde.
+- **Desligar o deploy automático:** `DEPLOY_ENABLED=false`.
+
+## Armadilhas conhecidas
+
+- **`--target-runtime`, não `--runtime`.** No `dotnet ef migrations bundle`, `--runtime linux-x64` gera um executável **Windows** quando o comando roda no Windows (começa com `MZ`); quem escolhe o sistema do bundle é `--target-runtime`. Antes, `dotnet restore --runtime linux-x64`. Verificado em 2026-11-27 rodando o bundle num container Linux contra um banco descartável.
+- **O `AppDbContextFactory` procurava `../Gaply.Api` sempre.** Fora da pasta do projeto (no bundle, no servidor) isso dava `NullReferenceException`. Agora cai na pasta atual, e a conexão vem de `ConnectionStrings__DefaultConnection`.
+- **Montar pasta do Windows num `docker run`** falhou no Docker Desktop desta máquina (`UtilBindVsockAnyPort`). Para testar um binário Linux, copie-o para uma imagem com `docker build`.
+- **`og:image`** no `index.html` ainda é relativo; trocar pelo endereço completo depois que o domínio estiver no ar (ver `frontend/CLAUDE.md`).

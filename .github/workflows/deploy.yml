@@ -1,0 +1,100 @@
+name: deploy
+
+on:
+  workflow_run:
+    workflows: [ci]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: deploy-api
+  cancel-in-progress: false
+
+env:
+  IMAGE: ghcr.io/caio26gualberto/gaply-api
+  API_DOMAIN: api.gaply.online
+  SITE_ORIGINS: https://gaply.online,https://www.gaply.online
+
+jobs:
+  api:
+    if: vars.DEPLOY_ENABLED == 'true' && (github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success')
+    runs-on: ubuntu-24.04
+    environment: production
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Migration bundle
+        working-directory: api
+        run: |
+          dotnet tool install --global dotnet-ef --version "10.*"
+          dotnet restore src/Gaply.Infra.Data --runtime linux-x64
+          dotnet ef migrations bundle \
+            --project src/Gaply.Infra.Data \
+            --startup-project src/Gaply.Infra.Data \
+            --target-runtime linux-x64 --self-contained \
+            --output ../efbundle --force
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: docker/build-push-action@v6
+        with:
+          context: api
+          push: true
+          tags: |
+            ${{ env.IMAGE }}:${{ github.event.workflow_run.head_sha || github.sha }}
+            ${{ env.IMAGE }}:latest
+
+      - name: Server files
+        env:
+          POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
+          JWT_SECRET: ${{ secrets.JWT_SECRET }}
+          RIOT_API_KEY: ${{ secrets.RIOT_API_KEY }}
+        run: |
+          IFS=',' read -ra origins <<< "$SITE_ORIGINS"
+          {
+            echo "API_DOMAIN=$API_DOMAIN"
+            echo "POSTGRES_PASSWORD=$POSTGRES_PASSWORD"
+            echo "JWT__SecretKey=$JWT_SECRET"
+            echo "JWT__Issuer=Gaply"
+            echo "Riot__ApiKey=$RIOT_API_KEY"
+            for i in "${!origins[@]}"; do echo "Cors__AllowedOrigins__$i=${origins[$i]}"; done
+          } > .env
+          chmod 600 .env
+
+      - name: SSH
+        env:
+          SSH_KEY: ${{ secrets.LIGHTSAIL_SSH_KEY }}
+          SSH_HOST: ${{ secrets.LIGHTSAIL_HOST }}
+        run: |
+          mkdir -p ~/.ssh
+          echo "$SSH_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -H "$SSH_HOST" >> ~/.ssh/known_hosts
+          echo "TARGET=ubuntu@$SSH_HOST" >> "$GITHUB_ENV"
+
+      - name: Upload
+        run: |
+          scp -q infra/server/docker-compose.yml infra/server/Caddyfile infra/server/release.sh efbundle .env "$TARGET:/opt/gaply/"
+          ssh "$TARGET" 'chmod 600 /opt/gaply/.env && chmod +x /opt/gaply/efbundle /opt/gaply/release.sh'
+
+      - name: Release
+        env:
+          TAG: ${{ github.event.workflow_run.head_sha || github.sha }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GHCR_USER: ${{ github.actor }}
+        run: printf '%s\n' "$GHCR_TOKEN" | ssh "$TARGET" "/opt/gaply/release.sh '$TAG' '$GHCR_USER'"
