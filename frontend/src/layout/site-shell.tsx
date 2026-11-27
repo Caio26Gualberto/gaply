@@ -2,6 +2,7 @@ import { Activity, Languages, Moon, Sun, Trophy } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link, Outlet, useLocation } from 'react-router-dom'
 
+import { AppBrandMark } from '../components/app-brand-mark'
 import { AppIconButton } from '../components/app-button'
 import { AppRiotIdSearch, defaultRegion, isRegion } from '../components/app-riot-id-search'
 import {
@@ -21,12 +22,7 @@ function SiteBrand() {
   const { t } = useTranslation()
   return (
     <Link to={homePath} className="flex items-center gap-2.5 text-foreground outline-none focus-visible:text-primary">
-      <span
-        className="grid size-8 place-items-center bg-primary font-display text-lg font-bold text-primary-foreground clip-corner"
-        aria-hidden="true"
-      >
-        G
-      </span>
+      <AppBrandMark className="size-9" />
       <span className="font-display text-[22px] font-bold tracking-[0.06em] uppercase">{t('appName')}</span>
     </Link>
   )

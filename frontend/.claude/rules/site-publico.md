@@ -19,6 +19,18 @@ O desenho das quatro telas foi escolhido pelo dono em 2026-11-26, comparando op�
 
 Escuro como padrão (o claro existe e tem os mesmos tokens), fundo azul-noite, destaque ciano, dourado para o que é especial (multikill, maestria), vermelho (`--live`) só para o "ao vivo": o selo do perfil e o da página ao vivo têm uma bolinha que pulsa e solta um anel (`live-dot` no `global.css`, parada com `prefers-reduced-motion`), pedido do dono em 2026-11-26, cantos retos (`--radius` pequeno), logotipo com canto cortado (`clip-corner`), grade de fundo no topo das páginas (`bg-grid`). Barras de rolagem finas em todo o site, na cor `--input` com fundo transparente, e ciano ao passar o mouse onde o navegador permite (`@layer base` do `global.css`, pedido do dono em 2026-11-27). Títulos em **Chakra Petch** (`font-display`), texto em **Inter**, as duas auto-hospedadas pelo fontsource.
 
+### Marca
+
+O dono desenhou a marca em 2026-11-27: um "G" anguloso com um corte no canto de cima (`gap.svg`) e um banner com o G e "GAPLY" (`banner gap.svg`). O encaixe seguiu a recomendação aceita pelo dono, entre os lugares comparados em https://claude.ai/artifact/PjvP71vnNxfkvKDh8yv59E:
+
+- **No site, o G vira `AppBrandMark`.** Ele aparece no cabeçalho do `SiteShell`, ao lado de "GAPLY" em Chakra Petch, e na sidebar do painel.
+  - No arquivo original, o corte é uma peça pintada de `#0D1119`. No tema claro, isso vira uma cunha escura. No componente, o corte é uma máscara: transparente de verdade.
+  - A cor vem do tema (`text-primary`), e não do `#36D0EB` do arquivo, que é quase o ciano do tema escuro, mas não igual.
+  - O "GAPLY" do banner, em Arial, não é usado no site: os títulos do site são Chakra Petch.
+- **Ícone da aba** (`public/favicon.svg`): o mesmo G, com corte transparente. Usa o ciano escuro do tema claro e troca para o ciano do tema escuro quando o sistema está escuro (`prefers-color-scheme` dentro do SVG).
+- **Prévia de link** (`public/og-image.png`, 1200×630): o banner original, sem ajuste, sobre o fundo e a grade do site, com "Estatísticas de League of Legends" embaixo. A prévia é sempre escura, então o banner funciona como foi desenhado. A imagem foi gerada com o Edge sem janela, a partir de um HTML. Para refazer: `msedge --headless=new --window-size=1200,630 --screenshot=og-image.png <html>`. As tags `og:*` e `twitter:card` estão no `index.html`.
+- **O G no topo da home** ficou de fora; era opcional na comparação.
+
 Cores que significam coisas diferentes têm tokens diferentes, mesmo quando o valor é igual hoje:
 
 - `win`/`loss` = **resultado** (vitória azul, derrota laranja). Azul e laranja, não verde e vermelho: daltônicos distinguem.

@@ -1,10 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
-  <defs>
-    <linearGradient id="g" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#05AFF2" />
-      <stop offset="1" stop-color="#04D99D" />
-    </linearGradient>
-  </defs>
-  <rect width="32" height="32" rx="8" fill="url(#g)" />
-  <path d="M21.5 12.2A6.5 6.5 0 1 0 22.5 17H16.5" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="8 8.5 84 84">
+  <style>
+    .mark { fill: #0891b2; }
+    @media (prefers-color-scheme: dark) { .mark { fill: #3dd6f5; } }
+  </style>
+  <mask id="notch" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100">
+    <rect width="100" height="100" fill="white" />
+    <path d="M69 16L89 16L74 31L54 31Z" fill="black" />
+  </mask>
+  <path class="mark" d="M24 15H76L90 29L70 40L62 32H31V68H63V58H48V44H83V75L72 86H24L10 72V29Z" mask="url(#notch)" />
 </svg>

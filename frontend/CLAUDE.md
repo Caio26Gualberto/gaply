@@ -105,6 +105,7 @@ src/
     app-stat-card/
     app-status-badge/
     app-riot-id-search/    # busca por Riot ID + servidor + buscas recentes
+    app-brand-mark/        # o "G" da marca, com o corte transparente e a cor do tema
     app-champion-icon/     # foto do campeão (Data Dragon) com iniciais de substituto
     app-game-image/        # única <img> de jogo: lazy, com substituto em erro
   layout/
@@ -317,7 +318,8 @@ A página **não trata o erro**: o toast já saiu do `base-service`; o hook só 
 
 - **O gate de papel não é controle de acesso** — é enfeite se o endpoint não estiver protegido.
 - ~~**O site inteiro ainda está atrás de login e de `Admin.Access`.**~~ As telas públicas saíram do `RequireAuth` (2026-11-26). **O gate de `Admin.Access` no `AuthProvider` continua**, agora só protegendo o painel em `/painel`: o login ainda recusa o jogador comum. Ele sai quando a conta do jogador for construída, e só então o botão "Entrar" entra no cabeçalho do site.
-- ~~**Marca provisória.**~~ Paleta e fontes da direção Arena escolhidas pelo dono (2026-11-26). **O `favicon.svg` e o "G" da sidebar do painel ainda são do esqueleto.**
+- ~~**Marca provisória.**~~ Paleta e fontes da direção Arena escolhidas pelo dono (2026-11-26). ~~O `favicon.svg` e o "G" da sidebar do painel ainda são do esqueleto.~~ Trocados pela marca do dono em 2026-11-27 (ver "Marca" em `.claude/rules/site-publico.md`).
+- **`og:image` relativo.** O `index.html` aponta a imagem de prévia de link para `/og-image.png`. Discord, WhatsApp e X precisam do endereço completo (`https://<domínio>/og-image.png`): quando o site tiver domínio de produção, a tag precisa ser trocada. Até lá, a prévia não mostra a imagem.
 - ~~**Dados de mock nas telas públicas.**~~ Resolvido em 2026-11-26: home, perfil, detalhe e ao vivo vêm da API, e não existe mais nenhum `mocks.ts`.
 - **`sed -i` e o Vite no Windows.** Editar um arquivo com `sed -i` (que troca o arquivo em vez de reescrevê-lo) faz o observador do Vite perder o arquivo: a tela continua com o código antigo até reiniciar o `npm run dev`.
 - **Várias edições seguidas no mesmo arquivo com o Vite aberto** (2026-11-27): o Vite pode pegar um estado do meio (uso de um nome antes do import) e continuar servindo essa versão depois que o arquivo fica certo. A tela fica em branco com `ReferenceError` no log do Vite. A correção é reiniciar o `npm run dev`. Para conferir, compare os `import` que `curl http://localhost:5173/src/<arquivo>` devolve com o arquivo em disco. No Windows, parar o terminal do `npm run dev` pode deixar o `node` vivo segurando a porta 5173; nesse caso, encerre o processo antes de subir de novo.

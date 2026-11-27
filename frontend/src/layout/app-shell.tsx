@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Outlet } from 'react-router-dom'
 
+import { AppBrandMark } from '../components/app-brand-mark'
 import { AppIconButton } from '../components/app-button'
 import { Sheet, SheetContent, SheetTitle } from '../components/ui/sheet'
 import { cn } from '../lib/utils'
@@ -17,14 +18,7 @@ type SidebarProps = {
 }
 
 function BrandMark() {
-  return (
-    <span
-      className="grid size-7 shrink-0 place-items-center rounded-md bg-brand-gradient text-sm font-extrabold text-on-brand"
-      aria-hidden="true"
-    >
-      G
-    </span>
-  )
+  return <AppBrandMark className="size-8" />
 }
 
 function Sidebar({ railMode, onNavigate, onToggleCollapsed }: SidebarProps) {
