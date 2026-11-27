@@ -306,6 +306,17 @@
   }
 }
 
+@keyframes detail-close {
+  from {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+  to {
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
+}
+
 @keyframes orbit-head {
   from {
     stroke-dashoffset: 0;
@@ -327,6 +338,11 @@
 @utility detail-open {
   display: grid;
   animation: detail-open 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@utility detail-close {
+  display: grid;
+  animation: detail-close 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @utility detail-orbit {
@@ -463,6 +479,7 @@
   .queue-sweep,
   .queue-sweep::after,
   .detail-open,
+  .detail-close,
   .detail-orbit rect,
   .rank-pop,
   .rank-fade {

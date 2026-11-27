@@ -1,4 +1,5 @@
 import { ChevronDown } from 'lucide-react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { AppChampionIcon } from '../../../components/app-champion-icon'
@@ -34,6 +35,10 @@ export function MatchRow({ region, match, self, expanded, onToggle }: MatchRowPr
   const panelId = `match-${match.matchId}`
   const multiKill = multiKillKey[self.largestMultiKill]
   const hasDetail = match.participants.length === 10 && match.teams.length === 2
+  const [rendered, setRendered] = useState(expanded)
+  if (expanded && !rendered) setRendered(true)
+  const closing = rendered && !expanded
+  if (closing && typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) setRendered(false)
 
   return (
     <article className={cn('relative border bg-card', expanded && 'border-primary/40')}>
@@ -111,8 +116,14 @@ export function MatchRow({ region, match, self, expanded, onToggle }: MatchRowPr
         )}
       </div>
 
-      {expanded && hasDetail && (
-        <div id={panelId} className="detail-open">
+      {rendered && hasDetail && (
+        <div
+          id={panelId}
+          className={closing ? 'detail-close' : 'detail-open'}
+          onAnimationEnd={(event) => {
+            if (closing && event.target === event.currentTarget) setRendered(false)
+          }}
+        >
           <div className="min-h-0 overflow-hidden">
             <div className="bg-header px-4 pb-5">
               <MatchDetail region={region} match={match} selfPuuid={self.puuid} />
