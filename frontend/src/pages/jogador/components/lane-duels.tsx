@@ -8,6 +8,7 @@ import { cn } from '../../../lib/utils'
 import { formatCompact, formatNumber, positionLabel, rankLabel } from '../lol-format'
 import type { ParticipantDto, Position } from '../services/jogador-service'
 import { ItemSlots } from './item-slots'
+import { TierEmblem } from './tier-emblem'
 
 const lanes: Position[] = ['TOP', 'JUNGLE', 'MIDDLE', 'BOTTOM', 'UTILITY']
 
@@ -49,9 +50,19 @@ function DuelSide({ player, side, self, maxDamage, rankLoading }: SideProps) {
           <span className="font-normal text-subtle-foreground">#{player.tagLine}</span>
         </Link>
         {player.rank ? (
-          <span className="text-[11px] text-muted-foreground">{rankLabel(t, player.rank.tier, player.rank.division)}</span>
+          <span
+            title={rankLabel(t, player.rank.tier, player.rank.division)}
+            className={cn('flex items-center gap-1 text-[11px] text-muted-foreground', mirrored && 'flex-row-reverse')}
+          >
+            <TierEmblem tier={player.rank.tier} className="-my-1 size-6" />
+            <span className="sr-only">{rankLabel(t, player.rank.tier, player.rank.division)} </span>
+            <span aria-hidden="true">{player.rank.division}</span>
+            <span className="font-semibold text-foreground">{t('lp', { value: player.rank.leaguePoints })}</span>
+          </span>
+        ) : rankLoading ? (
+          <span aria-hidden="true" className="mt-1 h-2.5 w-16 animate-pulse bg-accent motion-reduce:animate-none" />
         ) : (
-          rankLoading && <span aria-hidden="true" className="mt-1 h-2.5 w-16 animate-pulse bg-accent motion-reduce:animate-none" />
+          <span className="text-[11px] text-muted-foreground">{t('unranked')}</span>
         )}
       </span>
       <span className={cn('flex w-24 flex-col', mirrored && 'items-end')}>

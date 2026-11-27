@@ -25,6 +25,12 @@ export type Position = 'TOP' | 'JUNGLE' | 'MIDDLE' | 'BOTTOM' | 'UTILITY'
 
 export type TeamId = 100 | 200
 
+export type RankBriefDto = {
+  tier: Tier
+  division: Division | null
+  leaguePoints: number
+}
+
 export type RankDto = {
   queue: RankedQueue
   tier: Tier
@@ -67,7 +73,7 @@ export type ParticipantDto = {
   keystoneIcon: string
   secondaryStyleIcon: string
   largestMultiKill: number
-  rank: { tier: Tier; division: Division | null } | null
+  rank: RankBriefDto | null
 }
 
 export type TeamDto = {
@@ -136,7 +142,7 @@ export const matchPageSize = 10
 
 export type ParticipantRankDto = {
   puuid: string
-  rank: { tier: Tier; division: Division | null } | null
+  rank: RankBriefDto | null
 }
 
 export type MatchRanksDto = {
