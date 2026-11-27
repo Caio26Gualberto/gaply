@@ -27,6 +27,7 @@ Só rate limit não basta porque IP roda barato. Só regra de negócio não bast
 | `item-create` | 20/h por usuário | exemplo de escrita que cria linha nova sem limite natural |
 | `player-lookup` | 30/5min por IP | busca de jogador: no cache não custa nada, mas Riot ID novo ou errado gasta de 1 a 3 chamadas do orçamento da Riot, que é de todos |
 | `player-history` | 60/5min por IP | página do histórico e resumo; cada partida nunca vista custa 1 chamada à Riot, mas a lista é guardada e a segunda visita sai de graça |
+| `champion-rotation` | 60/5min por IP | rotação grátis da home; guardada 6 h, quase nunca chega à Riot |
 | `match-detail` | 60/5min por IP | elo dos 10 jogadores e timeline ao abrir um detalhe; até 9 chamadas na primeira abertura |
 | `player-refresh` | 10/5min por IP | cada atualização custa 3 chamadas à Riot; a espera de 2 min por jogador (`api-riot.md`) já segura o mesmo jogador, esta trava a pessoa que atualiza vários |
 

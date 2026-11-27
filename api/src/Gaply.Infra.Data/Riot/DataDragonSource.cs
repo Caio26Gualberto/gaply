@@ -47,7 +47,7 @@ namespace Gaply.Infra.Data.Riot
             foreach (var champion in champions.Values)
             {
                 if (int.TryParse(champion.Key, NumberStyles.None, CultureInfo.InvariantCulture, out var id))
-                    championMap[id] = new ChampionDataDto(id, champion.Id, champion.Name);
+                    championMap[id] = new ChampionDataDto(id, champion.Id, champion.Name, champion.Tags ?? []);
             }
 
             var spellMap = new Dictionary<int, string>();
@@ -73,7 +73,7 @@ namespace Gaply.Infra.Data.Riot
 
         private sealed record DataFile<T>(Dictionary<string, T> Data);
 
-        private sealed record ChampionEntry(string Id, string Key, string Name);
+        private sealed record ChampionEntry(string Id, string Key, string Name, string[]? Tags);
 
         private sealed record SpellEntry(string Id, string Key);
 

@@ -66,7 +66,7 @@ function FreeRotation() {
 
   useEffect(() => {
     let cancelled = false
-    getFreeRotation()
+    getFreeRotation('br')
       .then((rotation) => {
         if (!cancelled) setChampions(rotation.champions)
       })

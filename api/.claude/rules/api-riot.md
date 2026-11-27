@@ -212,6 +212,28 @@ O elo dos outros 9 **não** é buscado ao listar. A página de partidas preenche
 
 Evento: `MATCHES_PURGED` (Info, `LogContext.Matches`), com quantas partidas o job apagou.
 
+## Partida ao vivo (`LiveGames`)
+
+| Endpoint | Faz | Custo na Riot |
+|---|---|---|
+| `GET /api/players/{region}/{puuid}/live` | se o jogador está em partida e, se está, a partida (times, campeões, feitiços, runas, banimentos, rota estimada) | 1 (spectator), guardado 2 min |
+| `GET /api/players/{region}/{puuid}/live/ranks` | elo dos 10 na página ao vivo | 1 por jogador sem elo guardado nas últimas 6 h |
+
+- **Selo "Ao vivo" no perfil** (decidido pelo dono em 2026-11-26): o site chama `/live` a cada visita ao perfil. A resposta (inclusive "não está em jogo") fica guardada **2 minutos** em memória (`TtlCache`) para todo mundo que abrir o mesmo jogador, então custa no máximo 1 chamada por jogador a cada 2 min. As alternativas eram verificar só na primeira busca e no "Atualizar" (o selo ficaria velho) e um botão sem selo (a pessoa clicaria sem saber se tem jogo).
+- `/live` devolve `{ inGame, game }` com code `PLAYER_IN_GAME` ou `PLAYER_NOT_IN_GAME`, os dois 200 (desfecho como bool no DTO). O `inGameSince` saiu do perfil: o selo vem só de `/live`.
+- O elo vem como no detalhe da partida: `/live` preenche só de quem já está guardado (custo zero). A página ao vivo chama `/live/ranks`, que reaproveita o `FetchRanks` do jogador com a mesma validade de 6 h.
+- **Rota estimada:** a Riot não informa a posição na partida ao vivo. Para cada time, cada jogador recebe uma pontuação por rota: Golpear vale selva; Atirador e Curar valem atirador; Suporte e Exaustão valem suporte; Lutador, Tanque e Teleporte valem topo; Mago e Assassino valem meio. As tags vêm do `champion.json` do Data Dragon (`ChampionDataDto.Tags`). As rotas são distribuídas da maior pontuação para a menor, sem repetir. Confere bem em jogo normal (testado com um Desafiante BR em 2026-11-26); erra em escolhas fora do padrão, e a tela avisa que é estimativa.
+- `gameStartTime` sai nulo enquanto a partida está na tela de carregamento (a Riot devolve 0); a tela mostra 0:00.
+- Jogador anônimo (sem `puuid` na resposta) aparece sem nome clicável e sem elo.
+
+## Rotação grátis (`Champions`)
+
+`GET /api/champions/{region}/rotation` (1 chamada a `champion-v3`, guardada **6 horas** em memória por servidor; a rotação muda uma vez por semana). A home usa `br`.
+
+⚠️ **A Riot mudou o formato** da resposta: em 2026-11-26 o `champion-rotations` devolvia `{ "sr": [...], "newplayer": [...] }`, e não o `freeChampionIds` da documentação. O DTO aceita os dois (`Sr` primeiro).
+
+Eventos: nenhum. Ao vivo e rotação são leitura com cache curto; falha da Riot aparece no `RIOT_*` do cliente.
+
 ## Roteiro de verificação
 
 1. `dotnet build Gaply.slnx -c Release -warnaserror` limpo.
@@ -230,4 +252,8 @@ Evento: `MATCHES_PURGED` (Info, `LogContext.Matches`), com quantas partidas o jo
 13. No site: o histórico real, o resumo das 20, o detalhe com elo de todos (skeleton enquanto carrega) e a Timeline. "Carregar mais" duas vezes → 30 partidas; as de modo não 5×5 sem botão de detalhe.
 14. No `/hangfire`, disparar `matches:purge-expired` → `INFO ... MATCHES_PURGED` com a contagem.
 
-Passos 1 a 8 e 10 a 14 verificados em 2026-11-26 (no 14, `Deleted=0`: nenhuma partida guardada tinha mais de 90 dias). O passo 9 ainda não foi verificado.
+15. `/live` de quem está em partida → `PLAYER_IN_GAME` com 10 jogadores, banimentos e rotas; de quem não está → `PLAYER_NOT_IN_GAME`. Repetir em menos de 2 min não chama a Riot. `/live/ranks` → elo dos 10.
+16. `/api/champions/br/rotation` → lista de campeões grátis com chave e nome.
+17. No site: perfil de quem está em jogo mostra o selo com relógio; o selo leva à página ao vivo com elo dos 10 (skeleton enquanto carrega); a home mostra a rotação real.
+
+Passos 1 a 8 e 10 a 17 verificados em 2026-11-26 (no 14, `Deleted=0`: nenhuma partida guardada tinha mais de 90 dias). O passo 9 ainda não foi verificado.

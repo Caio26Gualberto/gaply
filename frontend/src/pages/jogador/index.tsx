@@ -19,6 +19,7 @@ import { SummaryPanel } from './components/summary-panel'
 import { TabBar } from './components/tab-bar'
 import { tabPanelProps } from './components/tab-ids'
 import { useLoaded } from './hooks/use-loaded'
+import { getLiveStatus } from '../ao-vivo/services/ao-vivo-service'
 import { forgetRecent, getPlayerProfile, refreshPlayer } from './services/jogador-service'
 import type { PlayerProfileDto } from './services/jogador-service'
 
@@ -61,6 +62,12 @@ function PlayerView({ region, gameName, tagLine }: PlayerViewProps) {
   const [refreshing, setRefreshing] = useState(false)
   const [refreshNotice, setRefreshNotice] = useState<string | null>(null)
   const profile = refreshed ?? loaded
+  const liveLoader = useCallback(
+    () => (region && profile ? getLiveStatus(region, profile.puuid) : Promise.resolve(null)),
+    [region, profile],
+  )
+  const { data: liveStatus } = useLoaded(liveLoader)
+  const liveGame = liveStatus?.game ?? null
 
   const refresh = useCallback(() => {
     if (!region || !profile) return
@@ -137,10 +144,10 @@ function PlayerView({ region, gameName, tagLine }: PlayerViewProps) {
               { value: 'mastery', label: t('tabs.mastery') },
             ]}
             trailing={
-              profile.inGameSince && (
+              liveGame && (
                 <LiveBadge
                   to={liveGamePath({ region, gameName: profile.gameName, tagLine: profile.tagLine })}
-                  since={profile.inGameSince}
+                  since={liveGame.gameStartTime}
                 />
               )
             }

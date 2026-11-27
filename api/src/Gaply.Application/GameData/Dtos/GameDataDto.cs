@@ -1,6 +1,6 @@
 namespace Gaply.Application.GameData.Dtos
 {
-    public sealed record ChampionDataDto(int Id, string Key, string Name);
+    public sealed record ChampionDataDto(int Id, string Key, string Name, IReadOnlyList<string> Tags);
 
     public sealed record GameDataDto(
         string Version,

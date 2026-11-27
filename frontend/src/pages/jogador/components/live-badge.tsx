@@ -7,14 +7,14 @@ import { formatDuration } from '../lol-format'
 
 type LiveBadgeProps = {
   to: string
-  since: string
+  since: string | null
 }
 
 export function LiveBadge({ to, since }: LiveBadgeProps) {
   const { t } = useTranslation('jogador')
   const [now, setNow] = useState(() => Date.now())
   usePolling(() => setNow(Date.now()), 1000)
-  const elapsed = Math.max(0, (now - new Date(since).getTime()) / 1000)
+  const elapsed = since ? Math.max(0, (now - new Date(since).getTime()) / 1000) : 0
 
   return (
     <Link

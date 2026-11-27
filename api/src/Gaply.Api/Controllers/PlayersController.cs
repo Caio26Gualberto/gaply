@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using Gaply.Api.RateLimiting;
+using Gaply.Application.LiveGames.Interfaces;
 using Gaply.Application.Matches.Dtos;
 using Gaply.Application.Matches.Interfaces;
 using Gaply.Application.Players.Interfaces;
@@ -13,11 +14,16 @@ namespace Gaply.Api.Controllers
     {
         private readonly IPlayerAppService _playerAppService;
         private readonly IMatchAppService _matchAppService;
+        private readonly ILiveGameAppService _liveGameAppService;
 
-        public PlayersController(IPlayerAppService playerAppService, IMatchAppService matchAppService)
+        public PlayersController(
+            IPlayerAppService playerAppService,
+            IMatchAppService matchAppService,
+            ILiveGameAppService liveGameAppService)
         {
             _playerAppService = playerAppService;
             _matchAppService = matchAppService;
+            _liveGameAppService = liveGameAppService;
         }
 
         [AllowAnonymous]
@@ -44,6 +50,24 @@ namespace Gaply.Api.Controllers
         public async Task<ActionResult> Matches(string region, string puuid, [FromQuery] int? queue, [FromQuery] int start, CancellationToken ct)
         {
             var result = await _matchAppService.GetPlayerMatches(region, puuid, new MatchQueryDto(queue, start), ct);
+            return ToResponse(result);
+        }
+
+        [AllowAnonymous]
+        [EnableRateLimiting(ApiRateLimitPolicies.PlayerHistory)]
+        [HttpGet("{region}/{puuid}/live")]
+        public async Task<ActionResult> Live(string region, string puuid, CancellationToken ct)
+        {
+            var result = await _liveGameAppService.GetStatus(region, puuid, ct);
+            return ToResponse(result);
+        }
+
+        [AllowAnonymous]
+        [EnableRateLimiting(ApiRateLimitPolicies.MatchDetail)]
+        [HttpGet("{region}/{puuid}/live/ranks")]
+        public async Task<ActionResult> LiveRanks(string region, string puuid, CancellationToken ct)
+        {
+            var result = await _liveGameAppService.GetRanks(region, puuid, ct);
             return ToResponse(result);
         }
 

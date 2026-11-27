@@ -20,6 +20,9 @@ using Gaply.Application.Authorizations.Interfaces;
 using Gaply.Application.BackgroundJobs;
 using Gaply.Application.BackgroundJobs.Handlers;
 using Gaply.Application.BackgroundJobs.Interfaces;
+using Gaply.Application.Champions;
+using Gaply.Application.Champions.Interfaces;
+using Gaply.Application.Common.Caching;
 using Gaply.Application.Common.Concurrency;
 using Gaply.Application.Common.Time;
 using Gaply.Application.GameData;
@@ -27,6 +30,8 @@ using Gaply.Application.GameData.Interfaces;
 using Gaply.Application.Interfaces;
 using Gaply.Application.Items;
 using Gaply.Application.Items.Interfaces;
+using Gaply.Application.LiveGames;
+using Gaply.Application.LiveGames.Interfaces;
 using Gaply.Application.Matches;
 using Gaply.Application.Matches.Interfaces;
 using Gaply.Application.Profiles;
@@ -159,6 +164,9 @@ namespace Gaply.Infra.IoC
             services.AddScoped<IPlayerAppService, PlayerAppService>();
             services.AddScoped<IMatchAppService, MatchAppService>();
             services.AddSingleton<KeyedLocks>();
+            services.AddSingleton<TtlCache>();
+            services.AddScoped<ILiveGameAppService, LiveGameAppService>();
+            services.AddScoped<IChampionAppService, ChampionAppService>();
 
             // External services
             services.AddScoped<IEmailService, ConsoleEmailService>();

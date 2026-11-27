@@ -2,7 +2,7 @@
 
 Estatísticas de League of Legends a partir da API oficial da Riot: busca de jogador por Riot ID, perfil com elo, histórico de partidas e partida ao vivo. O núcleo é público e funciona sem login.
 
-> **Em construção.** Hoje funcionam de verdade a busca de jogador e o cabeçalho do perfil (nome, ícone, nível, elo e o botão "Atualizar"). Histórico, campeões, maestria, partida ao vivo e a página inicial ainda mostram dados de exemplo. O projeto usa a chave de desenvolvimento da Riot até ter a de produção.
+> **Em construção.** Tudo o que as telas mostram já vem da Riot: busca, perfil, histórico, detalhe da partida, maestria, partida ao vivo e rotação grátis. O projeto usa a chave de desenvolvimento da Riot até ter a de produção, então o volume de buscas novas é limitado.
 
 ## O que tem aqui
 

@@ -28,6 +28,8 @@ export type RankBriefDto = {
   tier: Tier
   division: Division | null
   leaguePoints: number
+  wins: number
+  losses: number
 }
 
 export type RankDto = {
@@ -48,7 +50,6 @@ export type PlayerProfileDto = {
   summonerLevel: number
   updatedAt: string
   ranks: RankDto[]
-  inGameSince: string | null
 }
 
 export type ParticipantDto = {

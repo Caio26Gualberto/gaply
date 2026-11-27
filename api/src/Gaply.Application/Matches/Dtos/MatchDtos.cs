@@ -1,6 +1,6 @@
 namespace Gaply.Application.Matches.Dtos
 {
-    public sealed record RankBriefDto(string Tier, string? Division, int LeaguePoints);
+    public sealed record RankBriefDto(string Tier, string? Division, int LeaguePoints, int Wins, int Losses);
 
     public sealed record MatchParticipantDto(
         string Puuid,

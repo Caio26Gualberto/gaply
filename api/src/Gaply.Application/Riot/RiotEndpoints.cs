@@ -14,6 +14,11 @@ namespace Gaply.Application.Riot
         public static string LeagueEntriesByPuuid(string puuid) =>
             $"/lol/league/v4/entries/by-puuid/{Uri.EscapeDataString(puuid)}";
 
+        public static string ActiveGameByPuuid(string puuid) =>
+            $"/lol/spectator/v5/active-games/by-summoner/{Uri.EscapeDataString(puuid)}";
+
+        public static string ChampionRotations() => "/lol/platform/v3/champion-rotations";
+
         public static string TopMasteriesByPuuid(string puuid, int count) =>
             $"/lol/champion-mastery/v4/champion-masteries/by-puuid/{Uri.EscapeDataString(puuid)}/top?count={count}";
 

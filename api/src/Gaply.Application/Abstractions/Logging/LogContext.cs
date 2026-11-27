@@ -11,6 +11,7 @@ namespace Gaply.Application.Abstractions.Logging
         Riot,
         GameData,
         Players,
-        Matches
+        Matches,
+        LiveGames
     }
 }

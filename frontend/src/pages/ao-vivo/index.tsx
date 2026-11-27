@@ -1,5 +1,5 @@
 import { ChevronLeft, Loader2, RefreshCw } from 'lucide-react'
-import { useCallback, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router-dom'
 
@@ -23,8 +23,9 @@ import {
   tierTextClass,
   winRate,
 } from '../jogador/lol-format'
+import { getPlayerProfile } from '../jogador/services/jogador-service'
 import type { Position, TeamId } from '../jogador/services/jogador-service'
-import { getLiveGame } from './services/ao-vivo-service'
+import { getLiveRanks, getLiveStatus } from './services/ao-vivo-service'
 import type { LiveParticipantDto } from './services/ao-vivo-service'
 
 const lanes: Position[] = ['TOP', 'JUNGLE', 'MIDDLE', 'BOTTOM', 'UTILITY']
@@ -58,9 +59,10 @@ type SideProps = {
   side: 'blue' | 'red'
   region: Region
   self: boolean
+  rankLoading: boolean
 }
 
-function Side({ player, side, region, self }: SideProps) {
+function Side({ player, side, region, self, rankLoading }: SideProps) {
   const { t } = useTranslation(['ao-vivo', 'jogador'])
   const mirrored = side === 'red'
   const rank = player.rank
@@ -103,6 +105,8 @@ function Side({ player, side, region, self }: SideProps) {
           </span>
           <TierEmblem tier={rank.tier} className="size-10" />
         </span>
+      ) : rankLoading ? (
+        <span aria-hidden="true" className="h-3 w-20 animate-pulse bg-accent motion-reduce:animate-none" />
       ) : (
         <span className="text-xs text-muted-foreground">{t('jogador:unranked')}</span>
       )}
@@ -118,11 +122,27 @@ export function AoVivoPage() {
   const tagLine = params.tagLine ?? ''
   const [now, setNow] = useState(() => Date.now())
 
-  const loader = useCallback(
-    () => (region ? getLiveGame({ region, gameName, tagLine }) : Promise.reject(new Error('region'))),
-    [region, gameName, tagLine],
+  const loader = useCallback(async () => {
+    if (!region) throw new Error('region')
+    const profile = await getPlayerProfile({ region, gameName, tagLine })
+    const status = await getLiveStatus(region, profile.puuid)
+    return status.game ? { puuid: profile.puuid, game: status.game } : null
+  }, [region, gameName, tagLine])
+  const { data: live, loading, failed, reload } = useLoaded(loader)
+  const ranksLoader = useCallback(
+    () => (region && live ? getLiveRanks(region, live.puuid) : Promise.resolve(null)),
+    [region, live],
   )
-  const { data: game, loading, reload } = useLoaded(loader)
+  const { data: ranks, loading: ranksLoading } = useLoaded(ranksLoader)
+  const game = useMemo(() => {
+    if (!live) return null
+    if (!ranks) return live.game
+    const byPuuid = new Map(ranks.ranks.map((item) => [item.puuid, item.rank]))
+    return {
+      ...live.game,
+      participants: live.game.participants.map((p) => (byPuuid.has(p.puuid) ? { ...p, rank: byPuuid.get(p.puuid) ?? null } : p)),
+    }
+  }, [live, ranks])
   usePolling(() => setNow(Date.now()), game ? 1000 : 0)
 
   const backLink = region && (
@@ -143,21 +163,26 @@ export function AoVivoPage() {
     )
   }
 
-  if (!game || !region) {
+  if (failed || !game || !region || !live) {
     return (
       <div className="mx-auto flex min-h-[50vh] max-w-[640px] flex-col items-center justify-center gap-4 px-4 text-center">
-        <h1 className="text-3xl">{t('notInGame.title')}</h1>
-        <p className="text-muted-foreground">{t('notInGame.description', { riotId: `${gameName}#${tagLine}` })}</p>
+        <h1 className="text-3xl">{failed ? t('jogador:loadError.title') : t('notInGame.title')}</h1>
+        <p className="text-muted-foreground">
+          {failed ? t('jogador:loadError.unavailable') : t('notInGame.description', { riotId: `${gameName}#${tagLine}` })}
+        </p>
+        {failed && (
+          <AppButton intent="neutral" size="sm" onClick={reload}>
+            {t('jogador:loadError.retry')}
+          </AppButton>
+        )}
         {backLink}
       </div>
     )
   }
 
-  const elapsed = Math.max(0, (now - new Date(game.gameStartTime).getTime()) / 1000)
+  const elapsed = game.gameStartTime ? Math.max(0, (now - new Date(game.gameStartTime).getTime()) / 1000) : 0
   const bansOf = (teamId: TeamId) => game.bans.filter((ban) => ban.teamId === teamId)
-  const selfPuuid = game.participants.find(
-    (p) => p.gameName.toLowerCase() === gameName.toLowerCase() && p.tagLine.toLowerCase() === tagLine.toLowerCase(),
-  )?.puuid
+  const selfPuuid = live.puuid
 
   return (
     <div className="mx-auto flex max-w-[1240px] flex-col gap-4 px-4 pt-6 pb-16 sm:px-6">
@@ -201,13 +226,13 @@ export function AoVivoPage() {
             if (!blue || !red) return null
             return (
               <div key={lane} className="grid grid-cols-[minmax(0,1fr)_96px_minmax(0,1fr)] border bg-card">
-                <Side player={blue} side="blue" region={region} self={blue.puuid === selfPuuid} />
+                <Side player={blue} side="blue" region={region} self={blue.puuid === selfPuuid} rankLoading={ranksLoading} />
                 <div className="grid place-items-center border-x bg-header">
                   <span className="font-display text-xs font-bold tracking-[0.14em] text-muted-foreground uppercase">
                     {positionLabel(t, lane)}
                   </span>
                 </div>
-                <Side player={red} side="red" region={region} self={red.puuid === selfPuuid} />
+                <Side player={red} side="red" region={region} self={red.puuid === selfPuuid} rankLoading={ranksLoading} />
               </div>
             )
           })}

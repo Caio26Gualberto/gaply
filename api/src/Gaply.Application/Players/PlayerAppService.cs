@@ -321,7 +321,7 @@ namespace Gaply.Application.Players
         {
             var solo = (JsonSerializer.Deserialize<List<PlayerRankDto>>(player.RanksJson, JsonOptions) ?? [])
                 .FirstOrDefault(r => r.Queue == SoloQueue);
-            return solo is null ? null : new RankBriefDto(solo.Tier, solo.Division, solo.LeaguePoints);
+            return solo is null ? null : new RankBriefDto(solo.Tier, solo.Division, solo.LeaguePoints, solo.Wins, solo.Losses);
         }
 
         private async Task<Error?> FetchProfileAsync(RiotRegion region, Player player, CancellationToken ct)
@@ -386,8 +386,7 @@ namespace Gaply.Application.Players
             player.ProfileIconId,
             player.SummonerLevel,
             player.RefreshedAt,
-            JsonSerializer.Deserialize<List<PlayerRankDto>>(player.RanksJson, JsonOptions) ?? [],
-            null);
+            JsonSerializer.Deserialize<List<PlayerRankDto>>(player.RanksJson, JsonOptions) ?? []);
 
         private static string Key(string value) => value.Trim().ToLowerInvariant();
 

@@ -18,6 +18,5 @@ namespace Gaply.Application.Players.Dtos
         int ProfileIconId,
         int SummonerLevel,
         DateTime UpdatedAt,
-        IReadOnlyList<PlayerRankDto> Ranks,
-        DateTime? InGameSince);
+        IReadOnlyList<PlayerRankDto> Ranks);
 }
