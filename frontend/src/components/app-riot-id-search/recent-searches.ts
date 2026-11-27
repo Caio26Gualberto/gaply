@@ -3,10 +3,17 @@ import { useSyncExternalStore } from 'react'
 import { isRegion } from './regions'
 import type { Region } from './regions'
 
+export type RecentSearchDetails = {
+  profileIconId: number
+  summonerLevel: number
+  rank: { tier: string; division: string | null } | null
+}
+
 export type RecentSearch = {
   region: Region
   gameName: string
   tagLine: string
+  details?: RecentSearchDetails
 }
 
 const storageKey = 'gaply-recent-searches'
@@ -48,7 +55,14 @@ function save(next: RecentSearch[]) {
 }
 
 export function addRecentSearch(entry: RecentSearch) {
-  save([entry, ...current.filter((item) => !sameEntry(item, entry))].slice(0, maxEntries))
+  const previous = current.find((item) => sameEntry(item, entry))
+  const merged = { ...entry, details: entry.details ?? previous?.details }
+  save([merged, ...current.filter((item) => !sameEntry(item, entry))].slice(0, maxEntries))
+}
+
+export function updateRecentSearch(entry: RecentSearch) {
+  if (!current.some((item) => sameEntry(item, entry))) return
+  save(current.map((item) => (sameEntry(item, entry) ? { ...item, ...entry } : item)))
 }
 
 export function removeRecentSearch(entry: RecentSearch) {

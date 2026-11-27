@@ -79,6 +79,12 @@ Com `prefers-reduced-motion`, a troca é direta.
 
 Banimento vazio (`championKey` vazio) aparece como quadrado tracejado com o ícone `Ban` e o texto "Sem banimento" para leitor de tela. A página primeiro acha o jogador (`getPlayerProfile`), depois a partida (`getLiveStatus`), e por último o elo dos 10 (`getLiveRanks`, com skeleton enquanto chega). O selo "Ao vivo" do perfil vem de `getLiveStatus`, chamado a cada visita ao perfil (a API guarda a resposta 2 min).
 
+## Buscas recentes
+
+As buscas recentes (`localStorage`, `gaply-recent-searches`, até 8) guardam, além de servidor, nome e tag, os `details` do jogador: ícone, nível e elo de Solo/Duo. A home mostra esses dados no mesmo formato das sugestões da busca.
+- **Ao abrir um perfil:** a página do jogador atualiza a entrada com os dados que carregou (`updateRecentSearch`), inclusive a grafia do nome.
+- **Entrada sem dados** (buscas de antes de 2026-11-27, ou de um perfil que não carregou): a home pergunta uma vez ao `/suggest`, que só consulta o banco do Gaply, e usa o resultado com nome e tag idênticos. Nunca chama a Riot por isso.
+
 ## Grade animada da home
 
 No topo da home, linhas de luz andam pela grade de vértice em vértice (`pages/home/components/grid-walkers.tsx`, canvas por cima do `bg-grid`). Em cada vértice, cada linha sorteia se segue em frente ou vira; ela deixa um rastro curto, vive de 6 a 12 s e é trocada por outra num vértice aleatório. É a opção F, escolhida pelo dono em 2026-11-27 entre seis (https://claude.ai/artifact/KoAtr7FKAddmH4mdFNfYzt), com os números que ele ajustou: 14 linhas, velocidade 1,3×, rastro de 3 quadrados e 50% de chance de virar (constantes no topo do componente). A cor vem do token `--grid-glow`. Fica parada (canvas vazio, só a grade) com `prefers-reduced-motion`, e para de desenhar quando sai da tela (`IntersectionObserver`) ou quando a aba fica em segundo plano.

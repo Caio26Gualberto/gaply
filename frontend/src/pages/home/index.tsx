@@ -1,19 +1,58 @@
 import { X } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 
+import { dataDragonImage } from '../../api/data-dragon'
+import { getPlayerSuggestions } from '../../api/player-suggestions'
 import { AppIconButton } from '../../components/app-button'
 import { AppChampionIcon } from '../../components/app-champion-icon'
-import { AppRiotIdSearch, removeRecentSearch, useRecentSearches } from '../../components/app-riot-id-search'
+import { AppGameImage } from '../../components/app-game-image'
+import {
+  AppRiotIdSearch,
+  removeRecentSearch,
+  updateRecentSearch,
+  useRecentSearches,
+} from '../../components/app-riot-id-search'
+import { useDataDragonVersion } from '../../hooks/use-data-dragon-version'
 import { playerPath } from '../../layout/site-routes'
 import { GridWalkers } from './components/grid-walkers'
 import { getFreeRotation } from './services/home-service'
 import type { FreeRotationDto } from './services/home-service'
 
 function RecentSearches() {
-  const { t } = useTranslation(['home', 'common'])
+  const { t } = useTranslation(['home', 'common', 'jogador'])
   const recent = useRecentSearches()
+  const version = useDataDragonVersion()
+  const attempted = useRef(new Set<string>())
+
+  useEffect(() => {
+    for (const entry of recent) {
+      const key = `${entry.region}/${entry.gameName}#${entry.tagLine}`.toLowerCase()
+      if (entry.details || attempted.current.has(key)) continue
+      attempted.current.add(key)
+      getPlayerSuggestions(entry.region, `${entry.gameName}#${entry.tagLine}`)
+        .then((found) => {
+          const match = found.find(
+            (item) =>
+              item.gameName.toLowerCase() === entry.gameName.toLowerCase() &&
+              item.tagLine.toLowerCase() === entry.tagLine.toLowerCase(),
+          )
+          if (!match) return
+          updateRecentSearch({
+            region: entry.region,
+            gameName: match.gameName,
+            tagLine: match.tagLine,
+            details: {
+              profileIconId: match.profileIconId,
+              summonerLevel: match.summonerLevel,
+              rank: match.rank ? { tier: match.rank.tier, division: match.rank.division } : null,
+            },
+          })
+        })
+        .catch(() => {})
+    }
+  }, [recent])
 
   return (
     <section className="flex min-w-0 flex-[999_1_560px] flex-col gap-4">
@@ -33,19 +72,36 @@ function RecentSearches() {
                 to={playerPath(entry)}
                 className="flex min-w-0 flex-1 items-center gap-3.5 py-3.5 pl-4 outline-none focus-visible:text-primary"
               >
-                <span
-                  aria-hidden="true"
-                  className="grid size-11 shrink-0 place-items-center bg-accent font-semibold text-muted-foreground"
-                >
-                  {entry.gameName.slice(0, 2).toUpperCase()}
-                </span>
-                <span className="flex min-w-0 flex-col gap-0.5">
+                <AppGameImage
+                  src={
+                    version && entry.details && entry.details.profileIconId > 0
+                      ? dataDragonImage.profileIcon(version, entry.details.profileIconId)
+                      : null
+                  }
+                  className="size-11 shrink-0 font-semibold text-muted-foreground"
+                  fallback={entry.gameName.slice(0, 2).toUpperCase()}
+                />
+                <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                   <span className="truncate text-[15px] font-semibold">
                     {entry.gameName}
                     <span className="font-normal text-subtle-foreground">#{entry.tagLine}</span>
                   </span>
-                  <span className="text-[13px] text-muted-foreground">{t(`common:regions.${entry.region}.name`)}</span>
+                  <span className="text-[13px] text-muted-foreground">
+                    {t(`common:regions.${entry.region}.name`)}
+                    {entry.details && entry.details.summonerLevel > 0 && (
+                      <> · {t('common:search.level', { level: entry.details.summonerLevel })}</>
+                    )}
+                  </span>
                 </span>
+                {entry.details?.rank && (
+                  <span className="flex shrink-0 items-center gap-1.5 text-[13px] text-muted-foreground">
+                    <img src={`/ranked/${entry.details.rank.tier.toLowerCase()}.webp`} alt="" aria-hidden="true" className="size-8" />
+                    <span className="hidden sm:inline">
+                      {t(`jogador:tier.${entry.details.rank.tier}`)}
+                      {entry.details.rank.division ? ` ${entry.details.rank.division}` : ''}
+                    </span>
+                  </span>
+                )}
               </Link>
               <AppIconButton
                 label={t('home:recent.remove', { riotId: `${entry.gameName}#${entry.tagLine}` })}

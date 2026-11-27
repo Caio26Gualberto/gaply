@@ -1,12 +1,12 @@
 import { Loader2 } from 'lucide-react'
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router-dom'
 
 import { ApiCodes } from '../../api/api-codes'
 import { ApiError, retryAfterSeconds } from '../../api/types'
 import { AppButton } from '../../components/app-button'
-import { isRegion } from '../../components/app-riot-id-search'
+import { isRegion, updateRecentSearch } from '../../components/app-riot-id-search'
 import type { Region } from '../../components/app-riot-id-search'
 import { homePath, liveGamePath } from '../../layout/site-routes'
 import { ChampionsPanel } from './components/champions-panel'
@@ -62,6 +62,21 @@ function PlayerView({ region, gameName, tagLine }: PlayerViewProps) {
   const [refreshing, setRefreshing] = useState(false)
   const [refreshNotice, setRefreshNotice] = useState<string | null>(null)
   const profile = refreshed ?? loaded
+
+  useEffect(() => {
+    if (!profile || !region) return
+    const solo = profile.ranks.find((rank) => rank.queue === 'RANKED_SOLO_5x5')
+    updateRecentSearch({
+      region,
+      gameName: profile.gameName,
+      tagLine: profile.tagLine,
+      details: {
+        profileIconId: profile.profileIconId,
+        summonerLevel: profile.summonerLevel,
+        rank: solo ? { tier: solo.tier, division: solo.division } : null,
+      },
+    })
+  }, [profile, region])
   const liveLoader = useCallback(
     () => (region && profile ? getLiveStatus(region, profile.puuid) : Promise.resolve(null)),
     [region, profile],
