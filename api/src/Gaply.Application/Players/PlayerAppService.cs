@@ -77,7 +77,7 @@ namespace Gaply.Application.Players
                 OrderBy = q => q.OrderByDescending(p => p.RefreshedAt).ThenByDescending(p => p.Id),
                 AsNoTracking = true,
             });
-            if (cached is not null)
+            if (cached is not null && IsComplete(cached))
                 return Found(cached);
 
             var account = await _riot.GetAsync<RiotAccountDto>(
@@ -94,6 +94,18 @@ namespace Gaply.Application.Players
             if (known is not null)
             {
                 ApplyAccount(known, account.Data, gameName, tagLine);
+                if (!IsComplete(known))
+                {
+                    var completion = await FetchProfileAsync(riotRegion, known, ct);
+                    if (completion is not null)
+                        return Result<PlayerProfileDto>.Fail(completion);
+
+                    var completedAt = UtcNow();
+                    known.RefreshedAt = completedAt;
+                    known.RefreshRequestedAt = completedAt;
+                    known.RanksRefreshedAt = completedAt;
+                }
+
                 await _repository.UpdateAsync(known);
                 return Found(known);
             }
@@ -387,6 +399,8 @@ namespace Gaply.Application.Players
             player.SummonerLevel,
             player.RefreshedAt,
             JsonSerializer.Deserialize<List<PlayerRankDto>>(player.RanksJson, JsonOptions) ?? []);
+
+        private static bool IsComplete(Player player) => player.SummonerLevel > 0;
 
         private static string Key(string value) => value.Trim().ToLowerInvariant();
 
