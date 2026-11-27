@@ -123,6 +123,12 @@ A Riot devolve IDs numéricos (campeão `62`, feitiço `4`, runa `8112`), e a te
 - **Carga:** carrega sozinho na primeira vez que alguém pede, e o job `game-data:refresh` atualiza todo dia às 06:00 (`America/Sao_Paulo`). Se a versão não mudou, não baixa nada. Se a atualização falhar, os dados anteriores continuam valendo.
 - **Nome do campeão só em inglês** (en_US). Quase todos os nomes são iguais em pt-BR; os que diferem ("Nunu e Willump") ficam em inglês até haver motivo para guardar os dois idiomas.
 
+- **Itens** (decidido pelo dono em 2026-11-27): o `item.json` é baixado em `pt_BR` e `en_US` junto com o resto, e a API entrega cada item por `GET /api/game-data/items/{id}?lang=pt-BR|en-US` (cai em pt-BR para idioma desconhecido). O resultado tem nome, preço total, atributos e efeito.
+  - A descrição do Data Dragon vem com marcação própria (`<stats>`, `<passive>`, `<br>`). A API a transforma em texto: os atributos são as linhas de dentro de `<stats>`; o efeito é o resto, sem tags, com uma linha em branco entre os efeitos.
+  - Fica em memória, como o resto dos dados estáticos (863 itens por idioma em 2026-11-27).
+  - A alternativa descartada era o navegador baixar o `item.json`: cerca de 700 KB por idioma, e ampliaria a regra de o navegador só pegar imagens do Data Dragon.
+  - Rate limit `game-data`: 300 por minuto por IP.
+
 Eventos (`LogContext.GameData`): `GAME_DATA_REFRESHED` (Info, com versão e contagens) e `GAME_DATA_REFRESH_FAILED` (Error, e o job relança para o retry do Hangfire).
 
 ## Jogador: busca e atualização (`Players`)

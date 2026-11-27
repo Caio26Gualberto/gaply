@@ -1,11 +1,14 @@
 using Gaply.Application.Abstractions.Logging;
 using Gaply.Application.GameData.Dtos;
 using Gaply.Application.GameData.Interfaces;
+using Gaply.Application.Response;
 
 namespace Gaply.Application.GameData
 {
     public class GameDataAppService : IGameDataAppService
     {
+        private const string DefaultItemLanguage = "pt-BR";
+
         private readonly GameDataStore _store;
         private readonly IGameDataSource _source;
         private readonly IApplicationLogger _logger;
@@ -26,6 +29,18 @@ namespace Gaply.Application.GameData
             await RefreshAsync(ct);
             return _store.Current
                 ?? throw new InvalidOperationException("Dados estáticos do Data Dragon não carregados.");
+        }
+
+        public async Task<Result<ItemDataDto>> GetItem(int itemId, string? language, CancellationToken ct = default)
+        {
+            var data = await GetAsync(ct);
+            var items = language is not null && data.ItemsByLocale.TryGetValue(language, out var localized)
+                ? localized
+                : data.ItemsByLocale.GetValueOrDefault(DefaultItemLanguage);
+
+            return items is not null && items.TryGetValue(itemId, out var item)
+                ? Result<ItemDataDto>.Ok(item, "ITEM_DATA_FOUND", "Item found")
+                : Result<ItemDataDto>.Fail(new Error("ITEM_DATA_NOT_FOUND", "Unknown item", ErrorType.NotFound));
         }
 
         public async Task<string> RefreshAsync(CancellationToken ct = default)
@@ -52,7 +67,8 @@ namespace Gaply.Application.GameData
                         data.Version,
                         Champions = data.Champions.Count,
                         SummonerSpells = data.SummonerSpellKeys.Count,
-                        Runes = data.RuneIcons.Count
+                        Runes = data.RuneIcons.Count,
+                        Items = data.ItemsByLocale.Values.FirstOrDefault()?.Count ?? 0
                     });
 
                 return latest;

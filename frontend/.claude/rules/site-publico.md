@@ -79,6 +79,10 @@ Com `prefers-reduced-motion`, a troca é direta.
 
 Banimento vazio (`championKey` vazio) aparece como quadrado tracejado com o ícone `Ban` e o texto "Sem banimento" para leitor de tela. A página primeiro acha o jogador (`getPlayerProfile`), depois a partida (`getLiveStatus`), e por último o elo dos 10 (`getLiveRanks`, com skeleton enquanto chega). O selo "Ao vivo" do perfil vem de `getLiveStatus`, chamado a cada visita ao perfil (a API guarda a resposta 2 min).
 
+## Dica dos itens
+
+Passar o mouse num item (histórico, detalhe e ao vivo) abre uma carta (`ItemTooltip`, mesmo estilo `card-tooltip` da carta do nome) com nome, preço, atributos em ciano e cada efeito com o nome em destaque. Os dados vêm da API (`src/api/game-data.ts` → `/api/game-data/items/{id}`, no idioma do site), buscados no primeiro hover e guardados em memória na sessão. A imagem do item continua vindo direto do Data Dragon. Enquanto carrega, a carta mostra um skeleton. Item vazio (0) não tem dica. Só funciona com o mouse; teclado não tem foco nos itens.
+
 ## Buscas recentes
 
 As buscas recentes (`localStorage`, `gaply-recent-searches`, até 8) guardam, além de servidor, nome e tag, os `details` do jogador: ícone, nível e elo de Solo/Duo. A home mostra esses dados no mesmo formato das sugestões da busca.

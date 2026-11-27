@@ -147,5 +147,6 @@
     "busy": "Too many lookups right now. Try again in {{seconds}} s.",
     "failed": "Couldn't update right now. Showing data from the last update."
   },
-  "lpUnit": "LP"
+  "lpUnit": "LP",
+  "itemGold": "{{value}} gold"
 }

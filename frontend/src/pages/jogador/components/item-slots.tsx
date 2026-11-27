@@ -4,6 +4,7 @@ import { dataDragonImage } from '../../../api/data-dragon'
 import { AppGameImage } from '../../../components/app-game-image'
 import { useDataDragonVersion } from '../../../hooks/use-data-dragon-version'
 import { cn } from '../../../lib/utils'
+import { ItemTooltip } from './item-tooltip'
 
 type ItemSlotsProps = {
   items: number[]
@@ -17,13 +18,21 @@ export function ItemSlots({ items, size = 'md' }: ItemSlotsProps) {
 
   return (
     <span role="img" aria-label={t('items')} className="flex shrink-0 gap-0.5">
-      {items.map((item, index) => (
-        <AppGameImage
-          key={index}
-          src={item !== 0 && version ? dataDragonImage.item(version, item) : null}
-          className={cn(slot, item === 0 && 'bg-secondary', index === items.length - 1 && 'rounded-full')}
-        />
-      ))}
+      {items.map((item, index) => {
+        const image = (
+          <AppGameImage
+            key={index}
+            src={item !== 0 && version ? dataDragonImage.item(version, item) : null}
+            className={cn(slot, item === 0 && 'bg-secondary', index === items.length - 1 && 'rounded-full')}
+          />
+        )
+        if (item === 0) return image
+        return (
+          <ItemTooltip key={index} itemId={item}>
+            <span className="inline-flex">{image}</span>
+          </ItemTooltip>
+        )
+      })}
     </span>
   )
 }

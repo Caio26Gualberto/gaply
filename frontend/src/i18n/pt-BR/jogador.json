@@ -147,5 +147,6 @@
     "busy": "Muitas buscas ao mesmo tempo agora. Tente de novo em {{seconds}} s.",
     "failed": "Não foi possível atualizar agora. Os dados mostrados são os da última atualização."
   },
-  "lpUnit": "PDL"
+  "lpUnit": "PDL",
+  "itemGold": "{{value}} de ouro"
 }
