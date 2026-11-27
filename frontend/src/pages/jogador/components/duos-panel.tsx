@@ -1,18 +1,24 @@
+import type { CSSProperties, ReactNode } from 'react'
 import { useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
+import { Tooltip as TooltipPrimitive } from 'radix-ui'
 
 import { dataDragonImage } from '../../../api/data-dragon'
+import { AppChampionIcon } from '../../../components/app-champion-icon'
 import { AppGameImage } from '../../../components/app-game-image'
 import type { Region } from '../../../components/app-riot-id-search'
 import { useDataDragonVersion } from '../../../hooks/use-data-dragon-version'
 import { playerPath } from '../../../layout/site-routes'
 import { cn } from '../../../lib/utils'
 import { useLoaded } from '../hooks/use-loaded'
-import { formatPercent, winRate } from '../lol-format'
+import { formatPercent, rankLabel, tierTextClass, winRate } from '../lol-format'
 import { getTeammates } from '../services/jogador-service'
 import type { TeammateStatsDto } from '../services/jogador-service'
 import { DuosSkeleton, panelTitleClass } from './panel-skeleton'
+import { TierEmblem } from './tier-emblem'
+
+const tooltipGames = 5
 
 export function DuosPanel({ region, puuid }: { region: Region; puuid: string }) {
   const { t } = useTranslation('jogador')
@@ -37,37 +43,137 @@ export function DuosPanel({ region, puuid }: { region: Region; puuid: string }) 
   )
 }
 
+function MateIcon({ mate, className }: { mate: TeammateStatsDto; className?: string }) {
+  const version = useDataDragonVersion()
+  const src = version && mate.profileIconId > 0 ? dataDragonImage.profileIcon(version, mate.profileIconId) : null
+  const initials = mate.gameName.replace(/[^\p{L}\p{N}]/gu, '').slice(0, 2).toUpperCase() || '?'
+  return <AppGameImage src={src} className={cn('shrink-0 font-semibold text-muted-foreground', className)} fallback={initials} />
+}
+
 function DuoCard({ mate, region }: { mate: TeammateStatsDto; region: Region }) {
   const { t } = useTranslation('jogador')
-  const version = useDataDragonVersion()
   const losses = mate.games - mate.wins
   const rate = winRate(mate.wins, losses)
-  const icon = version && mate.profileIconId > 0 ? dataDragonImage.profileIcon(version, mate.profileIconId) : null
-  const initials = mate.gameName.replace(/[^\p{L}\p{N}]/gu, '').slice(0, 2).toUpperCase() || '?'
 
   return (
-    <li className="flex min-w-0 flex-col gap-2.5 border bg-card px-4 py-3.5">
-      <Link
-        to={playerPath({ region, gameName: mate.gameName, tagLine: mate.tagLine })}
-        className="group flex min-w-0 items-center gap-2.5 outline-none"
-      >
-        <AppGameImage src={icon} className="size-9 shrink-0 text-xs font-semibold text-muted-foreground" fallback={initials} />
-        <span className="min-w-0 truncate font-semibold group-hover:text-primary group-focus-visible:text-primary">
-          {mate.gameName} <span className="font-normal text-subtle-foreground">#{mate.tagLine}</span>
-        </span>
-      </Link>
-      <span aria-hidden="true" className="flex h-1.5">
-        <span className="bg-win" style={{ flexGrow: mate.wins }} />
-        <span className="bg-loss" style={{ flexGrow: losses }} />
-      </span>
-      <span className="flex items-baseline justify-between gap-2 text-xs text-muted-foreground tabular-nums">
-        <span>
-          <span className="text-win">{t('summary.wins', { count: mate.wins })}</span>{' '}
-          <span className="text-loss">{t('summary.losses', { count: losses })}</span> ·{' '}
-          {t('duos.games', { count: mate.games })}
-        </span>
-        <span className={cn('font-semibold', rate >= 0.5 ? 'text-win' : 'text-loss')}>{formatPercent(rate)}</span>
-      </span>
+    <li className="min-w-0">
+      <DuoTooltip mate={mate}>
+        <Link
+          to={playerPath({ region, gameName: mate.gameName, tagLine: mate.tagLine })}
+          className="group flex h-full min-w-0 flex-col gap-3 border bg-card px-4 py-3.5 outline-none transition-colors hover:border-primary/40 focus-visible:border-primary"
+        >
+          <span className="flex min-w-0 items-center gap-2.5">
+            <MateIcon mate={mate} className="size-10 text-xs" />
+            <span className="flex min-w-0 flex-col">
+              <span className="truncate font-semibold group-hover:text-primary group-focus-visible:text-primary">{mate.gameName}</span>
+              <span className="truncate text-xs text-subtle-foreground">#{mate.tagLine}</span>
+            </span>
+          </span>
+          <span className="flex items-end justify-between gap-2">
+            <span className="flex min-w-0 flex-col gap-1.5">
+              <span
+                role="img"
+                aria-label={t('duos.resultsLabel', { wins: mate.wins, losses })}
+                className="flex flex-wrap gap-[3px]"
+              >
+                {mate.together.map((game, index) => (
+                  <span key={index} className={cn('size-2', game.win ? 'bg-win' : 'bg-loss')} />
+                ))}
+              </span>
+              <span className="text-xs whitespace-nowrap text-muted-foreground tabular-nums">
+                <span className="text-win">{t('summary.wins', { count: mate.wins })}</span>{' '}
+                <span className="text-loss">{t('summary.losses', { count: losses })}</span> ·{' '}
+                {t('duos.together', { count: mate.games })}
+              </span>
+            </span>
+            <span className={cn('font-display text-[22px] leading-none font-bold', rate >= 0.5 ? 'text-win' : 'text-loss')}>
+              {formatPercent(rate)}
+            </span>
+          </span>
+        </Link>
+      </DuoTooltip>
     </li>
+  )
+}
+
+function DuoTooltip({ mate, children }: { mate: TeammateStatsDto; children: ReactNode }) {
+  const { t } = useTranslation('jogador')
+  const losses = mate.games - mate.wins
+  const rank = mate.rank
+  const tierStyle = rank ? ({ '--tier': `var(--tier-${rank.tier.toLowerCase()})` } as CSSProperties) : undefined
+  const shown = mate.together.slice(0, tooltipGames)
+  const hidden = mate.together.length - shown.length
+
+  return (
+    <TooltipPrimitive.Root>
+      <TooltipPrimitive.Trigger asChild>{children}</TooltipPrimitive.Trigger>
+      <TooltipPrimitive.Portal>
+        <TooltipPrimitive.Content
+          side="top"
+          sideOffset={8}
+          collisionPadding={8}
+          style={tierStyle}
+          className="card-tooltip z-50 w-[290px] animate-in fade-in-0 zoom-in-95 slide-in-from-bottom-1 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 motion-reduce:animate-none"
+        >
+          <div className="card-tooltip-face flex flex-col gap-2.5 px-3.5 py-3">
+            <div className="relative flex items-center gap-2.5">
+              <MateIcon mate={mate} className="size-10 text-xs" />
+              <span className="flex min-w-0 flex-col gap-px">
+                <span className="text-[13px] font-semibold break-words">
+                  {mate.gameName}
+                  <span className="font-medium text-subtle-foreground">#{mate.tagLine}</span>
+                </span>
+                {rank ? (
+                  <span className="flex items-center gap-1.5">
+                    <TierEmblem tier={rank.tier} className="size-5" />
+                    <span className={cn('font-display text-[11px] font-semibold tracking-[0.1em] uppercase', tierTextClass[rank.tier])}>
+                      {rankLabel(t, rank.tier, rank.division)} · {t('lp', { value: rank.leaguePoints })}
+                    </span>
+                  </span>
+                ) : (
+                  <span className="text-[11px] text-subtle-foreground">
+                    {t('level')} {mate.summonerLevel}
+                  </span>
+                )}
+              </span>
+            </div>
+            <span className="relative text-xs text-muted-foreground tabular-nums">
+              <span className="text-win">{t('summary.wins', { count: mate.wins })}</span>{' '}
+              <span className="text-loss">{t('summary.losses', { count: losses })}</span> ·{' '}
+              {formatPercent(winRate(mate.wins, losses))}
+              {rank && mate.summonerLevel > 0 && (
+                <>
+                  {' '}
+                  · {t('level')} {mate.summonerLevel}
+                </>
+              )}
+            </span>
+            <span className={cn('relative', panelTitleClass, 'text-[10px] tracking-[0.12em]')}>
+              {t('duos.recent', { name: mate.gameName })}
+            </span>
+            <ul className="relative flex flex-col gap-1">
+              {shown.map((game, index) => (
+                <li key={index} className="flex items-center gap-1.5 text-xs">
+                  <span aria-hidden="true" className={cn('h-5 w-[3px] shrink-0', game.win ? 'bg-win' : 'bg-loss')} />
+                  <AppChampionIcon name={game.championName} championKey={game.championKey} className="size-5 text-[8px]" />
+                  <span aria-hidden="true" className="text-subtle-foreground">+</span>
+                  <AppChampionIcon name={game.mateChampionName} championKey={game.mateChampionKey} className="size-5 text-[8px]" />
+                  <span className={cn('ml-auto tabular-nums', game.win ? 'text-win' : 'text-loss')}>
+                    {t(game.win ? 'result.win' : 'result.loss')}
+                  </span>
+                  <span className="w-14 text-right text-muted-foreground tabular-nums">
+                    {game.mateKills}/{game.mateDeaths}/{game.mateAssists}
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <span className="relative text-[11px] text-subtle-foreground">
+              {hidden > 0 && <>{t('duos.more', { count: hidden })} · </>}
+              {t('duos.open')}
+            </span>
+          </div>
+        </TooltipPrimitive.Content>
+      </TooltipPrimitive.Portal>
+    </TooltipPrimitive.Root>
   )
 }

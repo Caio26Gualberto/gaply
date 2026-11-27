@@ -131,7 +131,16 @@ namespace Gaply.Application.Matches
             if (loaded.Error is not null)
                 return Result<RecentDto>.Fail(loaded.Error);
 
-            return Result<RecentDto>.Ok(Summarize(player.Puuid, loaded.Matches), "RECENT_MATCHES_FOUND", "Recent matches summarized");
+            var summarized = Summarize(player.Puuid, loaded.Matches);
+            var mateRanks = await _players.CachedRanks(riotRegion.Code, summarized.Teammates.Select(t => t.Puuid).ToList());
+            summarized = summarized with
+            {
+                Teammates = summarized.Teammates
+                    .Select(t => t with { Rank = mateRanks.GetValueOrDefault(t.Puuid)?.Rank })
+                    .ToList(),
+            };
+
+            return Result<RecentDto>.Ok(summarized, "RECENT_MATCHES_FOUND", "Recent matches summarized");
         }
 
         public async Task<Result<TimelineDto>> GetTimeline(string region, string matchId, CancellationToken ct = default)
@@ -468,7 +477,7 @@ namespace Gaply.Application.Matches
                 .OrderByDescending(g => g.Match.GameEndTimestamp)
                 .SelectMany(g => g.Match.Participants
                     .Where(p => p.TeamId == g.Self.TeamId && p.Puuid != puuid && !string.IsNullOrEmpty(p.Puuid))
-                    .Select(p => (Mate: p, g.Win)))
+                    .Select(p => (Mate: p, g.Self, g.Win)))
                 .GroupBy(x => x.Mate.Puuid)
                 .Where(group => group.Count() >= MinGamesTogether)
                 .Select(group =>
@@ -479,8 +488,21 @@ namespace Gaply.Application.Matches
                         latest.GameName,
                         latest.TagLine,
                         latest.ProfileIconId,
+                        latest.SummonerLevel,
                         group.Count(),
-                        group.Count(x => x.Win));
+                        group.Count(x => x.Win),
+                        group
+                            .Select(x => new TeammateGameDto(
+                                x.Win,
+                                x.Self.ChampionKey,
+                                x.Self.ChampionName,
+                                x.Mate.ChampionKey,
+                                x.Mate.ChampionName,
+                                x.Mate.Kills,
+                                x.Mate.Deaths,
+                                x.Mate.Assists))
+                            .ToList(),
+                        null);
                 })
                 .OrderByDescending(t => t.Games)
                 .ThenByDescending(t => t.Wins)

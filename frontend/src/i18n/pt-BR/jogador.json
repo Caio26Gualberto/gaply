@@ -118,9 +118,13 @@
   },
   "duos": {
     "scope": "Jogou junto nas últimas 20 partidas",
-    "games_one": "{{count}} partida juntos",
-    "games_other": "{{count}} partidas juntos",
-    "empty": "Ninguém jogou no mesmo time em 2 ou mais das últimas 20 partidas."
+    "empty": "Ninguém jogou no mesmo time em 2 ou mais das últimas 20 partidas.",
+    "together": "{{count}} juntos",
+    "recent": "Partidas juntos (você + {{name}})",
+    "more_one": "+ {{count}} partida",
+    "more_other": "+ {{count}} partidas",
+    "open": "Clique para abrir o perfil",
+    "resultsLabel": "Resultados juntos, da mais recente à mais antiga: {{wins}} vitórias e {{losses}} derrotas"
   },
   "mastery": {
     "level": "Nível {{level}}",

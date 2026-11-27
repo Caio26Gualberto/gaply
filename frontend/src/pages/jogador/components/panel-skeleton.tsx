@@ -64,13 +64,21 @@ export function DuosSkeleton() {
       <Bar className="h-3 w-60" />
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
         {Array.from({ length: 5 }, (_, index) => (
-          <div key={index} className="flex flex-col gap-2.5 border bg-card px-4 py-3.5">
+          <div key={index} className="flex flex-col gap-3 border bg-card px-4 py-3.5">
             <div className="flex items-center gap-2.5">
-              <Bar className="size-9 shrink-0" />
-              <Bar className="h-3.5 w-24" />
+              <Bar className="size-10 shrink-0" />
+              <div className="flex flex-1 flex-col gap-1.5">
+                <Bar className="h-3.5 w-24" />
+                <Bar className="h-2.5 w-12" />
+              </div>
             </div>
-            <Bar className="h-1.5 w-full" />
-            <Bar className="h-2.5 w-28" />
+            <div className="flex items-end justify-between gap-2">
+              <div className="flex flex-col gap-1.5">
+                <Bar className="h-2 w-24" />
+                <Bar className="h-2.5 w-28" />
+              </div>
+              <Bar className="h-5 w-11" />
+            </div>
           </div>
         ))}
       </div>

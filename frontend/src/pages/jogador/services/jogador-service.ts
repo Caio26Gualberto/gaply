@@ -160,13 +160,27 @@ export type MatchRanksDto = {
   complete: boolean
 }
 
+export type TeammateGameDto = {
+  win: boolean
+  championKey: string
+  championName: string
+  mateChampionKey: string
+  mateChampionName: string
+  mateKills: number
+  mateDeaths: number
+  mateAssists: number
+}
+
 export type TeammateStatsDto = {
   puuid: string
   gameName: string
   tagLine: string
   profileIconId: number
+  summonerLevel: number
   games: number
   wins: number
+  together: TeammateGameDto[]
+  rank: RankBriefDto | null
 }
 
 type RecentDto = {

@@ -74,13 +74,26 @@ namespace Gaply.Application.Matches.Dtos
         int Deaths,
         int Assists);
 
+    public sealed record TeammateGameDto(
+        bool Win,
+        string ChampionKey,
+        string ChampionName,
+        string MateChampionKey,
+        string MateChampionName,
+        int MateKills,
+        int MateDeaths,
+        int MateAssists);
+
     public sealed record TeammateStatsDto(
         string Puuid,
         string GameName,
         string TagLine,
         int ProfileIconId,
+        int SummonerLevel,
         int Games,
-        int Wins);
+        int Wins,
+        IReadOnlyList<TeammateGameDto> Together,
+        RankBriefDto? Rank);
 
     public sealed record RecentDto(
         RecentSummaryDto Summary,

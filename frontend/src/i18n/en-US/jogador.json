@@ -118,9 +118,13 @@
   },
   "duos": {
     "scope": "Played with in the last 20 games",
-    "games_one": "{{count}} game together",
-    "games_other": "{{count}} games together",
-    "empty": "Nobody was on the same team in 2 or more of the last 20 games."
+    "empty": "Nobody was on the same team in 2 or more of the last 20 games.",
+    "together": "{{count}} together",
+    "recent": "Games together (you + {{name}})",
+    "more_one": "+ {{count}} game",
+    "more_other": "+ {{count}} games",
+    "open": "Click to open the profile",
+    "resultsLabel": "Results together, newest first: {{wins}} wins and {{losses}} losses"
   },
   "mastery": {
     "level": "Level {{level}}",

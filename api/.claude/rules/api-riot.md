@@ -218,7 +218,9 @@ A primeira visita a um perfil custa ~24 chamadas (3 do perfil + 1 da lista + 20 
 - **CS** = tropas + monstros neutros.
 - **Posição:** a da Riot (`teamPosition`). Em modo sem rota (ARAM e modos especiais) ou quando vem vazia, a posição é a ordem do jogador no time, para o confronto de rotas parear 1×1.
 - **Modos que não são 5×5** (ex.: fila 1750, com 18 jogadores): aparecem no histórico, mas sem detalhe (a tela esconde o botão) e não entram na contagem de posições do resumo nem nas duplas.
-- **Duplas ("Jogou junto", decidido pelo dono em 2026-11-27):** saem das mesmas 20 partidas do resumo, sem chamada a mais (`TeammateStatsDto` em `RecentDto.Teammates`). Contam só os jogadores do mesmo time do jogador, em partidas 5×5, com 2 ou mais partidas juntos (`MinGamesTogether`). Vão até 5 (`TopTeammates`), ordenados por partidas juntos e depois por vitórias. Nome, tag e ícone são os da partida mais recente. Jogador anônimo (sem `puuid`) não entra.
+- **Duplas ("Jogou junto", decidido pelo dono em 2026-11-27):** saem das mesmas 20 partidas do resumo, sem chamada a mais (`TeammateStatsDto` em `RecentDto.Teammates`). Contam só os jogadores do mesmo time do jogador, em partidas 5×5, com 2 ou mais partidas juntos (`MinGamesTogether`). Vão até 5 (`TopTeammates`), ordenados por partidas juntos e depois por vitórias. Nome, tag, ícone e nível são os da partida mais recente. Jogador anônimo (sem `puuid`) não entra.
+  - Cada dupla traz as partidas juntos (`Together`, da mais recente à mais antiga): resultado, o campeão do jogador, o da dupla e o KDA da dupla. A tooltip da tela usa isso.
+  - O elo da dupla (`Rank`) vem só do que já está guardado em `Players` (`CachedRanks`, custo zero), como no histórico. Sem registro, vai nulo.
 
 ### Elo dos outros jogadores (decidido pelo dono em 2026-11-26)
 
