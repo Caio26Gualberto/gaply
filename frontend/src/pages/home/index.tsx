@@ -7,6 +7,7 @@ import { AppIconButton } from '../../components/app-button'
 import { AppChampionIcon } from '../../components/app-champion-icon'
 import { AppRiotIdSearch, removeRecentSearch, useRecentSearches } from '../../components/app-riot-id-search'
 import { playerPath } from '../../layout/site-routes'
+import { GridWalkers } from './components/grid-walkers'
 import { getFreeRotation } from './services/home-service'
 import type { FreeRotationDto } from './services/home-service'
 
@@ -113,6 +114,7 @@ export function HomePage() {
     <>
       <section className="relative border-b">
         <div aria-hidden="true" className="absolute inset-0 bg-grid opacity-60" />
+        <GridWalkers />
         <div className="relative mx-auto flex max-w-[1200px] flex-col items-center gap-6 px-4 pt-20 pb-20 text-center sm:px-6 sm:pt-28 sm:pb-24">
           <span className="font-display text-[13px] font-semibold tracking-[0.2em] text-primary uppercase">
             {t('hero.kicker')}

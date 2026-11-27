@@ -55,6 +55,7 @@
   --on-brand: #ffffff;
   --sheen: rgba(255, 255, 255, 0.85);
   --live: #d92d20;
+  --grid-glow: rgba(10, 126, 164, 0.45);
 }
 
 .dark {
@@ -107,6 +108,7 @@
   --on-brand: #0a0e14;
   --sheen: rgba(255, 255, 255, 0.55);
   --live: #ff4d5e;
+  --grid-glow: rgba(61, 214, 245, 0.55);
 }
 
 @theme inline {
