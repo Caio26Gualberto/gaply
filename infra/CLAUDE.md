@@ -33,7 +33,7 @@ Produção do Gaply, decidida pelo dono em 2026-11-27: **API numa instância Lig
 2. Estado: `terraform -chdir=infra/bootstrap init` e `terraform -chdir=infra/bootstrap apply` (**aprovação do dono**).
 3. Tokens no arquivo `infra/main/secrets.auto.tfvars`, fora do Git (modelo em `secrets.auto.tfvars.example`). O dono cria esse arquivo no editor; o token não passa pelo chat nem por linha de comando.
    - `cloudflare_api_token`: token com "Zone: DNS: Edit" só da zona `gaply.online`. Não fica no estado.
-   - `amplify_github_token`: token do GitHub com acesso ao repositório e permissão de webhooks, que o Amplify usa para ouvir os pushes. Ele fica no estado do Terraform (S3 criptografado).
+   - `amplify_github_token`: só é usado para **criar** o app. Criar pelo Terraform com token cai no modo antigo do Amplify, que exige um token com `repo` e `admin:repo_hook` (um token só com `read:packages` dá 404 nos webhooks). Logo depois, migre o app para o GitHub App pelo console ("Start migration", só o repositório `gaply`) e **revogue o token**. É assim que os outros apps do dono funcionam, sem token amplo. O valor antigo fica no estado do Terraform (S3 criptografado), sem uso depois de revogado.
    - `export` com `!` no Claude Code não serve: cada comando abre um shell novo, e o comando aparece inteiro no histórico da sessão.
 4. `terraform -chdir=infra/main init`, depois `plan`; revisar; `apply` (**aprovação do dono**).
 5. Secrets do GitHub (ambiente `production`): `LIGHTSAIL_SSH_KEY` (o conteúdo de `~/.ssh/gaply_deploy`), `LIGHTSAIL_HOST` (saída `api_ip`), `POSTGRES_PASSWORD` e `JWT_SECRET` (ex.: `openssl rand -hex 32`), `RIOT_API_KEY`. Variável do repositório: `DEPLOY_ENABLED=true`.
