@@ -195,8 +195,8 @@ export function AoVivoPage() {
         </div>
 
         <div className="flex flex-col items-center gap-1 text-center">
-          <span className="flex items-center gap-2 border border-highlight px-2.5 py-1 font-display text-xs font-bold tracking-[0.08em] text-highlight uppercase">
-            <span aria-hidden="true" className="size-2 rounded-full bg-highlight motion-safe:animate-pulse" />
+          <span className="flex items-center gap-2 border border-live bg-live/10 px-2.5 py-1 font-display text-xs font-bold tracking-[0.08em] text-live uppercase">
+            <span aria-hidden="true" className="live-dot" />
             {t('live')}
           </span>
           <h1 className="text-4xl tabular-nums">

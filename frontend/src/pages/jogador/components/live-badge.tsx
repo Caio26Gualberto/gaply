@@ -19,9 +19,9 @@ export function LiveBadge({ to, since }: LiveBadgeProps) {
   return (
     <Link
       to={to}
-      className="mb-1.5 flex min-h-10 items-center gap-2.5 border border-highlight bg-highlight/10 px-4 font-display text-[13px] font-bold tracking-[0.06em] text-highlight uppercase outline-none hover:bg-highlight/20 focus-visible:ring-[3px] focus-visible:ring-ring/50"
+      className="mb-1.5 flex min-h-10 items-center gap-2.5 border border-live bg-live/10 px-4 font-display text-[13px] font-bold tracking-[0.06em] text-live uppercase outline-none hover:bg-live/20 focus-visible:ring-[3px] focus-visible:ring-ring/50"
     >
-      <span aria-hidden="true" className="size-2 rounded-full bg-highlight motion-safe:animate-pulse" />
+      <span aria-hidden="true" className="live-dot" />
       {t('live.badge', { time: formatDuration(elapsed) })}
     </Link>
   )

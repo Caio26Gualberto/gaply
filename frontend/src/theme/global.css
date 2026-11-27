@@ -54,6 +54,7 @@
   --brand-to: #1f6fd1;
   --on-brand: #ffffff;
   --sheen: rgba(255, 255, 255, 0.85);
+  --live: #d92d20;
 }
 
 .dark {
@@ -105,6 +106,7 @@
   --brand-to: #5aa9ff;
   --on-brand: #0a0e14;
   --sheen: rgba(255, 255, 255, 0.55);
+  --live: #ff4d5e;
 }
 
 @theme inline {
@@ -146,6 +148,7 @@
   --color-team-blue: var(--team-blue);
   --color-team-red: var(--team-red);
   --color-highlight: var(--highlight);
+  --color-live: var(--live);
   --color-highlight-foreground: var(--highlight-foreground);
   --color-tier-iron: var(--tier-iron);
   --color-tier-bronze: var(--tier-bronze);
@@ -176,6 +179,47 @@
 
 @utility clip-corner {
   clip-path: polygon(18% 0, 100% 0, 100% 82%, 82% 100%, 0 100%, 0 18%);
+}
+
+@keyframes live-beat {
+  0%,
+  100% {
+    transform: scale(0.7);
+  }
+  50% {
+    transform: scale(1.15);
+  }
+}
+
+@keyframes live-ring {
+  0% {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+
+@utility live-dot {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 9999px;
+  background-color: var(--live);
+  animation: live-beat 1.2s ease-in-out infinite;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 9999px;
+    background-color: var(--live);
+    animation: live-ring 1.2s ease-out infinite;
+  }
 }
 
 @keyframes card-sheen {
@@ -273,7 +317,9 @@
 @media (prefers-reduced-motion: reduce) {
   .cube-face-out,
   .cube-face-in,
-  .card-tooltip-face::after {
+  .card-tooltip-face::after,
+  .live-dot,
+  .live-dot::after {
     animation: none;
   }
 }
