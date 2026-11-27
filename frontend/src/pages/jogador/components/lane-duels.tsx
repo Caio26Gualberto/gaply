@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 
 import { AppChampionIcon } from '../../../components/app-champion-icon'
 import { isRegion } from '../../../components/app-riot-id-search'
+import { AppTooltip } from '../../../components/app-tooltip'
 import { playerPath } from '../../../layout/site-routes'
 import { cn } from '../../../lib/utils'
 import { formatCompact, formatNumber, positionLabel, rankLabel } from '../lol-format'
@@ -42,13 +43,15 @@ function DuelSide({ player, side, self, maxDamage, rankLoading }: SideProps) {
     >
       <AppChampionIcon name={player.championName} championKey={player.championKey} level={player.champLevel} levelSide={mirrored ? 'left' : 'right'} />
       <span className={cn('flex w-[140px] min-w-0 flex-col', mirrored && 'items-end')}>
-        <Link
-          to={playerPath({ region: isRegion(region) ? region : 'br', gameName: player.gameName, tagLine: player.tagLine })}
-          className={cn('max-w-full truncate text-[13px] font-semibold hover:underline', self ? 'text-primary' : 'text-foreground')}
-        >
-          {player.gameName}
-          <span className="font-normal text-subtle-foreground">#{player.tagLine}</span>
-        </Link>
+        <AppTooltip label={`${player.gameName}#${player.tagLine}`}>
+          <Link
+            to={playerPath({ region: isRegion(region) ? region : 'br', gameName: player.gameName, tagLine: player.tagLine })}
+            className={cn('max-w-full truncate text-[13px] font-semibold hover:underline', self ? 'text-primary' : 'text-foreground')}
+          >
+            {player.gameName}
+            <span className="font-normal text-subtle-foreground">#{player.tagLine}</span>
+          </Link>
+        </AppTooltip>
         {player.rank ? (
           <span
             title={rankLabel(t, player.rank.tier, player.rank.division)}

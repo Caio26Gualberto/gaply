@@ -7,6 +7,7 @@ import { AppButton } from '../../components/app-button'
 import { AppChampionIcon } from '../../components/app-champion-icon'
 import { isRegion } from '../../components/app-riot-id-search'
 import type { Region } from '../../components/app-riot-id-search'
+import { AppTooltip } from '../../components/app-tooltip'
 import { usePolling } from '../../hooks/use-polling'
 import { playerPath } from '../../layout/site-routes'
 import { cn } from '../../lib/utils'
@@ -76,13 +77,15 @@ function Side({ player, side, region, self }: SideProps) {
       <SpellSlots spells={player.summonerSpells} />
       <RuneSlots keystoneIcon={player.keystoneIcon} secondaryStyleIcon={player.secondaryStyleIcon} />
       <span className={cn('flex min-w-0 flex-1 flex-col', mirrored && 'items-end')}>
-        <Link
-          to={playerPath({ region, gameName: player.gameName, tagLine: player.tagLine })}
-          className={cn('max-w-full truncate text-sm font-semibold hover:underline', self ? 'text-primary' : 'text-foreground')}
-        >
-          {player.gameName}
-          <span className="font-normal text-subtle-foreground">#{player.tagLine}</span>
-        </Link>
+        <AppTooltip label={`${player.gameName}#${player.tagLine}`}>
+          <Link
+            to={playerPath({ region, gameName: player.gameName, tagLine: player.tagLine })}
+            className={cn('max-w-full truncate text-sm font-semibold hover:underline', self ? 'text-primary' : 'text-foreground')}
+          >
+            {player.gameName}
+            <span className="font-normal text-subtle-foreground">#{player.tagLine}</span>
+          </Link>
+        </AppTooltip>
         <span className="text-xs text-muted-foreground">{player.championName}</span>
       </span>
       {rank ? (
