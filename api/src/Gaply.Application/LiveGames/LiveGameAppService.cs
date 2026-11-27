@@ -147,7 +147,6 @@ namespace Gaply.Application.LiveGames
             string ChampionName(int id) => gameData.Champions.GetValueOrDefault(id)?.Name ?? string.Empty;
 
             var bans = (game.BannedChampions ?? [])
-                .Where(b => b.ChampionId > 0)
                 .OrderBy(b => b.PickTurn)
                 .Select(b => new LiveBanDto(b.TeamId, ChampionKey(b.ChampionId), ChampionName(b.ChampionId)))
                 .ToList();

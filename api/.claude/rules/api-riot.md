@@ -225,6 +225,7 @@ Evento: `MATCHES_PURGED` (Info, `LogContext.Matches`), com quantas partidas o jo
 - **Rota estimada:** a Riot não informa a posição na partida ao vivo. Para cada time, cada jogador recebe uma pontuação por rota: Golpear vale selva; Atirador e Curar valem atirador; Suporte e Exaustão valem suporte; Lutador, Tanque e Teleporte valem topo; Mago e Assassino valem meio. As tags vêm do `champion.json` do Data Dragon (`ChampionDataDto.Tags`). As rotas são distribuídas da maior pontuação para a menor, sem repetir. Confere bem em jogo normal (testado com um Desafiante BR em 2026-11-26); erra em escolhas fora do padrão, e a tela avisa que é estimativa.
 - `gameStartTime` sai nulo enquanto a partida está na tela de carregamento (a Riot devolve 0); a tela mostra 0:00.
 - Jogador anônimo (sem `puuid` na resposta) aparece sem nome clicável e sem elo.
+- **Banimento vazio** (a Riot manda `championId: -1` quando alguém não baniu) é mantido na lista, na ordem da escolha, com `championKey` vazio. A tela mostra um quadrado tracejado com o símbolo de proibido (pedido do dono em 2026-11-26).
 
 ## Rotação grátis (`Champions`)
 

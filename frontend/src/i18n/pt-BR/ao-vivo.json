@@ -9,5 +9,6 @@
   "notInGame": {
     "title": "Fora de partida",
     "description": "{{riotId}} não está em uma partida agora."
-  }
+  },
+  "noBan": "Sem banimento"
 }

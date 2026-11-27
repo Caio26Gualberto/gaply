@@ -67,7 +67,7 @@ O detalhe não faz chamada nova: a partida que veio na lista já tem os 10 jogad
 
 Página própria. No topo, banimentos dos dois times e, no centro, tempo de jogo (relógio por `usePolling` de 1s), fila e o botão Atualizar. Abaixo, as cinco rotas espelhadas, com o elo de cada jogador.
 
-A partida ao vivo da Riot **não informa a posição**: a rota é estimada pelo backend (campeão e feitiços; Golpear = selva) e chega como `inferredPosition`. A tela avisa isso no rodapé. A página primeiro acha o jogador (`getPlayerProfile`), depois a partida (`getLiveStatus`), e por último o elo dos 10 (`getLiveRanks`, com skeleton enquanto chega). O selo "Ao vivo" do perfil vem de `getLiveStatus`, chamado a cada visita ao perfil (a API guarda a resposta 2 min).
+A partida ao vivo da Riot **não informa a posição**: a rota é estimada pelo backend (campeão e feitiços; Golpear = selva) e chega como `inferredPosition`. A tela avisa isso no rodapé. Banimento vazio (`championKey` vazio) aparece como quadrado tracejado com o ícone `Ban` e o texto "Sem banimento" para leitor de tela. A página primeiro acha o jogador (`getPlayerProfile`), depois a partida (`getLiveStatus`), e por último o elo dos 10 (`getLiveRanks`, com skeleton enquanto chega). O selo "Ao vivo" do perfil vem de `getLiveStatus`, chamado a cada visita ao perfil (a API guarda a resposta 2 min).
 
 ## Mock
 

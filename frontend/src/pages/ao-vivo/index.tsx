@@ -1,4 +1,4 @@
-import { ChevronLeft, Loader2, RefreshCw } from 'lucide-react'
+import { Ban, ChevronLeft, Loader2, RefreshCw } from 'lucide-react'
 import { useCallback, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router-dom'
@@ -36,20 +36,27 @@ function Bans({ champions, align }: { champions: Ban[]; align: 'start' | 'end' }
   const { t } = useTranslation('ao-vivo')
   return (
     <ul aria-label={t('bans')} className={cn('flex gap-1', align === 'end' && 'justify-end')}>
-      {champions.map((ban) => (
-        <li key={ban.championKey} className="relative">
-          <AppChampionIcon
-            name={ban.championName}
-            championKey={ban.championKey}
-            size="sm"
-            className="opacity-70 grayscale-[60%]"
-          />
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-[linear-gradient(135deg,transparent_48.5%,var(--loss)_48.5%,var(--loss)_51.5%,transparent_51.5%)]"
-          />
-        </li>
-      ))}
+      {champions.map((ban, index) =>
+        ban.championKey ? (
+          <li key={`${ban.championKey}-${index}`} className="relative">
+            <AppChampionIcon
+              name={ban.championName}
+              championKey={ban.championKey}
+              size="sm"
+              className="opacity-70 grayscale-[60%]"
+            />
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 bg-[linear-gradient(135deg,transparent_48.5%,var(--loss)_48.5%,var(--loss)_51.5%,transparent_51.5%)]"
+            />
+          </li>
+        ) : (
+          <li key={`none-${index}`} title={t('noBan')} className="grid size-9 place-items-center border border-dashed border-input bg-header text-subtle-foreground">
+            <Ban className="size-4" aria-hidden="true" />
+            <span className="sr-only">{t('noBan')}</span>
+          </li>
+        ),
+      )}
     </ul>
   )
 }
