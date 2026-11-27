@@ -42,7 +42,7 @@ Os limites por método são bem mais altos que o da aplicação e só importam n
 
 Busca por nome de invocador não existe mais: a entrada é sempre o Riot ID (`nome#tag`) via ACCOUNT-V1, e tudo o resto anda pelo `puuid`.
 
-Imagem e nome de campeão, item, runa e feitiço vêm do **Data Dragon** (CDN estático da Riot, sem chave e sem rate limit). Não gastam o orçamento e não passam pela API do Gaply.
+Imagem e nome de campeão, item, runa e feitiço vêm do **Data Dragon** (CDN estático da Riot, sem chave e sem rate limit). Não gastam o orçamento e não passam pela API do Gaply: o navegador carrega direto (decisão do dono em 2026-11-26, detalhada em `frontend/.claude/rules/site-publico.md`). Cabe à API traduzir os IDs numéricos que a Riot devolve (campeão, feitiço, runa) para a chave e o caminho de ícone do Data Dragon que a tela usa.
 
 ## Quanto custa uma tela
 
@@ -54,7 +54,13 @@ Toda resposta da Riot que a tela usa passa por cache na API. Nenhuma tela dispar
 
 Partida terminada **nunca muda**: o detalhe de uma partida, uma vez buscado, não precisa ser buscado de novo. Perfil, elo e lista de partidas mudam, mas não a cada segundo.
 
-**Como** cachear (onde guardar, por quanto tempo, como invalidar, o botão "Atualizar") **ainda não foi decidido**. Será decidido com o dono quando a primeira feature que chama a Riot for construída, e registrado aqui.
+### Como (decidido pelo dono em 2026-11-26)
+
+- **Onde:** no Postgres do Gaply, em tabelas próprias. Sobrevive a reinício e deploy, e sustenta o "Atualizado há X" da tela. As alternativas eram cache só em memória (perde tudo a cada reinício) e Redis (infraestrutura nova sem necessidade com uma instância só); ambas foram descartadas.
+- **Partida:** guardada uma vez e não buscada de novo. Timeline, quando buscada sob demanda (Decisão 3), também fica guardada.
+- **Retenção:** um job do Hangfire apaga partidas (e timelines) muito antigas, para o banco não crescer sem limite. O prazo ainda não foi definido.
+- **Perfil e elo:** a primeira visita busca na Riot e guarda com a data da busca. Visitas seguintes mostram o guardado com "Atualizado há X" e **não** buscam de novo sozinhas, por mais antigo que esteja. Só o botão **"Atualizar"** busca de novo, com espera de **2 minutos por jogador** entre duas atualizações. A alternativa descartada era atualizar sozinho quando o guardado passasse de N minutos: dado mais fresco, mas gasta o orçamento a cada visita.
+- **Orçamento esgotado:** o limitador da API espera **até ~3 s** por vaga. Se não abrir, a resposta é um erro específico com o tempo para tentar de novo, e a tela continua mostrando o que já estiver guardado. As alternativas eram falhar na hora (falha demais em pico curto) e esperar até abrir vaga (tela carregando por até 2 minutos).
 
 ## Decisão 2: o histórico é paginado
 
