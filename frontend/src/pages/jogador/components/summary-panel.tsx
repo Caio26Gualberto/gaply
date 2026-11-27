@@ -4,12 +4,13 @@ import { useTranslation } from 'react-i18next'
 import { cn } from '../../../lib/utils'
 import { useLoaded } from '../hooks/use-loaded'
 import { formatDecimal, formatPercent, positionLabel } from '../lol-format'
+import type { Region } from '../../../components/app-riot-id-search'
 import { getRecentSummary } from '../services/jogador-service'
 import { panelTitleClass, SummarySkeleton } from './panel-skeleton'
 
-export function SummaryPanel({ puuid }: { puuid: string }) {
+export function SummaryPanel({ region, puuid }: { region: Region; puuid: string }) {
   const { t } = useTranslation('jogador')
-  const loader = useCallback(() => getRecentSummary(puuid), [puuid])
+  const loader = useCallback(() => getRecentSummary(region, puuid), [region, puuid])
   const { data: summary } = useLoaded(loader)
 
   if (!summary) return <SummarySkeleton />

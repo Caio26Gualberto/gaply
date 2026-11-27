@@ -10,6 +10,7 @@ namespace Gaply.Application.Abstractions.Logging
         Email,
         Riot,
         GameData,
-        Players
+        Players,
+        Matches
     }
 }

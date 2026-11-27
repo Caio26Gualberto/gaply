@@ -13,5 +13,15 @@ namespace Gaply.Application.Riot
 
         public static string LeagueEntriesByPuuid(string puuid) =>
             $"/lol/league/v4/entries/by-puuid/{Uri.EscapeDataString(puuid)}";
+
+        public static string MatchIdsByPuuid(string puuid, int start, int count, int? queueId) =>
+            $"/lol/match/v5/matches/by-puuid/{Uri.EscapeDataString(puuid)}/ids?start={start}&count={count}"
+            + (queueId is { } queue ? $"&queue={queue}" : string.Empty);
+
+        public static string Match(string matchId) =>
+            $"/lol/match/v5/matches/{Uri.EscapeDataString(matchId)}";
+
+        public static string MatchTimeline(string matchId) =>
+            $"/lol/match/v5/matches/{Uri.EscapeDataString(matchId)}/timeline";
     }
 }

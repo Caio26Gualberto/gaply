@@ -25,6 +25,9 @@ namespace Gaply.Infra.Data.Context
         public DbSet<BackgroundJobRun> BackgroundJobRuns => Set<BackgroundJobRun>();
         public DbSet<Item> Items => Set<Item>();
         public DbSet<Player> Players => Set<Player>();
+        public DbSet<Match> Matches => Set<Match>();
+        public DbSet<PlayerMatchList> PlayerMatchLists => Set<PlayerMatchList>();
+        public DbSet<PlayerMatchEntry> PlayerMatchEntries => Set<PlayerMatchEntry>();
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
@@ -133,6 +136,48 @@ namespace Gaply.Infra.Data.Context
                     .HasFilter(softDeleteFilter);
 
                 b.HasIndex(p => new { p.Region, p.GameNameKey, p.TagLineKey });
+            });
+
+            builder.Entity<Match>(b =>
+            {
+                b.ToTable("Matches");
+                b.HasKey(m => m.Id);
+
+                b.Property(m => m.MatchId).HasMaxLength(32).IsRequired();
+                b.Property(m => m.PayloadJson).HasColumnType(jsonType).IsRequired();
+                b.Property(m => m.TimelineJson).HasColumnType(jsonType);
+
+                b.HasIndex(m => m.MatchId).IsUnique();
+                b.HasIndex(m => m.GameEndAt);
+            });
+
+            builder.Entity<PlayerMatchList>(b =>
+            {
+                b.ToTable("PlayerMatchLists");
+                b.HasKey(l => l.Id);
+
+                b.HasOne(l => l.Player)
+                    .WithMany()
+                    .HasForeignKey(l => l.PlayerId)
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                b.HasIndex(l => new { l.PlayerId, l.QueueId }).IsUnique();
+            });
+
+            builder.Entity<PlayerMatchEntry>(b =>
+            {
+                b.ToTable("PlayerMatchEntries");
+                b.HasKey(e => e.Id);
+
+                b.Property(e => e.MatchId).HasMaxLength(32).IsRequired();
+
+                b.HasOne(e => e.Player)
+                    .WithMany()
+                    .HasForeignKey(e => e.PlayerId)
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                b.HasIndex(e => new { e.PlayerId, e.QueueId, e.MatchId }).IsUnique();
+                b.HasIndex(e => new { e.PlayerId, e.QueueId, e.Sequence });
             });
 
             builder.Entity<AuthorizationAuditLog>(b =>

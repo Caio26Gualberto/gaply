@@ -14,6 +14,7 @@ const lanes: Position[] = ['TOP', 'JUNGLE', 'MIDDLE', 'BOTTOM', 'UTILITY']
 type LaneDuelsProps = {
   participants: ParticipantDto[]
   selfPuuid: string
+  ranksLoading: boolean
 }
 
 type SideProps = {
@@ -21,9 +22,10 @@ type SideProps = {
   side: 'blue' | 'red'
   self: boolean
   maxDamage: number
+  rankLoading: boolean
 }
 
-function DuelSide({ player, side, self, maxDamage }: SideProps) {
+function DuelSide({ player, side, self, maxDamage, rankLoading }: SideProps) {
   const { t } = useTranslation('jogador')
   const { region } = useParams()
   const mirrored = side === 'red'
@@ -46,7 +48,11 @@ function DuelSide({ player, side, self, maxDamage }: SideProps) {
           {player.gameName}
           <span className="font-normal text-subtle-foreground">#{player.tagLine}</span>
         </Link>
-        {player.rank && <span className="text-[11px] text-muted-foreground">{rankLabel(t, player.rank.tier, player.rank.division)}</span>}
+        {player.rank ? (
+          <span className="text-[11px] text-muted-foreground">{rankLabel(t, player.rank.tier, player.rank.division)}</span>
+        ) : (
+          rankLoading && <span aria-hidden="true" className="mt-1 h-2.5 w-16 animate-pulse bg-accent motion-reduce:animate-none" />
+        )}
       </span>
       <span className={cn('flex w-24 flex-col', mirrored && 'items-end')}>
         <span className="text-sm font-semibold">
@@ -69,7 +75,7 @@ function DuelSide({ player, side, self, maxDamage }: SideProps) {
   )
 }
 
-export function LaneDuels({ participants, selfPuuid }: LaneDuelsProps) {
+export function LaneDuels({ participants, selfPuuid, ranksLoading }: LaneDuelsProps) {
   const { t } = useTranslation('jogador')
   const maxDamage = Math.max(1, ...participants.map((p) => p.totalDamageDealtToChampions))
 
@@ -83,7 +89,7 @@ export function LaneDuels({ participants, selfPuuid }: LaneDuelsProps) {
           const diff = blue.goldEarned - red.goldEarned
           return (
             <div key={lane} className="grid grid-cols-[minmax(0,1fr)_96px_minmax(0,1fr)] border bg-card">
-              <DuelSide player={blue} side="blue" self={blue.puuid === selfPuuid} maxDamage={maxDamage} />
+              <DuelSide player={blue} side="blue" self={blue.puuid === selfPuuid} maxDamage={maxDamage} rankLoading={ranksLoading} />
               <div className="flex flex-col items-center justify-center gap-0.5 border-x bg-header">
                 <span className="font-display text-xs font-bold tracking-[0.14em] text-muted-foreground uppercase">
                   {positionLabel(t, lane)}
@@ -94,7 +100,7 @@ export function LaneDuels({ participants, selfPuuid }: LaneDuelsProps) {
                 </span>
                 <span className="text-[10px] text-subtle-foreground">{t('goldDiffEnd')}</span>
               </div>
-              <DuelSide player={red} side="red" self={red.puuid === selfPuuid} maxDamage={maxDamage} />
+              <DuelSide player={red} side="red" self={red.puuid === selfPuuid} maxDamage={maxDamage} rankLoading={ranksLoading} />
             </div>
           )
         })}

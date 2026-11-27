@@ -19,7 +19,7 @@ import { SummaryPanel } from './components/summary-panel'
 import { TabBar } from './components/tab-bar'
 import { tabPanelProps } from './components/tab-ids'
 import { useLoaded } from './hooks/use-loaded'
-import { getPlayerProfile, refreshPlayer } from './services/jogador-service'
+import { forgetRecent, getPlayerProfile, refreshPlayer } from './services/jogador-service'
 import type { PlayerProfileDto } from './services/jogador-service'
 
 type ProfileTab = 'matches' | 'champions' | 'mastery'
@@ -67,7 +67,10 @@ function PlayerView({ region, gameName, tagLine }: PlayerViewProps) {
     setRefreshing(true)
     setRefreshNotice(null)
     refreshPlayer(region, profile.puuid)
-      .then(setRefreshed)
+      .then((updated) => {
+        forgetRecent(region, updated.puuid)
+        setRefreshed(updated)
+      })
       .catch((caught: unknown) => {
         const seconds = retryAfterSeconds(caught)
         const code = caught instanceof ApiError ? caught.code : null
@@ -145,19 +148,19 @@ function PlayerView({ region, gameName, tagLine }: PlayerViewProps) {
         </div>
       </section>
 
-      <div className="mx-auto flex max-w-[1240px] flex-col gap-4 px-4 pt-7 pb-16 sm:px-6">
+      <div key={profile.updatedAt} className="mx-auto flex max-w-[1240px] flex-col gap-4 px-4 pt-7 pb-16 sm:px-6">
         <div {...tabPanelProps(idPrefix, tab)}>
           <CubeSwitcher
             activeKey={tab}
             className="lg:min-h-[134px]"
             render={(key) => {
-              if (key === 'champions') return <ChampionsPanel puuid={profile.puuid} />
+              if (key === 'champions') return <ChampionsPanel region={region} puuid={profile.puuid} />
               if (key === 'mastery') return <MasteryPanel puuid={profile.puuid} />
-              return <SummaryPanel puuid={profile.puuid} />
+              return <SummaryPanel region={region} puuid={profile.puuid} />
             }}
           />
         </div>
-        <MatchHistory puuid={profile.puuid} />
+        <MatchHistory region={region} puuid={profile.puuid} />
       </div>
     </>
   )

@@ -8,7 +8,7 @@
 
 **O que não é:** não cobre outros jogos da Riot (TFT, Valorant, LoR, Wild Rift), não tem tier list nem builds agregadas, não é app de overlay no jogo e não tem recurso pago.
 
-**Fase atual:** a base da Riot existe (cliente com limitador, tabela de servidores e tradução de IDs pelo Data Dragon), e a primeira feature real também: busca e atualização de jogador (`Players`, ver `.claude/rules/api-riot.md`). `Items` continua como molde de CRUD paginado com permissão; `Players` é o molde de feature pública que chama a Riot.
+**Fase atual:** a base da Riot existe (cliente com limitador, tabela de servidores e tradução de IDs pelo Data Dragon), e as primeiras features reais também: busca e atualização de jogador (`Players`) e histórico, resumo, detalhe e timeline de partidas (`Matches`), ver `.claude/rules/api-riot.md`. `Items` continua como molde de CRUD paginado com permissão; `Players` é o molde de feature pública que chama a Riot.
 
 ## Como trabalhar neste repositório
 

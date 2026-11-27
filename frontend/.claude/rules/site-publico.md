@@ -73,7 +73,9 @@ A partida ao vivo da Riot **não informa a posição**: a rota é estimada pelo 
 
 Cada página tem `services/mocks.ts`, chamado pelo service com um atraso artificial (`respond`). Os tipos (`*Dto`) no service são o contrato que a API vai ter que devolver. Ao ligar um endpoint, a função do service passa a usar o `base-service` e a função do mock correspondente morre; quando o último sair, o `mocks.ts` morre.
 
-**Ligado à API até agora:** o perfil (`getPlayerProfile` e `refreshPlayer`, em `/api/players`). A página do jogador trata os erros assim:
+**Ligado à API até agora:** o perfil (`getPlayerProfile`, `refreshPlayer`), o histórico (`getPlayerMatches`), o resumo e os campeões (`getRecentSummary` e `getChampionStats`, que dividem uma única chamada a `/recent`, guardada em memória por jogador até o "Atualizar") e o detalhe (`getMatchRanks` ao abrir, `getMatchTimeline` na aba). Só a Maestria segue no mock.
+
+No detalhe, o placar aparece na hora com o elo que já estiver guardado, e o resto mostra um skeleton até `/ranks` responder. Partida que não é 5×5 (`participants.length !== 10`) não tem botão de detalhe. Erro no histórico mostra o texto de `loadError` com "Tentar de novo" no lugar da lista. Depois de "Atualizar", a parte de baixo do perfil remonta (`key={profile.updatedAt}`), e histórico e resumo vêm de novo. A página do jogador trata os erros assim:
 - `PLAYER_NOT_FOUND` (Riot ID não existe) e `PLAYER_NOT_IN_REGION` (existe, mas não no servidor escolhido) mostram "Jogador não encontrado", cada um com o seu texto;
 - `RIOT_BUSY` mostra o tempo para tentar de novo (`data.retryAfterSeconds`) e um botão "Tentar de novo";
 - `RIOT_UNAVAILABLE`, `RIOT_KEY_REJECTED` e falha de rede mostram "dados da Riot indisponíveis" e o mesmo botão.

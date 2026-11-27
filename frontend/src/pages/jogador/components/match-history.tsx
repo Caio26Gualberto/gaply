@@ -2,15 +2,24 @@ import { Loader2 } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { ApiCodes } from '../../../api/api-codes'
+import { ApiError, retryAfterSeconds } from '../../../api/types'
 import { AppButton } from '../../../components/app-button'
+import type { Region } from '../../../components/app-riot-id-search'
 import { cn } from '../../../lib/utils'
 import { usePlayerMatches } from '../hooks/use-player-matches'
 import { queueFilters, queueLabel } from '../lol-format'
 import { MatchRow } from './match-row'
 
-export function MatchHistory({ puuid }: { puuid: string }) {
+export function MatchHistory({ region, puuid }: { region: Region; puuid: string }) {
   const { t } = useTranslation('jogador')
-  const { items, hasMore, loading, loadingMore, queueId, changeQueue, loadMore } = usePlayerMatches(puuid)
+  const { items, hasMore, loading, loadingMore, error, queueId, changeQueue, loadMore, retry } = usePlayerMatches(region, puuid)
+  const seconds = retryAfterSeconds(error)
+  const errorText = error
+    ? error instanceof ApiError && error.code === ApiCodes.riotBusy && seconds
+      ? t('loadError.busy', { seconds })
+      : t('loadError.unavailable')
+    : null
   const [expanded, setExpanded] = useState<string | null>(null)
 
   return (
@@ -44,6 +53,7 @@ export function MatchHistory({ puuid }: { puuid: string }) {
           return (
             <MatchRow
               key={match.matchId}
+              region={region}
               match={match}
               self={self}
               expanded={expanded === match.matchId}
@@ -58,12 +68,21 @@ export function MatchHistory({ puuid }: { puuid: string }) {
           </div>
         )}
 
-        {!loading && items.length === 0 && (
+        {errorText && !loading && (
+          <div role="alert" className="flex flex-col items-center gap-3 border bg-card px-4 py-6 text-center text-sm text-muted-foreground">
+            <p>{errorText}</p>
+            <AppButton intent="neutral" size="sm" onClick={retry}>
+              {t('loadError.retry')}
+            </AppButton>
+          </div>
+        )}
+
+        {!loading && !errorText && items.length === 0 && (
           <p className="border bg-card px-4 py-10 text-center text-sm text-muted-foreground">{t('matches.empty')}</p>
         )}
       </div>
 
-      {hasMore && (
+      {hasMore && !errorText && (
         <AppButton
           intent="neutral"
           size="lg"

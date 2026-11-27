@@ -164,6 +164,52 @@ As duas datas são separadas para uma atualização que falhou na Riot não most
 
 Evento: `PLAYER_CREATED` (Info, `LogContext.Players`) na primeira busca de um jogador. Busca em cache e atualização não logam: são o caminho normal.
 
+## Histórico, resumo, detalhe e timeline (`Matches`)
+
+| Endpoint | Faz | Custo na Riot |
+|---|---|---|
+| `GET /api/players/{region}/{puuid}/matches?queue=&start=` | página de 10 partidas | 1 pela lista de IDs (só na primeira vez, depois de "Atualizar" ou ao passar do que está guardado) + 1 por partida nunca buscada |
+| `GET /api/players/{region}/{puuid}/recent` | resumo e top 5 campeões das últimas 20 | o mesmo, para as 20 primeiras |
+| `GET /api/matches/{region}/{matchId}/ranks` | elo dos 10 jogadores, ao abrir o detalhe | 1 por jogador sem elo guardado nas últimas 6 h |
+| `GET /api/matches/{region}/{matchId}/timeline` | aba Timeline | 1 na primeira vez; depois fica guardada |
+
+A primeira visita a um perfil custa ~24 chamadas (3 do perfil + 1 da lista + 20 partidas). Decidido pelo dono em 2026-11-26: o resumo e os campeões usam as **últimas 20**. A alternativa era 10, com metade do custo.
+
+### Como é guardado
+
+- **`Matches`**: uma linha por partida, com a **projeção** já pronta para a tela (`MatchDto` em `PayloadJson`) e a timeline projetada (`TimelineJson`, nula até alguém abrir a aba). A resposta crua da Riot não é guardada: ocupa ~5× mais e nada do escopo usa o resto. Se a tela passar a precisar de um campo novo, as partidas antigas não o terão até saírem pela retenção.
+- **`PlayerMatchLists` + `PlayerMatchEntries`**: a lista de IDs de cada jogador, **uma por filtro de fila** (0 = todas). A Riot filtra por fila na própria lista de IDs, então "Solo/Duo" não precisa baixar partidas de outras filas para achar 10. A ordem vem do número do ID da partida, que cresce no tempo.
+- **Retenção:** o job `matches:purge-expired` (todo dia às 04:00) apaga de `Matches` o que terminou há mais de 90 dias. As listas de IDs ficam; se uma partida apagada voltar a aparecer numa página, é buscada de novo.
+
+### Como a lista anda
+
+- Lista que não existe, ou mais antiga que o "Atualizar" do jogador, pede os 20 IDs mais recentes (ou mais, se a página pedida passar disso). Visitas sem "Atualizar" não veem partidas novas, igual ao perfil (Decisão 1).
+- Se nenhum dos IDs novos já estava guardado e vieram 20 cheios, houve mais de 20 partidas desde a última vez: a lista antiga é descartada, para não ficar buraco entre as novas e as velhas.
+- "Carregar mais" além do guardado pede **100 IDs de uma vez** pelo deslocamento (`start`). Custa a mesma chamada que 10, e cobre as próximas páginas. Se o jogador jogou nesse meio-tempo, alguns IDs vêm repetidos e são ignorados; nenhum fica de fora.
+- Duas requisições do mesmo jogador (histórico e resumo abrem juntos) não buscam a mesma partida duas vezes: `KeyedLocks` (Singleton, em memória) serializa por partida, por lista e por jogador. Serve para uma instância da API; com várias, o índice único vira a rede de segurança.
+
+### Projeção
+
+- **Campeão:** chave e nome pelo `championId` no Data Dragon. Não usa o `championName` da Riot, que diverge em alguns casos (`FiddleSticks`).
+- **Feitiços e runas:** pelo catálogo do Data Dragon (runa principal = primeira escolha do `primaryStyle`; secundária = ícone do `subStyle`).
+- **CS** = tropas + monstros neutros.
+- **Posição:** a da Riot (`teamPosition`). Em modo sem rota (ARAM e modos especiais) ou quando vem vazia, a posição é a ordem do jogador no time, para o confronto de rotas parear 1×1.
+- **Modos que não são 5×5** (ex.: fila 1750, com 18 jogadores): aparecem no histórico, mas sem detalhe (a tela esconde o botão) e não entram na contagem de posições do resumo.
+
+### Elo dos outros jogadores (decidido pelo dono em 2026-11-26)
+
+O elo dos outros 9 **não** é buscado ao listar. A página de partidas preenche `rank` só de quem já está na tabela `Players` (custo zero). Ao abrir o detalhe, a tela chama `/ranks`. Ele usa o elo guardado se tiver menos de **6 horas** e, para o resto, pede o elo à Riot (1 chamada por jogador). O jogador ausente da tabela é criado com nome, ícone e nível da partida, então um perfil dele aberto depois já começa guardado. Se o orçamento acabar no meio, a resposta sai com `complete: false` e o elo antigo (ou nenhum) de quem faltou.
+
+| Code | HTTP | Quando |
+|---|---|---|
+| `MATCHES_FOUND` / `RECENT_MATCHES_FOUND` / `MATCH_TIMELINE_FOUND` / `MATCH_RANKS_FOUND` | 200 | sucesso |
+| `MATCH_QUEUE_INVALID` | 400 | `queue` zero ou negativa |
+| `MATCH_NOT_FOUND` | 404 | timeline ou elo de partida que o Gaply nunca guardou |
+| `MATCH_TIMELINE_NOT_FOUND` | 404 | a Riot não tem timeline da partida |
+| `PLAYER_NOT_FOUND`, `RIOT_BUSY`, `RIOT_UNAVAILABLE`, `RIOT_KEY_REJECTED` | | como no jogador |
+
+Evento: `MATCHES_PURGED` (Info, `LogContext.Matches`), com quantas partidas o job apagou.
+
 ## Roteiro de verificação
 
 1. `dotnet build Gaply.slnx -c Release -warnaserror` limpo.
@@ -176,4 +222,10 @@ Evento: `PLAYER_CREATED` (Info, `LogContext.Players`) na primeira busca de um jo
 8. No site, `/jogador/kr/Hide on bush/KR1` mostra o perfil real. "Atualizar" duas vezes seguidas: a primeira atualiza ("Atualizado este minuto"), a segunda mostra o aviso com os segundos. `/jogador/euw/...` e um nome inexistente mostram cada um o seu texto de "não encontrado".
 9. Chave vencida → 503 `RIOT_KEY_REJECTED` e linha `RIOT_KEY_REJECTED`; no site, "dados da Riot indisponíveis" com "Tentar de novo".
 
-Passos 1 a 8 verificados em 2026-11-26. O passo 9 ainda não foi verificado.
+10. `GET .../matches?start=0` do mesmo jogador → 10 partidas, `hasMore: true`, em ~5 s na primeira vez e na hora depois. `start=10` e `start=20` continuam sem repetir. `queue=420` traz só Solo/Duo. `queue=450` de quem não joga ARAM → lista vazia, `hasMore: false`.
+11. `GET .../recent` → 20 resultados, KDA somado, posições e até 5 campeões.
+12. `GET /api/matches/kr/{matchId}/ranks` → elo dos 10, `complete: true`, ~3 s na primeira vez e na hora dentro de 6 h. `.../timeline` → ouro por minuto e eventos (primeiro abate, dragões, arauto, torres, nexus).
+13. No site: o histórico real, o resumo das 20, o detalhe com elo de todos (skeleton enquanto carrega) e a Timeline. "Carregar mais" duas vezes → 30 partidas; as de modo não 5×5 sem botão de detalhe.
+14. No `/hangfire`, disparar `matches:purge-expired` → `INFO ... MATCHES_PURGED` com a contagem.
+
+Passos 1 a 8 e 10 a 14 verificados em 2026-11-26 (no 14, `Deleted=0`: nenhuma partida guardada tinha mais de 90 dias). O passo 9 ainda não foi verificado.

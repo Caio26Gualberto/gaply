@@ -1,3 +1,4 @@
+using Gaply.Application.Matches.Dtos;
 using Gaply.Application.Players.Dtos;
 using Gaply.Application.Response;
 
@@ -8,5 +9,11 @@ namespace Gaply.Application.Players.Interfaces
         Task<Result<PlayerProfileDto>> GetByRiotId(string region, string gameName, string tagLine, CancellationToken ct = default);
 
         Task<Result<PlayerProfileDto>> Refresh(string region, string puuid, CancellationToken ct = default);
+
+        Task<PlayerRefDto?> FindRef(string region, string puuid);
+
+        Task<IReadOnlyDictionary<string, RankBriefDto?>> CachedSoloRanks(string region, IReadOnlyCollection<string> puuids);
+
+        Task<MatchRanksDto> FetchRanks(string region, IReadOnlyList<MatchParticipantDto> participants, DateTime dataAsOfUtc, CancellationToken ct = default);
     }
 }

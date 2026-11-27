@@ -13,5 +13,6 @@ namespace Gaply.Domain.Entities
         public string RanksJson { get; set; } = "[]";
         public DateTime RefreshedAt { get; set; }
         public DateTime RefreshRequestedAt { get; set; }
+        public DateTime RanksRefreshedAt { get; set; }
     }
 }

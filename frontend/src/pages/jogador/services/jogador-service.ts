@@ -1,14 +1,6 @@
 import { apiGet, apiPost } from '../../../api/base-service'
 import type { Region } from '../../../components/app-riot-id-search'
-import {
-  mockChampionStats,
-  mockMastery,
-  mockMatches,
-  mockRecentSummary,
-  mockTimeline,
-  mockUseSelf,
-  respond,
-} from './mocks'
+import { mockMastery, respond } from './mocks'
 
 export const tiers = [
   'IRON',
@@ -142,44 +134,77 @@ export type PlayerRef = {
 
 export const matchPageSize = 10
 
-const playersPath = '/api/players'
+export type ParticipantRankDto = {
+  puuid: string
+  rank: { tier: Tier; division: Division | null } | null
+}
 
-export async function getPlayerProfile(player: PlayerRef) {
-  const profile = await apiGet<PlayerProfileDto>(
+export type MatchRanksDto = {
+  ranks: ParticipantRankDto[]
+  complete: boolean
+}
+
+type RecentDto = {
+  summary: RecentSummaryDto
+  champions: ChampionStatsDto[]
+}
+
+const playersPath = '/api/players'
+const matchesPath = '/api/matches'
+const quiet = { toastError: false }
+
+export function getPlayerProfile(player: PlayerRef) {
+  return apiGet<PlayerProfileDto>(
     `${playersPath}/${player.region}/${encodeURIComponent(player.gameName)}/${encodeURIComponent(player.tagLine)}`,
     undefined,
-    { toastError: false },
+    quiet,
   )
-  mockUseSelf(profile)
-  return profile
 }
 
-export async function refreshPlayer(region: Region, puuid: string) {
-  const profile = await apiPost<PlayerProfileDto>(
-    `${playersPath}/${region}/${encodeURIComponent(puuid)}/refresh`,
-    undefined,
-    { toastError: false },
+export function refreshPlayer(region: Region, puuid: string) {
+  return apiPost<PlayerProfileDto>(`${playersPath}/${region}/${encodeURIComponent(puuid)}/refresh`, undefined, quiet)
+}
+
+export function getPlayerMatches(region: Region, puuid: string, queueId: number | null, start: number) {
+  return apiGet<MatchPageDto>(
+    `${playersPath}/${region}/${encodeURIComponent(puuid)}/matches`,
+    { queue: queueId ?? undefined, start },
+    quiet,
   )
-  mockUseSelf(profile)
-  return profile
 }
 
-export function getPlayerMatches(puuid: string, queueId: number | null, start: number) {
-  return respond<MatchPageDto>(mockMatches(puuid, queueId, start, matchPageSize))
+const recentRequests = new Map<string, Promise<RecentDto>>()
+
+function getRecent(region: Region, puuid: string) {
+  const key = `${region}/${puuid}`
+  const cached = recentRequests.get(key)
+  if (cached) return cached
+  const request = apiGet<RecentDto>(`${playersPath}/${region}/${encodeURIComponent(puuid)}/recent`, undefined, quiet)
+  recentRequests.set(key, request)
+  request.catch(() => recentRequests.delete(key))
+  return request
 }
 
-export function getRecentSummary(puuid: string) {
-  return respond<RecentSummaryDto>(mockRecentSummary(puuid))
+export function forgetRecent(region: Region, puuid: string) {
+  recentRequests.delete(`${region}/${puuid}`)
 }
 
-export function getChampionStats(puuid: string) {
-  return respond<ChampionStatsDto[]>(mockChampionStats(puuid))
+export async function getRecentSummary(region: Region, puuid: string) {
+  return (await getRecent(region, puuid)).summary
+}
+
+export async function getChampionStats(region: Region, puuid: string) {
+  return (await getRecent(region, puuid)).champions
 }
 
 export function getMastery(puuid: string) {
   return respond<MasteryDto[]>(mockMastery(puuid))
 }
 
-export function getMatchTimeline(matchId: string) {
-  return respond<TimelineDto>(mockTimeline(matchId))
+export function getMatchTimeline(region: Region, matchId: string) {
+  return apiGet<TimelineDto>(`${matchesPath}/${region}/${encodeURIComponent(matchId)}/timeline`, undefined, quiet)
+}
+
+export function getMatchRanks(region: Region, matchId: string) {
+  return apiGet<MatchRanksDto>(`${matchesPath}/${region}/${encodeURIComponent(matchId)}/ranks`, undefined, quiet)
 }

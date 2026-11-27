@@ -19,6 +19,7 @@ Todo o código de jobs vive em `src/Gaply.Workers`, com **duas categorias separa
 |---|---|---|
 | `items` | `gaply-main` | varredura de vencidos, pós-criação, snapshot manual |
 | `game-data` | `gaply-main` | atualização diária dos dados estáticos do Data Dragon |
+| `matches` | `gaply-main` | retenção: apagar partidas com mais de 90 dias |
 | `default` | `gaply-main` | ninguém de propósito — está na lista só para um job sem `[Queue]` não ficar invisível |
 
 🔴 **`[Queue]` é obrigatório em todo método de job.** O Hangfire enfileira em `default` qualquer método **sem** o atributo; se `default` não estiver na lista de nenhum servidor, o job fica `Enqueued` para sempre, sem erro, sem log. É a primeira coisa a conferir num job novo.
@@ -51,6 +52,7 @@ Copiar `AutomaticRetry(3)` + `DisableConcurrentExecution(300)` em todo job produ
 | `items:archive-expired` | `items` | 2 · `60, 600` | 30s | Um `UPDATE` de conjunto, sem I/O externo: falha é banco indisponível. Roda de novo em 1h de qualquer jeito. |
 | pós-criação (`OnItemCreatedAsync`) | `items` | 3 · `30, 120, 600` | — | Efeito colateral sem linha de status própria; o retry do Hangfire é a única rede. |
 | `ItemsSnapshot` (manual) | `items` | 0 | — | Tem `BackgroundJobRun`; ver §2. |
+| `matches:purge-expired` | `matches` | 2 · `60, 600` | 30s | Um `DELETE` de conjunto, sem I/O externo: falha é banco indisponível. Roda de novo no dia seguinte de qualquer jeito. |
 | `game-data:refresh` | `game-data` | 3 · `300, 1800, 7200` | 15s | I/O externo (Data Dragon): falha costuma ser CDN fora por minutos, então os intervalos crescem. Sem pressa, porque os dados anteriores continuam valendo e a carga sob demanda cobre o boot. |
 
 ⚠️ **`DisableConcurrentExecution(timeoutInSeconds)` é o tempo de espera pelo lock distribuído, não um teto de duração.** Para job periódico o certo é estourar rápido (15–30s) e deixar o `[AutomaticRetry]` reagendar.

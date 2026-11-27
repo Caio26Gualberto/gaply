@@ -6,16 +6,18 @@ import { AppButton } from '../../../components/app-button'
 import { cn } from '../../../lib/utils'
 import { useLoaded } from '../hooks/use-loaded'
 import { formatDuration } from '../lol-format'
+import type { Region } from '../../../components/app-riot-id-search'
 import { getMatchTimeline } from '../services/jogador-service'
 import { GoldChart } from './gold-chart'
 
 type TimelinePanelProps = {
+  region: Region
   matchId: string
 }
 
-export function TimelinePanel({ matchId }: TimelinePanelProps) {
+export function TimelinePanel({ region, matchId }: TimelinePanelProps) {
   const { t } = useTranslation(['jogador', 'common'])
-  const loader = useCallback(() => getMatchTimeline(matchId), [matchId])
+  const loader = useCallback(() => getMatchTimeline(region, matchId), [region, matchId])
   const { data, loading, failed, reload } = useLoaded(loader)
 
   if (loading) {

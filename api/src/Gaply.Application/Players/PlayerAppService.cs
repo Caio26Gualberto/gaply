@@ -1,6 +1,8 @@
 using System.Text.Json;
 using Gaply.Application.Abstractions.Logging;
 using Gaply.Application.Abstractions.Repository;
+using Gaply.Application.Common.Concurrency;
+using Gaply.Application.Matches.Dtos;
 using Gaply.Application.Players.Dtos;
 using Gaply.Application.Players.Interfaces;
 using Gaply.Application.Response;
@@ -14,6 +16,7 @@ namespace Gaply.Application.Players
     public class PlayerAppService : IPlayerAppService
     {
         public static readonly TimeSpan RefreshCooldown = TimeSpan.FromMinutes(2);
+        public static readonly TimeSpan OtherPlayerRankFreshness = TimeSpan.FromHours(6);
 
         private const int GameNameMinLength = 3;
         private const int GameNameMaxLength = 16;
@@ -27,12 +30,18 @@ namespace Gaply.Application.Players
 
         private readonly IPlayerRepository _repository;
         private readonly IRiotClient _riot;
+        private readonly KeyedLocks _locks;
         private readonly IApplicationLogger _logger;
 
-        public PlayerAppService(IPlayerRepository repository, IRiotClient riot, IApplicationLoggerFactory loggerFactory)
+        public PlayerAppService(
+            IPlayerRepository repository,
+            IRiotClient riot,
+            KeyedLocks locks,
+            IApplicationLoggerFactory loggerFactory)
         {
             _repository = repository;
             _riot = riot;
+            _locks = locks;
             _logger = loggerFactory.Create(LogContext.Players);
         }
 
@@ -91,6 +100,7 @@ namespace Gaply.Application.Players
                 Region = riotRegion.Code,
                 RefreshedAt = now,
                 RefreshRequestedAt = now,
+                RanksRefreshedAt = now,
             };
             ApplyAccount(player, account.Data, gameName, tagLine);
 
@@ -152,9 +162,113 @@ namespace Gaply.Application.Players
 
             ApplyAccount(player, account.Data!, player.GameName, player.TagLine);
             player.RefreshedAt = now;
+            player.RanksRefreshedAt = now;
             await _repository.UpdateAsync(player);
 
             return Result<PlayerProfileDto>.Ok(Map(player), "PLAYER_REFRESHED", "Player updated from Riot");
+        }
+
+        public async Task<PlayerRefDto?> FindRef(string region, string puuid)
+        {
+            var player = await FindAsync(region, puuid, asNoTracking: true);
+            return player is null ? null : new PlayerRefDto(player.Id, player.Puuid, player.Region, player.RefreshedAt);
+        }
+
+        public async Task<IReadOnlyDictionary<string, RankBriefDto?>> CachedSoloRanks(string region, IReadOnlyCollection<string> puuids)
+        {
+            var players = await LoadManyAsync(region, puuids, asNoTracking: true);
+            return players.ToDictionary(p => p.Puuid, SoloRank);
+        }
+
+        public async Task<MatchRanksDto> FetchRanks(
+            string region,
+            IReadOnlyList<MatchParticipantDto> participants,
+            DateTime dataAsOfUtc,
+            CancellationToken ct = default)
+        {
+            _logger.SetOperation("FetchMatchRanks");
+
+            var riotRegion = RiotRegions.FindByCode(region)
+                ?? throw new ArgumentException($"Região desconhecida: {region}", nameof(region));
+
+            var freshAfter = UtcNow() - OtherPlayerRankFreshness;
+            var ranks = new List<ParticipantRankDto>(participants.Count);
+            var complete = true;
+
+            foreach (var participant in participants)
+            {
+                using var _ = await _locks.AcquireAsync($"player:{riotRegion.Code}:{participant.Puuid}", ct);
+
+                var player = await FindAsync(riotRegion.Code, participant.Puuid);
+                if (player is not null && player.RanksRefreshedAt >= freshAfter)
+                {
+                    ranks.Add(new ParticipantRankDto(participant.Puuid, SoloRank(player)));
+                    continue;
+                }
+
+                if (!complete)
+                {
+                    ranks.Add(new ParticipantRankDto(participant.Puuid, player is null ? null : SoloRank(player)));
+                    continue;
+                }
+
+                var entries = await _riot.GetAsync<List<RiotLeagueEntryDto>>(
+                    riotRegion.Platform, RiotEndpoints.LeagueEntriesByPuuid(participant.Puuid), ct);
+                if (!entries.IsOk)
+                {
+                    complete = false;
+                    ranks.Add(new ParticipantRankDto(participant.Puuid, player is null ? null : SoloRank(player)));
+                    continue;
+                }
+
+                var now = UtcNow();
+                var ranksJson = JsonSerializer.Serialize(Ranks(entries.Data!), JsonOptions);
+                if (player is null)
+                {
+                    player = new Player
+                    {
+                        Puuid = participant.Puuid,
+                        Region = riotRegion.Code,
+                        GameName = participant.GameName,
+                        TagLine = participant.TagLine,
+                        GameNameKey = Key(participant.GameName),
+                        TagLineKey = Key(participant.TagLine),
+                        ProfileIconId = participant.ProfileIconId,
+                        SummonerLevel = participant.SummonerLevel,
+                        RanksJson = ranksJson,
+                        RefreshedAt = dataAsOfUtc,
+                        RefreshRequestedAt = dataAsOfUtc,
+                        RanksRefreshedAt = now,
+                    };
+                    await _repository.AddAsync(player);
+                }
+                else
+                {
+                    player.RanksJson = ranksJson;
+                    player.RanksRefreshedAt = now;
+                    await _repository.UpdateAsync(player);
+                }
+
+                ranks.Add(new ParticipantRankDto(participant.Puuid, SoloRank(player)));
+            }
+
+            return new MatchRanksDto(ranks, complete);
+        }
+
+        private async Task<List<Player>> LoadManyAsync(string region, IReadOnlyCollection<string> puuids, bool asNoTracking) =>
+            puuids.Count == 0
+                ? []
+                : await _repository.ListAsync(new QueryOptions<Player>
+                {
+                    Predicate = p => p.Region == region && puuids.Contains(p.Puuid),
+                    AsNoTracking = asNoTracking,
+                });
+
+        private static RankBriefDto? SoloRank(Player player)
+        {
+            var solo = (JsonSerializer.Deserialize<List<PlayerRankDto>>(player.RanksJson, JsonOptions) ?? [])
+                .FirstOrDefault(r => r.Queue == SoloQueue);
+            return solo is null ? null : new RankBriefDto(solo.Tier, solo.Division);
         }
 
         private async Task<Error?> FetchProfileAsync(RiotRegion region, Player player, CancellationToken ct)

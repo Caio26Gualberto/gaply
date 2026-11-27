@@ -5,12 +5,13 @@ import { AppChampionIcon } from '../../../components/app-champion-icon'
 import { cn } from '../../../lib/utils'
 import { useLoaded } from '../hooks/use-loaded'
 import { formatPercent, kdaRatio, winRate } from '../lol-format'
+import type { Region } from '../../../components/app-riot-id-search'
 import { getChampionStats } from '../services/jogador-service'
 import { ChampionsSkeleton, panelTitleClass } from './panel-skeleton'
 
-export function ChampionsPanel({ puuid }: { puuid: string }) {
+export function ChampionsPanel({ region, puuid }: { region: Region; puuid: string }) {
   const { t } = useTranslation('jogador')
-  const loader = useCallback(() => getChampionStats(puuid), [puuid])
+  const loader = useCallback(() => getChampionStats(region, puuid), [region, puuid])
   const { data } = useLoaded(loader)
 
   if (!data) return <ChampionsSkeleton />

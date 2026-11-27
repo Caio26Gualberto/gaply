@@ -2,6 +2,7 @@ import { ChevronDown } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import { AppChampionIcon } from '../../../components/app-champion-icon'
+import type { Region } from '../../../components/app-riot-id-search'
 import { cn } from '../../../lib/utils'
 import {
   formatDecimal,
@@ -17,13 +18,14 @@ import { ItemSlots, RuneSlots, SpellSlots } from './item-slots'
 import { MatchDetail } from './match-detail'
 
 type MatchRowProps = {
+  region: Region
   match: MatchDto
   self: ParticipantDto
   expanded: boolean
   onToggle: () => void
 }
 
-export function MatchRow({ match, self, expanded, onToggle }: MatchRowProps) {
+export function MatchRow({ region, match, self, expanded, onToggle }: MatchRowProps) {
   const { t } = useTranslation('jogador')
   const team = match.teams.find((item) => item.teamId === self.teamId)
   const win = team?.win ?? false
@@ -31,6 +33,7 @@ export function MatchRow({ match, self, expanded, onToggle }: MatchRowProps) {
   const minutes = match.gameDurationSeconds / 60
   const panelId = `match-${match.matchId}`
   const multiKill = multiKillKey[self.largestMultiKill]
+  const hasDetail = match.participants.length === 10 && match.teams.length === 2
 
   return (
     <article className={cn('border bg-card', expanded && 'border-primary')}>
@@ -83,27 +86,31 @@ export function MatchRow({ match, self, expanded, onToggle }: MatchRowProps) {
           <span>{formatDuration(match.gameDurationSeconds)}</span>
         </span>
 
-        <button
-          type="button"
-          onClick={onToggle}
-          aria-expanded={expanded}
-          aria-controls={panelId}
-          aria-label={expanded ? t('detail.collapse') : t('detail.expand')}
-          className={cn(
-            'grid size-11 place-items-center border outline-none transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/50 motion-reduce:transition-none',
-            expanded ? 'border-primary bg-secondary text-primary' : 'border-input text-muted-foreground hover:text-foreground',
-          )}
-        >
-          <ChevronDown className={cn('size-4 transition-transform motion-reduce:transition-none', expanded && 'rotate-180')} />
-        </button>
+        {hasDetail ? (
+          <button
+            type="button"
+            onClick={onToggle}
+            aria-expanded={expanded}
+            aria-controls={panelId}
+            aria-label={expanded ? t('detail.collapse') : t('detail.expand')}
+            className={cn(
+              'grid size-11 place-items-center border outline-none transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/50 motion-reduce:transition-none',
+              expanded ? 'border-primary bg-secondary text-primary' : 'border-input text-muted-foreground hover:text-foreground',
+            )}
+          >
+            <ChevronDown className={cn('size-4 transition-transform motion-reduce:transition-none', expanded && 'rotate-180')} />
+          </button>
+        ) : (
+          <span aria-hidden="true" className="size-11" />
+        )}
       </div>
 
-      {expanded && (
+      {expanded && hasDetail && (
         <div
           id={panelId}
           className="bg-header px-4 pb-5 animate-in duration-250 ease-out fade-in slide-in-from-top-2 motion-reduce:animate-none"
         >
-          <MatchDetail match={match} selfPuuid={self.puuid} />
+          <MatchDetail region={region} match={match} selfPuuid={self.puuid} />
         </div>
       )}
     </article>
