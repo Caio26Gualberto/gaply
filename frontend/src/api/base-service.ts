@@ -21,6 +21,11 @@ async function request<T>(
   try {
     response = await send()
   } catch (error) {
+    const failed = (error as { response?: { data?: ApiEnvelope<unknown> } })?.response?.data
+    if (failed && typeof failed.isSuccess === 'boolean' && typeof failed.code === 'string') {
+      if (toastError) feedback.error(failed.code, failed.message)
+      throw new ApiError(failed.code, failed.message, failed.data)
+    }
     const code = isTimeoutOrNetwork(error) ? ApiCodes.networkError : ApiCodes.unknownError
     if (toastError) feedback.error(code, '')
     throw new ApiError(code)
@@ -42,7 +47,7 @@ async function request<T>(
     if (toastError && !alreadyAnnounced) {
       feedback.error(envelope.code, envelope.message)
     }
-    throw new ApiError(envelope.code, envelope.message)
+    throw new ApiError(envelope.code, envelope.message, envelope.data)
   }
 
   if (toastSuccess) {

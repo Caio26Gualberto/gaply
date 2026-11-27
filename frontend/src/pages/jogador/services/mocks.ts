@@ -20,7 +20,7 @@ export function respond<T>(data: T): Promise<T> {
   return new Promise((resolve) => window.setTimeout(() => resolve(data), mockDelayMs))
 }
 
-const selfPuuid = 'mock-self'
+let selfPuuid = 'mock-self'
 
 let currentSelf: PlayerRef = { region: 'br', gameName: '', tagLine: '' }
 
@@ -181,22 +181,9 @@ function buildMatch(seed: GameSeed, index: number, self: PlayerRef): MatchDto {
   }
 }
 
-export function mockProfile(player: PlayerRef): PlayerProfileDto {
-  currentSelf = player
-  return {
-    puuid: selfPuuid,
-    gameName: player.gameName,
-    tagLine: player.tagLine,
-    region: player.region,
-    profileIconId: 4568,
-    summonerLevel: 412,
-    updatedAt: new Date(Date.now() - 3 * 60_000).toISOString(),
-    ranks: [
-      { queue: 'RANKED_SOLO_5x5', tier: 'DIAMOND', division: 'II', leaguePoints: 64, wins: 87, losses: 63 },
-      { queue: 'RANKED_FLEX_SR', tier: 'EMERALD', division: 'I', leaguePoints: 12, wins: 22, losses: 20 },
-    ],
-    inGameSince: new Date(Date.now() - (12 * 60 + 40) * 1000).toISOString(),
-  }
+export function mockUseSelf(profile: PlayerProfileDto) {
+  selfPuuid = profile.puuid
+  currentSelf = { region: profile.region, gameName: profile.gameName, tagLine: profile.tagLine }
 }
 
 export function mockMatches(_puuid: string, queueId: number | null, start: number, count: number): MatchPageDto {

@@ -1,11 +1,12 @@
+import { apiGet, apiPost } from '../../../api/base-service'
 import type { Region } from '../../../components/app-riot-id-search'
 import {
   mockChampionStats,
   mockMastery,
   mockMatches,
-  mockProfile,
   mockRecentSummary,
   mockTimeline,
+  mockUseSelf,
   respond,
 } from './mocks'
 
@@ -141,8 +142,26 @@ export type PlayerRef = {
 
 export const matchPageSize = 10
 
-export function getPlayerProfile(player: PlayerRef) {
-  return respond<PlayerProfileDto>(mockProfile(player))
+const playersPath = '/api/players'
+
+export async function getPlayerProfile(player: PlayerRef) {
+  const profile = await apiGet<PlayerProfileDto>(
+    `${playersPath}/${player.region}/${encodeURIComponent(player.gameName)}/${encodeURIComponent(player.tagLine)}`,
+    undefined,
+    { toastError: false },
+  )
+  mockUseSelf(profile)
+  return profile
+}
+
+export async function refreshPlayer(region: Region, puuid: string) {
+  const profile = await apiPost<PlayerProfileDto>(
+    `${playersPath}/${region}/${encodeURIComponent(puuid)}/refresh`,
+    undefined,
+    { toastError: false },
+  )
+  mockUseSelf(profile)
+  return profile
 }
 
 export function getPlayerMatches(puuid: string, queueId: number | null, start: number) {

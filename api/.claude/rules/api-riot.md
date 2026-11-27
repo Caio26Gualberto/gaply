@@ -125,10 +125,55 @@ A Riot devolve IDs numéricos (campeão `62`, feitiço `4`, runa `8112`), e a te
 
 Eventos (`LogContext.GameData`): `GAME_DATA_REFRESHED` (Info, com versão e contagens) e `GAME_DATA_REFRESH_FAILED` (Error, e o job relança para o retry do Hangfire).
 
+## Jogador: busca e atualização (`Players`)
+
+Endpoints públicos (`[AllowAnonymous]`), com rate limit por IP (`abuso-e-limites.md`):
+
+| Endpoint | Faz | Custo na Riot |
+|---|---|---|
+| `GET /api/players/{region}/{gameName}/{tagLine}` | acha o jogador | 0 se já está guardado; 3 na primeira vez (conta, summoner, elo) |
+| `POST /api/players/{region}/{puuid}/refresh` | botão "Atualizar" | 3 (conta pelo puuid, summoner, elo) |
+
+**O que é guardado** (tabela `Players`, uma linha por `puuid` + servidor):
+- nome e tag como a Riot devolve, mais as versões minúsculas (`GameNameKey`/`TagLineKey`) para a busca não depender de maiúscula;
+- ícone, nível e elo de Solo/Duo e Flex (`RanksJson`; outras filas são descartadas, e Mestre ou acima sai sem divisão);
+- `RefreshedAt` (o "Atualizado há X") e `RefreshRequestedAt` (a espera de 2 minutos).
+
+As duas datas são separadas para uma atualização que falhou na Riot não mostrar "Atualizado agora" sobre dado velho.
+
+**Decisões**
+- **Busca pelo nome guardado primeiro.** Riot ID que já está na tabela responde sem chamar a Riot. O preço: se o jogador trocou de nome, a busca pelo nome antigo ainda acha ele até alguém clicar em "Atualizar". Pelo nome novo, a conta é buscada, o `puuid` já existe e só o nome é corrigido (1 chamada).
+- **Riot ID que não existe não é guardado.** Cada busca errada gasta uma chamada (2 quando a conta existe, mas não no servidor escolhido). O rate limit por IP é a proteção por enquanto. Cachear "não existe" fica para quando o volume pedir.
+- **`PLAYER_NOT_IN_REGION` é diferente de `PLAYER_NOT_FOUND`.** A conta da Riot é global e o perfil de LoL é por servidor. Dizer "existe, mas não neste servidor" poupa a pessoa de achar que errou o nome.
+- **A espera do "Atualizar" vive no `WHERE`** (`IPlayerRepository.TryClaimRefreshAsync`): duas atualizações simultâneas do mesmo jogador não gastam o orçamento duas vezes. Se a Riot falhar depois da reserva, a reserva é devolvida (`ReleaseRefreshClaimAsync`), e a pessoa pode tentar de novo sem esperar os 2 minutos.
+- **Datas truncadas em microssegundo** antes de gravar, porque o Postgres guarda microssegundo e a devolução da reserva compara igualdade.
+- **`inGameSince` sai sempre `null`** até a fatia de partida ao vivo: consultar o spectator custaria 1 chamada por visita de perfil.
+- `Players` está em `AuditPolicy.Ignored`: é cópia de dado da Riot, não ação de usuário.
+
+| Code | HTTP | Quando |
+|---|---|---|
+| `PLAYER_FOUND` / `PLAYER_REFRESHED` | 200 | sucesso |
+| `PLAYER_REGION_INVALID` | 400 | servidor fora de `RiotRegions` |
+| `PLAYER_RIOT_ID_INVALID` | 400 | nome fora de 3–16 ou tag fora de 2–5 caracteres (mesma regra do `parseRiotId` do frontend) |
+| `PLAYER_NOT_FOUND` | 404 | Riot ID não existe (ou `puuid` nunca buscado, no refresh) |
+| `PLAYER_NOT_IN_REGION` | 404 | conta existe, sem perfil de LoL no servidor |
+| `PLAYER_REFRESH_COOLDOWN` | 429 | menos de 2 min desde a última atualização; `data.retryAfterSeconds` |
+| `RIOT_BUSY` | 429 | orçamento da Riot sem vaga em 3 s; `data.retryAfterSeconds` |
+| `RIOT_KEY_REJECTED` | 503 | chave ausente ou vencida |
+| `RIOT_UNAVAILABLE` | 503 | Riot fora, timeout ou status inesperado |
+
+Evento: `PLAYER_CREATED` (Info, `LogContext.Players`) na primeira busca de um jogador. Busca em cache e atualização não logam: são o caminho normal.
+
 ## Roteiro de verificação
 
 1. `dotnet build Gaply.slnx -c Release -warnaserror` limpo.
 2. Subir a API sem `Riot:ApiKey` → uma linha `WARN ... RIOT_KEY_MISSING` no boot, e `/health` responde 200.
 3. No `/hangfire`, disparar `game-data:refresh` → `INFO ... GAME_DATA_REFRESHED` com a versão atual e contagens na casa de 170 campeões, 30 feitiços e 60 runas. Disparar de novo, sem versão nova → nenhuma linha nova.
 4. Limitador: 101 chamadas seguidas no mesmo roteamento → as 20 primeiras na hora, a 21ª depois de ~1 s, a 101ª recusada com espera de ~116 s; outro roteamento continua livre. (Verificado em 2026-11-26 com um console descartável sobre o `RiotRateLimiter`.)
-5. Com a chave (a partir da fatia de busca): uma busca real devolve `Ok`. Com a chave vencida → `RIOT_KEY_REJECTED`.
+5. Com a chave, `GET /api/players/kr/Hide%20on%20bush/KR1` → 200 `PLAYER_FOUND` em ~2 s, com elo, e linha `PLAYER_CREATED`. Repetir com outra caixa (`hide%20ON%20bush/kr1`) → mesmo jogador, na hora, sem linha nova.
+6. Riot ID inexistente → 404 `PLAYER_NOT_FOUND`. O mesmo Riot ID em `euw` → 404 `PLAYER_NOT_IN_REGION`. `xx` como servidor → 400 `PLAYER_REGION_INVALID`; nome de 2 letras → 400 `PLAYER_RIOT_ID_INVALID`.
+7. `POST .../refresh` logo depois da primeira busca → 429 `PLAYER_REFRESH_COOLDOWN`, header `Retry-After` e `data.retryAfterSeconds` iguais. Depois de 2 min → 200 `PLAYER_REFRESHED` com `updatedAt` novo.
+8. No site, `/jogador/kr/Hide on bush/KR1` mostra o perfil real. "Atualizar" duas vezes seguidas: a primeira atualiza ("Atualizado este minuto"), a segunda mostra o aviso com os segundos. `/jogador/euw/...` e um nome inexistente mostram cada um o seu texto de "não encontrado".
+9. Chave vencida → 503 `RIOT_KEY_REJECTED` e linha `RIOT_KEY_REJECTED`; no site, "dados da Riot indisponíveis" com "Tentar de novo".
+
+Passos 1 a 8 verificados em 2026-11-26. O passo 9 ainda não foi verificado.

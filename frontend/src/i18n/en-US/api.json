@@ -51,6 +51,17 @@
   "BACKGROUND_JOB_NOT_RETRYABLE": "Only failed jobs can be run again",
   "BACKGROUND_JOB_DISPATCH_FAILED": "Could not enqueue the job",
 
+  "PLAYER_FOUND": "Player found",
+  "PLAYER_REFRESHED": "Player updated",
+  "PLAYER_NOT_FOUND": "No player with this Riot ID",
+  "PLAYER_NOT_IN_REGION": "This Riot ID has no League of Legends profile on this server",
+  "PLAYER_RIOT_ID_INVALID": "Riot ID must be name#tag, with a 3-16 character name and a 2-5 character tag",
+  "PLAYER_REGION_INVALID": "Unknown server",
+  "PLAYER_REFRESH_COOLDOWN": "This player was updated moments ago. Try again shortly.",
+  "RIOT_BUSY": "Too many lookups right now. Try again shortly.",
+  "RIOT_UNAVAILABLE": "Riot data is unavailable right now",
+  "RIOT_KEY_REJECTED": "Riot data is unavailable right now",
+
   "ACCESS_DENIED_ROLE": "This account has no access to the panel",
   "SESSION_EXPIRED": "Your session expired. Sign in again.",
   "NETWORK_ERROR": "No connection to the server",

@@ -8,13 +8,21 @@ export type ApiEnvelope<T> = {
 export class ApiError extends Error {
   readonly code: string
   readonly backendMessage: string
+  readonly data: unknown
 
-  constructor(code: string, backendMessage = '') {
+  constructor(code: string, backendMessage = '', data: unknown = null) {
     super(code)
     this.name = 'ApiError'
     this.code = code
     this.backendMessage = backendMessage
+    this.data = data
   }
+}
+
+export function retryAfterSeconds(error: unknown): number | null {
+  if (!(error instanceof ApiError)) return null
+  const value = (error.data as { retryAfterSeconds?: unknown } | null)?.retryAfterSeconds
+  return typeof value === 'number' && value > 0 ? value : null
 }
 
 export type PagedResult<T> = {

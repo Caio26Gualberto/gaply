@@ -11,6 +11,7 @@ namespace Gaply.Domain.Auditing
             nameof(AuditLog),
             nameof(AuthorizationAuditLog),
             nameof(BackgroundJobRun),
+            nameof(Player),
         ];
 
         private static readonly HashSet<string> AlwaysOmittedProperties =

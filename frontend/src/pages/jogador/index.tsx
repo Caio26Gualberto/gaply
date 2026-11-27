@@ -3,6 +3,9 @@ import { useCallback, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router-dom'
 
+import { ApiCodes } from '../../api/api-codes'
+import { ApiError, retryAfterSeconds } from '../../api/types'
+import { AppButton } from '../../components/app-button'
 import { isRegion } from '../../components/app-riot-id-search'
 import type { Region } from '../../components/app-riot-id-search'
 import { homePath, liveGamePath } from '../../layout/site-routes'
@@ -16,7 +19,8 @@ import { SummaryPanel } from './components/summary-panel'
 import { TabBar } from './components/tab-bar'
 import { tabPanelProps } from './components/tab-ids'
 import { useLoaded } from './hooks/use-loaded'
-import { getPlayerProfile } from './services/jogador-service'
+import { getPlayerProfile, refreshPlayer } from './services/jogador-service'
+import type { PlayerProfileDto } from './services/jogador-service'
 
 type ProfileTab = 'matches' | 'champions' | 'mastery'
 
@@ -45,14 +49,34 @@ type PlayerViewProps = {
 }
 
 function PlayerView({ region, gameName, tagLine }: PlayerViewProps) {
-  const { t } = useTranslation('jogador')
+  const { t } = useTranslation(['jogador', 'common'])
   const [tab, setTab] = useState<ProfileTab>('matches')
 
   const loader = useCallback(
     () => (region ? getPlayerProfile({ region, gameName, tagLine }) : Promise.reject(new Error('region'))),
     [region, gameName, tagLine],
   )
-  const { data: profile, loading, failed, reload } = useLoaded(loader)
+  const { data: loaded, loading, failed, error, reload } = useLoaded(loader)
+  const [refreshed, setRefreshed] = useState<PlayerProfileDto | null>(null)
+  const [refreshing, setRefreshing] = useState(false)
+  const [refreshNotice, setRefreshNotice] = useState<string | null>(null)
+  const profile = refreshed ?? loaded
+
+  const refresh = useCallback(() => {
+    if (!region || !profile) return
+    setRefreshing(true)
+    setRefreshNotice(null)
+    refreshPlayer(region, profile.puuid)
+      .then(setRefreshed)
+      .catch((caught: unknown) => {
+        const seconds = retryAfterSeconds(caught)
+        const code = caught instanceof ApiError ? caught.code : null
+        if (code === ApiCodes.playerRefreshCooldown && seconds) setRefreshNotice(t('refreshNotice.cooldown', { seconds }))
+        else if (code === ApiCodes.riotBusy && seconds) setRefreshNotice(t('refreshNotice.busy', { seconds }))
+        else setRefreshNotice(t('refreshNotice.failed'))
+      })
+      .finally(() => setRefreshing(false))
+  }, [region, profile, t])
 
   if (loading && !profile) {
     return (
@@ -63,10 +87,29 @@ function PlayerView({ region, gameName, tagLine }: PlayerViewProps) {
   }
 
   if (failed || !profile || !region) {
+    const code = error instanceof ApiError ? error.code : null
+    const riotId = `${gameName}#${tagLine}`
+    const transient = code === ApiCodes.riotBusy || code === ApiCodes.riotUnavailable
+      || code === ApiCodes.riotKeyRejected || code === ApiCodes.networkError || code === ApiCodes.unknownError
+    const seconds = retryAfterSeconds(error)
+
     return (
       <div className="mx-auto flex min-h-[50vh] max-w-[640px] flex-col items-center justify-center gap-3 px-4 text-center">
-        <h1 className="text-3xl">{t('notFound.title')}</h1>
-        <p className="text-muted-foreground">{t('notFound.description', { riotId: `${gameName}#${tagLine}` })}</p>
+        <h1 className="text-3xl">{transient ? t('loadError.title') : t('notFound.title')}</h1>
+        <p className="text-muted-foreground">
+          {code === ApiCodes.riotBusy && seconds
+            ? t('loadError.busy', { seconds })
+            : transient
+              ? t('loadError.unavailable')
+              : code === ApiCodes.playerNotInRegion && region
+                ? t('notFound.notInRegion', { riotId, region: t(`common:regions.${region}.name`) })
+                : t('notFound.description', { riotId })}
+        </p>
+        {transient && (
+          <AppButton intent="neutral" size="sm" onClick={reload}>
+            {t('loadError.retry')}
+          </AppButton>
+        )}
         <Link to={homePath} className="text-primary hover:underline">
           {t('notFound.back')}
         </Link>
@@ -79,7 +122,7 @@ function PlayerView({ region, gameName, tagLine }: PlayerViewProps) {
       <section className="relative overflow-hidden bg-header">
         <div aria-hidden="true" className="absolute inset-0 bg-grid opacity-60" />
         <div className="relative mx-auto flex max-w-[1240px] flex-col gap-8 px-4 pt-10 sm:px-6">
-          <ProfileHeader profile={profile} refreshing={loading} onRefresh={reload} />
+          <ProfileHeader profile={profile} refreshing={refreshing} notice={refreshNotice} onRefresh={refresh} />
           <TabBar
             label={t('tabs.label')}
             idPrefix={idPrefix}

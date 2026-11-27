@@ -51,6 +51,17 @@ export const ApiCodes = {
   backgroundJobNotRetryable: 'BACKGROUND_JOB_NOT_RETRYABLE',
   backgroundJobDispatchFailed: 'BACKGROUND_JOB_DISPATCH_FAILED',
 
+  playerFound: 'PLAYER_FOUND',
+  playerRefreshed: 'PLAYER_REFRESHED',
+  playerNotFound: 'PLAYER_NOT_FOUND',
+  playerNotInRegion: 'PLAYER_NOT_IN_REGION',
+  playerRiotIdInvalid: 'PLAYER_RIOT_ID_INVALID',
+  playerRegionInvalid: 'PLAYER_REGION_INVALID',
+  playerRefreshCooldown: 'PLAYER_REFRESH_COOLDOWN',
+  riotBusy: 'RIOT_BUSY',
+  riotUnavailable: 'RIOT_UNAVAILABLE',
+  riotKeyRejected: 'RIOT_KEY_REJECTED',
+
   accessDeniedRole: 'ACCESS_DENIED_ROLE',
   sessionExpired: 'SESSION_EXPIRED',
   networkError: 'NETWORK_ERROR',

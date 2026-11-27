@@ -51,6 +51,17 @@
   "BACKGROUND_JOB_NOT_RETRYABLE": "Só jobs com falha podem ser reexecutados",
   "BACKGROUND_JOB_DISPATCH_FAILED": "Não foi possível enfileirar o job",
 
+  "PLAYER_FOUND": "Jogador encontrado",
+  "PLAYER_REFRESHED": "Jogador atualizado",
+  "PLAYER_NOT_FOUND": "Nenhum jogador com este Riot ID",
+  "PLAYER_NOT_IN_REGION": "Este Riot ID não tem perfil de League of Legends neste servidor",
+  "PLAYER_RIOT_ID_INVALID": "O Riot ID deve ser nome#tag, com nome de 3 a 16 caracteres e tag de 2 a 5",
+  "PLAYER_REGION_INVALID": "Servidor desconhecido",
+  "PLAYER_REFRESH_COOLDOWN": "Este jogador foi atualizado agora há pouco. Tente de novo em instantes.",
+  "RIOT_BUSY": "Muitas buscas ao mesmo tempo agora. Tente de novo em instantes.",
+  "RIOT_UNAVAILABLE": "Os dados da Riot estão indisponíveis no momento",
+  "RIOT_KEY_REJECTED": "Os dados da Riot estão indisponíveis no momento",
+
   "ACCESS_DENIED_ROLE": "Esta conta não tem acesso ao painel",
   "SESSION_EXPIRED": "Sua sessão expirou. Entre novamente.",
   "NETWORK_ERROR": "Sem conexão com o servidor",

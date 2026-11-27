@@ -27,6 +27,8 @@ using Gaply.Application.Interfaces;
 using Gaply.Application.Items;
 using Gaply.Application.Items.Interfaces;
 using Gaply.Application.Profiles;
+using Gaply.Application.Players;
+using Gaply.Application.Players.Interfaces;
 using Gaply.Application.Profiles.Interfaces;
 using Gaply.Application.Riot.Interfaces;
 using Gaply.Application.Users;
@@ -46,6 +48,7 @@ using Gaply.Infra.Data.Repositories;
 using Gaply.Infra.Data.Repositories.AuditLogs;
 using Gaply.Infra.Data.Repositories.BackgroundJobRuns;
 using Gaply.Infra.Data.Repositories.Items;
+using Gaply.Infra.Data.Repositories.Players;
 using Gaply.Infra.Data.Repositories.UnitOfWork;
 using Gaply.Infra.Data.Riot;
 using Gaply.Workers.Dispatch;
@@ -147,6 +150,7 @@ namespace Gaply.Infra.IoC
             services.AddScoped<IItemAppService, ItemAppService>();
             services.AddSingleton<GameDataStore>();
             services.AddScoped<IGameDataAppService, GameDataAppService>();
+            services.AddScoped<IPlayerAppService, PlayerAppService>();
 
             // External services
             services.AddScoped<IEmailService, ConsoleEmailService>();
@@ -173,6 +177,7 @@ namespace Gaply.Infra.IoC
             services.AddScoped<IAuditLogRepository, AuditLogRepository>();
             services.AddScoped<IBackgroundJobRunRepository, BackgroundJobRunRepository>();
             services.AddScoped<IItemRepository, ItemRepository>();
+            services.AddScoped<IPlayerRepository, PlayerRepository>();
 
             return services;
         }

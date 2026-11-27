@@ -8,7 +8,7 @@
 
 **O que não é:** não cobre outros jogos da Riot (TFT, Valorant, LoR, Wild Rift), não tem tier list nem builds agregadas, não é app de overlay no jogo e não tem recurso pago.
 
-**Fase atual:** a base da Riot existe (cliente com limitador, tabela de servidores e tradução de IDs pelo Data Dragon; ver `.claude/rules/api-riot.md`), mas nenhum endpoint de jogador ainda. `Items` continua como feature de referência até a primeira feature real (busca de jogador) existir.
+**Fase atual:** a base da Riot existe (cliente com limitador, tabela de servidores e tradução de IDs pelo Data Dragon), e a primeira feature real também: busca e atualização de jogador (`Players`, ver `.claude/rules/api-riot.md`). `Items` continua como molde de CRUD paginado com permissão; `Players` é o molde de feature pública que chama a Riot.
 
 ## Como trabalhar neste repositório
 
@@ -108,7 +108,7 @@ Arquivo de referência: `src/Gaply.Api/Controllers/App/ItemsController.cs`.
 - **`Result<T>` é só para métodos que um endpoint chama.** Método público de AppService que existe para outro AppService ou para um job devolve o tipo cru (`Task<int>`, `Task<bool>`) — `IItemAppService.ArchiveExpired` e `Snapshot` são o exemplo. `Result<T>` carrega code/message HTTP que nunca vira resposta, e obriga o chamador a desembrulhar `IsSuccess`/`Data` sem ter o que fazer com a falha.
 - Códigos em SCREAMING_SNAKE_CASE e mensagens em inglês (`ITEM_NOT_FOUND`, `"Item not found"`).
 - **O `Code` é contrato de i18n, não só log.** Os clientes traduzem a resposta **pelo code** — a `Message` é fallback para code desconhecido. Consequências ao criar um `Result` novo: o code precisa ser **estável** (renomear quebra a tradução) e **específico** (dois erros diferentes não compartilham code, senão o usuário lê a mensagem errada); vale para **sucesso** também; todo code novo é espelhado nos clientes que o exibem.
-- `BaseController.ToResponse/MapError` traduz `ErrorType` em status HTTP: `Validation`→400, `NotFound`→404, `Unauthorized`→401, `Forbidden`→403, `Conflict`→409, demais→500. A resposta é sempre `ApiResponse<T>` (`{ isSuccess, code, message, data }`, camelCase).
+- `BaseController.ToResponse/MapError` traduz `ErrorType` em status HTTP: `Validation`→400, `NotFound`→404, `Unauthorized`→401, `Forbidden`→403, `Conflict`→409, `TooManyRequests`→429, `Unavailable`→503, demais→500. Quando o `Error` traz `RetryAfterSeconds`, a resposta leva o header `Retry-After` e `data: { retryAfterSeconds }` no envelope, para a tela dizer quando tentar de novo. 429 de regra de negócio (espera do "Atualizar", orçamento da Riot) não gera `REQUEST_FAILED`; 503 gera. A resposta é sempre `ApiResponse<T>` (`{ isSuccess, code, message, data }`, camelCase).
 - Validação é **imperativa dentro do AppService**, retornando `Result.Fail(... ErrorType.Validation)`. Não usar FluentValidation nem DataAnnotations. Mensagem específica > genérica: mensagem genérica não deixa o usuário parado, faz ele inventar a regra.
 - Sinal de desfecho numa resposta `Ok` vai como **bool tipado no DTO**, não como code novo.
 

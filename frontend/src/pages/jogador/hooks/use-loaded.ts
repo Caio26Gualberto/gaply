@@ -4,6 +4,7 @@ export function useLoaded<T>(loader: (() => Promise<T>) | null) {
   const [data, setData] = useState<T | null>(null)
   const [loading, setLoading] = useState(loader !== null)
   const [failed, setFailed] = useState(false)
+  const [error, setError] = useState<unknown>(null)
   const [version, setVersion] = useState(0)
 
   useEffect(() => {
@@ -11,15 +12,17 @@ export function useLoaded<T>(loader: (() => Promise<T>) | null) {
     let cancelled = false
     setLoading(true)
     setFailed(false)
+    setError(null)
 
     loader()
       .then((loaded) => {
         if (!cancelled) setData(loaded)
       })
-      .catch(() => {
+      .catch((caught: unknown) => {
         if (!cancelled) {
           setData(null)
           setFailed(true)
+          setError(caught)
         }
       })
       .finally(() => {
@@ -33,5 +36,5 @@ export function useLoaded<T>(loader: (() => Promise<T>) | null) {
 
   const reload = useCallback(() => setVersion((current) => current + 1), [])
 
-  return { data, loading, failed, reload }
+  return { data, loading, failed, error, reload }
 }

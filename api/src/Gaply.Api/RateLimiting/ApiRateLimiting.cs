@@ -13,6 +13,8 @@ namespace Gaply.Api.RateLimiting
         public const string Login = "login";
         public const string RefreshToken = "refresh-token";
         public const string ItemCreate = "item-create";
+        public const string PlayerLookup = "player-lookup";
+        public const string PlayerRefresh = "player-refresh";
     }
 
     public static class ApiRateLimiting
@@ -39,6 +41,8 @@ namespace Gaply.Api.RateLimiting
                 AddFixedWindow(options, ApiRateLimitPolicies.Login, permitLimit: 10, windowMinutes: 5);
                 AddFixedWindow(options, ApiRateLimitPolicies.RefreshToken, permitLimit: 30, windowMinutes: 5);
                 AddFixedWindow(options, ApiRateLimitPolicies.ItemCreate, permitLimit: 20, windowMinutes: 60);
+                AddFixedWindow(options, ApiRateLimitPolicies.PlayerLookup, permitLimit: 30, windowMinutes: 5);
+                AddFixedWindow(options, ApiRateLimitPolicies.PlayerRefresh, permitLimit: 10, windowMinutes: 5);
 
                 options.OnRejected = async (context, token) =>
                 {

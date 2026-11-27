@@ -1,4 +1,4 @@
-﻿namespace Gaply.Application.Response
+namespace Gaply.Application.Response
 {
     public enum ErrorType
     {
@@ -7,6 +7,8 @@
         Unauthorized = 2,
         Forbidden = 3,
         Conflict = 4,
-        Unexpected = 5
+        Unexpected = 5,
+        TooManyRequests = 6,
+        Unavailable = 7
     }
 }

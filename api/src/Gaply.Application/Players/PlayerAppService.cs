@@ -1,0 +1,239 @@
+using System.Text.Json;
+using Gaply.Application.Abstractions.Logging;
+using Gaply.Application.Abstractions.Repository;
+using Gaply.Application.Players.Dtos;
+using Gaply.Application.Players.Interfaces;
+using Gaply.Application.Response;
+using Gaply.Application.Riot;
+using Gaply.Application.Riot.Dtos;
+using Gaply.Application.Riot.Interfaces;
+using Gaply.Domain.Entities;
+
+namespace Gaply.Application.Players
+{
+    public class PlayerAppService : IPlayerAppService
+    {
+        public static readonly TimeSpan RefreshCooldown = TimeSpan.FromMinutes(2);
+
+        private const int GameNameMinLength = 3;
+        private const int GameNameMaxLength = 16;
+        private const int TagLineMinLength = 2;
+        private const int TagLineMaxLength = 5;
+        private const string SoloQueue = "RANKED_SOLO_5x5";
+        private const string FlexQueue = "RANKED_FLEX_SR";
+
+        private static readonly HashSet<string> ApexTiers = ["MASTER", "GRANDMASTER", "CHALLENGER"];
+        private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
+
+        private readonly IPlayerRepository _repository;
+        private readonly IRiotClient _riot;
+        private readonly IApplicationLogger _logger;
+
+        public PlayerAppService(IPlayerRepository repository, IRiotClient riot, IApplicationLoggerFactory loggerFactory)
+        {
+            _repository = repository;
+            _riot = riot;
+            _logger = loggerFactory.Create(LogContext.Players);
+        }
+
+        public async Task<Result<PlayerProfileDto>> GetByRiotId(string region, string gameName, string tagLine, CancellationToken ct = default)
+        {
+            _logger.SetOperation("GetPlayerByRiotId");
+
+            var riotRegion = RiotRegions.FindByCode(region);
+            if (riotRegion is null)
+                return Result<PlayerProfileDto>.Fail(RegionInvalid());
+
+            gameName = gameName.Trim();
+            tagLine = tagLine.Trim().TrimStart('#');
+            if (gameName.Length is < GameNameMinLength or > GameNameMaxLength
+                || tagLine.Length is < TagLineMinLength or > TagLineMaxLength)
+                return Result<PlayerProfileDto>.Fail(new Error(
+                    "PLAYER_RIOT_ID_INVALID",
+                    $"Riot ID must be name#tag, with a {GameNameMinLength}-{GameNameMaxLength} character name and a {TagLineMinLength}-{TagLineMaxLength} character tag",
+                    ErrorType.Validation));
+
+            _logger.Set("Region", riotRegion.Code);
+
+            var nameKey = Key(gameName);
+            var tagKey = Key(tagLine);
+            var cached = await _repository.FirstOrDefaultAsync(new QueryOptions<Player>
+            {
+                Predicate = p => p.Region == riotRegion.Code && p.GameNameKey == nameKey && p.TagLineKey == tagKey,
+                OrderBy = q => q.OrderByDescending(p => p.RefreshedAt).ThenByDescending(p => p.Id),
+                AsNoTracking = true,
+            });
+            if (cached is not null)
+                return Found(cached);
+
+            var account = await _riot.GetAsync<RiotAccountDto>(
+                riotRegion.AccountRoute, RiotEndpoints.AccountByRiotId(gameName, tagLine), ct);
+            if (account.Status == ERiotCallStatus.NotFound)
+                return Result<PlayerProfileDto>.Fail(PlayerNotFound());
+            if (!account.IsOk)
+                return Result<PlayerProfileDto>.Fail(RiotErrors.From(account.Status, account.RetryAfter));
+
+            var puuid = account.Data!.Puuid;
+            _logger.Set("Puuid", puuid);
+
+            var known = await FindAsync(riotRegion.Code, puuid);
+            if (known is not null)
+            {
+                ApplyAccount(known, account.Data, gameName, tagLine);
+                await _repository.UpdateAsync(known);
+                return Found(known);
+            }
+
+            var now = UtcNow();
+            var player = new Player
+            {
+                Puuid = puuid,
+                Region = riotRegion.Code,
+                RefreshedAt = now,
+                RefreshRequestedAt = now,
+            };
+            ApplyAccount(player, account.Data, gameName, tagLine);
+
+            var fetch = await FetchProfileAsync(riotRegion, player, ct);
+            if (fetch is not null)
+                return Result<PlayerProfileDto>.Fail(fetch);
+
+            await _repository.AddAsync(player);
+
+            _logger.Info(
+                eventName: "PLAYER_CREATED",
+                message: "Player fetched from Riot for the first time",
+                extra: new { player.Region, player.Puuid });
+
+            return Found(player);
+        }
+
+        public async Task<Result<PlayerProfileDto>> Refresh(string region, string puuid, CancellationToken ct = default)
+        {
+            _logger.SetOperation("RefreshPlayer");
+
+            var riotRegion = RiotRegions.FindByCode(region);
+            if (riotRegion is null)
+                return Result<PlayerProfileDto>.Fail(RegionInvalid());
+
+            _logger.Set("Region", riotRegion.Code);
+            _logger.Set("Puuid", puuid);
+
+            var player = await FindAsync(riotRegion.Code, puuid);
+            if (player is null)
+                return Result<PlayerProfileDto>.Fail(PlayerNotFound());
+
+            var now = UtcNow();
+            var previousRequest = player.RefreshRequestedAt;
+            if (!await _repository.TryClaimRefreshAsync(player.Id, now, now - RefreshCooldown, ct))
+            {
+                var latest = await FindAsync(riotRegion.Code, puuid, asNoTracking: true);
+                var wait = (latest ?? player).RefreshRequestedAt + RefreshCooldown - now;
+                return Result<PlayerProfileDto>.Fail(new Error(
+                    "PLAYER_REFRESH_COOLDOWN",
+                    "This player was updated moments ago. Try again shortly.",
+                    ErrorType.TooManyRequests,
+                    RiotErrors.RetryAfterSeconds(wait)));
+            }
+
+            player.RefreshRequestedAt = now;
+
+            var account = await _riot.GetAsync<RiotAccountDto>(
+                riotRegion.AccountRoute, RiotEndpoints.AccountByPuuid(puuid), ct);
+            var error = account.IsOk
+                ? await FetchProfileAsync(riotRegion, player, ct)
+                : RiotErrors.From(account.Status, account.RetryAfter);
+
+            if (error is not null)
+            {
+                await _repository.ReleaseRefreshClaimAsync(player.Id, now, previousRequest, ct);
+                return Result<PlayerProfileDto>.Fail(error);
+            }
+
+            ApplyAccount(player, account.Data!, player.GameName, player.TagLine);
+            player.RefreshedAt = now;
+            await _repository.UpdateAsync(player);
+
+            return Result<PlayerProfileDto>.Ok(Map(player), "PLAYER_REFRESHED", "Player updated from Riot");
+        }
+
+        private async Task<Error?> FetchProfileAsync(RiotRegion region, Player player, CancellationToken ct)
+        {
+            var summoner = await _riot.GetAsync<RiotSummonerDto>(
+                region.Platform, RiotEndpoints.SummonerByPuuid(player.Puuid), ct);
+            if (summoner.Status == ERiotCallStatus.NotFound)
+                return new Error(
+                    "PLAYER_NOT_IN_REGION",
+                    "This Riot ID has no League of Legends profile on the selected server",
+                    ErrorType.NotFound);
+            if (!summoner.IsOk)
+                return RiotErrors.From(summoner.Status, summoner.RetryAfter);
+
+            var entries = await _riot.GetAsync<List<RiotLeagueEntryDto>>(
+                region.Platform, RiotEndpoints.LeagueEntriesByPuuid(player.Puuid), ct);
+            if (!entries.IsOk)
+                return RiotErrors.From(entries.Status, entries.RetryAfter);
+
+            player.ProfileIconId = summoner.Data!.ProfileIconId;
+            player.SummonerLevel = (int)Math.Min(int.MaxValue, summoner.Data.SummonerLevel);
+            player.RanksJson = JsonSerializer.Serialize(Ranks(entries.Data!), JsonOptions);
+            return null;
+        }
+
+        private async Task<Player?> FindAsync(string region, string puuid, bool asNoTracking = false) =>
+            await _repository.FirstOrDefaultAsync(new QueryOptions<Player>
+            {
+                Predicate = p => p.Region == region && p.Puuid == puuid,
+                AsNoTracking = asNoTracking,
+            });
+
+        private static void ApplyAccount(Player player, RiotAccountDto account, string fallbackName, string fallbackTag)
+        {
+            player.GameName = string.IsNullOrWhiteSpace(account.GameName) ? fallbackName : account.GameName;
+            player.TagLine = string.IsNullOrWhiteSpace(account.TagLine) ? fallbackTag : account.TagLine;
+            player.GameNameKey = Key(player.GameName);
+            player.TagLineKey = Key(player.TagLine);
+        }
+
+        private static List<PlayerRankDto> Ranks(IEnumerable<RiotLeagueEntryDto> entries) =>
+            entries
+                .Where(e => e.QueueType is SoloQueue or FlexQueue)
+                .OrderBy(e => e.QueueType == SoloQueue ? 0 : 1)
+                .Select(e => new PlayerRankDto(
+                    e.QueueType,
+                    e.Tier,
+                    ApexTiers.Contains(e.Tier) ? null : e.Rank,
+                    e.LeaguePoints,
+                    e.Wins,
+                    e.Losses))
+                .ToList();
+
+        private static Result<PlayerProfileDto> Found(Player player) =>
+            Result<PlayerProfileDto>.Ok(Map(player), "PLAYER_FOUND", "Player found");
+
+        private static PlayerProfileDto Map(Player player) => new(
+            player.Puuid,
+            player.GameName,
+            player.TagLine,
+            player.Region,
+            player.ProfileIconId,
+            player.SummonerLevel,
+            player.RefreshedAt,
+            JsonSerializer.Deserialize<List<PlayerRankDto>>(player.RanksJson, JsonOptions) ?? [],
+            null);
+
+        private static string Key(string value) => value.Trim().ToLowerInvariant();
+
+        private static DateTime UtcNow()
+        {
+            var now = DateTime.UtcNow;
+            return new DateTime(now.Ticks - now.Ticks % 10, DateTimeKind.Utc);
+        }
+
+        private static Error RegionInvalid() =>
+            new("PLAYER_REGION_INVALID", "Unknown server", ErrorType.Validation);
+
+        private static Error PlayerNotFound() =>
+            new("PLAYER_NOT_FOUND", "No player with this Riot ID", ErrorType.NotFound);
+    }
+}

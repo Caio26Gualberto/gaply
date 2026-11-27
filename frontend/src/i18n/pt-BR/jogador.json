@@ -132,6 +132,18 @@
   "notFound": {
     "title": "Jogador não encontrado",
     "description": "Não achamos {{riotId}} neste servidor. Confira o nome, a tag e o servidor.",
-    "back": "Voltar para a busca"
+    "back": "Voltar para a busca",
+    "notInRegion": "{{riotId}} existe, mas não tem perfil de League of Legends no servidor {{region}}. Confira o servidor."
+  },
+  "loadError": {
+    "title": "Não deu para carregar este jogador",
+    "busy": "Muitas buscas ao mesmo tempo agora. Tente de novo em {{seconds}} s.",
+    "unavailable": "Os dados da Riot estão indisponíveis no momento. Tente de novo em alguns minutos.",
+    "retry": "Tentar de novo"
+  },
+  "refreshNotice": {
+    "cooldown": "Atualizado agora há pouco. Dá para atualizar de novo em {{seconds}} s.",
+    "busy": "Muitas buscas ao mesmo tempo agora. Tente de novo em {{seconds}} s.",
+    "failed": "Não foi possível atualizar agora. Os dados mostrados são os da última atualização."
   }
 }

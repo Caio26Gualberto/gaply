@@ -24,6 +24,7 @@ namespace Gaply.Infra.Data.Context
         public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
         public DbSet<BackgroundJobRun> BackgroundJobRuns => Set<BackgroundJobRun>();
         public DbSet<Item> Items => Set<Item>();
+        public DbSet<Player> Players => Set<Player>();
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
@@ -112,6 +113,26 @@ namespace Gaply.Infra.Data.Context
 
                 b.HasIndex(i => new { i.Status, i.ExpiresAt });
                 b.HasIndex(i => new { i.UserId, i.CreatedAt });
+            });
+
+            builder.Entity<Player>(b =>
+            {
+                b.ToTable("Players");
+                b.HasKey(p => p.Id);
+
+                b.Property(p => p.Puuid).HasMaxLength(100).IsRequired();
+                b.Property(p => p.Region).HasMaxLength(8).IsRequired();
+                b.Property(p => p.GameName).HasMaxLength(32).IsRequired();
+                b.Property(p => p.TagLine).HasMaxLength(8).IsRequired();
+                b.Property(p => p.GameNameKey).HasMaxLength(32).IsRequired();
+                b.Property(p => p.TagLineKey).HasMaxLength(8).IsRequired();
+                b.Property(p => p.RanksJson).HasColumnType(jsonType).IsRequired();
+
+                b.HasIndex(p => new { p.Puuid, p.Region })
+                    .IsUnique()
+                    .HasFilter(softDeleteFilter);
+
+                b.HasIndex(p => new { p.Region, p.GameNameKey, p.TagLineKey });
             });
 
             builder.Entity<AuthorizationAuditLog>(b =>

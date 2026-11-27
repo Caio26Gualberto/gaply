@@ -12,10 +12,11 @@ import { RankCard } from './rank-card'
 type ProfileHeaderProps = {
   profile: PlayerProfileDto
   refreshing: boolean
+  notice: string | null
   onRefresh: () => void
 }
 
-export function ProfileHeader({ profile, refreshing, onRefresh }: ProfileHeaderProps) {
+export function ProfileHeader({ profile, refreshing, notice, onRefresh }: ProfileHeaderProps) {
   const { t } = useTranslation(['jogador', 'common'])
   const version = useDataDragonVersion()
 
@@ -48,6 +49,11 @@ export function ProfileHeader({ profile, refreshing, onRefresh }: ProfileHeaderP
             {!refreshing && <RefreshCw aria-hidden="true" />}
             {t('jogador:refresh')}
           </AppButton>
+          {notice && (
+            <span role="status" className="text-xs text-muted-foreground">
+              {notice}
+            </span>
+          )}
         </div>
       </div>
 

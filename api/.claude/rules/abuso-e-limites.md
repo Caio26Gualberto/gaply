@@ -25,6 +25,8 @@ Só rate limit não basta porque IP roda barato. Só regra de negócio não bast
 | `login` | 10/5min por IP | erro de senha acontece; script de força bruta não |
 | `refresh-token` | 30/5min por IP | grava/revoga linha a cada chamada |
 | `item-create` | 20/h por usuário | exemplo de escrita que cria linha nova sem limite natural |
+| `player-lookup` | 30/5min por IP | busca de jogador: no cache não custa nada, mas Riot ID novo ou errado gasta de 1 a 3 chamadas do orçamento da Riot, que é de todos |
+| `player-refresh` | 10/5min por IP | cada atualização custa 3 chamadas à Riot; a espera de 2 min por jogador (`api-riot.md`) já segura o mesmo jogador, esta trava a pessoa que atualiza vários |
 
 Endpoint novo que **cria**, **envia** ou **chama fora** nasce com política própria e uma linha nesta tabela. Os números são ponto de partida; o projeto ajusta e registra o porquê.
 

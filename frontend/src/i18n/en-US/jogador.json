@@ -132,6 +132,18 @@
   "notFound": {
     "title": "Player not found",
     "description": "We couldn't find {{riotId}} on this server. Check the name, tag and server.",
-    "back": "Back to search"
+    "back": "Back to search",
+    "notInRegion": "{{riotId}} exists, but has no League of Legends profile on the {{region}} server. Check the server."
+  },
+  "loadError": {
+    "title": "Couldn't load this player",
+    "busy": "Too many lookups right now. Try again in {{seconds}} s.",
+    "unavailable": "Riot data is unavailable right now. Try again in a few minutes.",
+    "retry": "Try again"
+  },
+  "refreshNotice": {
+    "cooldown": "Updated moments ago. You can update again in {{seconds}} s.",
+    "busy": "Too many lookups right now. Try again in {{seconds}} s.",
+    "failed": "Couldn't update right now. Showing data from the last update."
   }
 }

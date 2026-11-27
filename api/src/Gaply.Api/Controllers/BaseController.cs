@@ -14,10 +14,15 @@ namespace Gaply.Api.Controllers
                 IsSuccess = false,
                 Code = error.Code,
                 Message = error.Message,
+                Data = error.RetryAfterSeconds is { } retryAfter ? new { retryAfterSeconds = retryAfter } : null,
             };
 
+            if (error.RetryAfterSeconds is { } seconds)
+                Response.Headers.RetryAfter = seconds.ToString(System.Globalization.CultureInfo.InvariantCulture);
+
             if (error.Type is not (ErrorType.Validation or ErrorType.NotFound
-                or ErrorType.Unauthorized or ErrorType.Forbidden or ErrorType.Conflict))
+                or ErrorType.Unauthorized or ErrorType.Forbidden or ErrorType.Conflict
+                or ErrorType.TooManyRequests))
                 HttpContext.Items[RequestDescriptor.ErrorCodeItemKey] = error.Code;
 
             return error.Type switch
@@ -27,6 +32,8 @@ namespace Gaply.Api.Controllers
                 ErrorType.Unauthorized => Unauthorized(response),
                 ErrorType.Forbidden => StatusCode(403, response),
                 ErrorType.Conflict => Conflict(response),
+                ErrorType.TooManyRequests => StatusCode(429, response),
+                ErrorType.Unavailable => StatusCode(503, response),
                 _ => StatusCode(500, response)
             };
         }

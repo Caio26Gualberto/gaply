@@ -73,6 +73,13 @@ A partida ao vivo da Riot **não informa a posição**: a rota é estimada pelo 
 
 Cada página tem `services/mocks.ts`, chamado pelo service com um atraso artificial (`respond`). Os tipos (`*Dto`) no service são o contrato que a API vai ter que devolver. Ao ligar um endpoint, a função do service passa a usar o `base-service` e a função do mock correspondente morre; quando o último sair, o `mocks.ts` morre.
 
+**Ligado à API até agora:** o perfil (`getPlayerProfile` e `refreshPlayer`, em `/api/players`). A página do jogador trata os erros assim:
+- `PLAYER_NOT_FOUND` (Riot ID não existe) e `PLAYER_NOT_IN_REGION` (existe, mas não no servidor escolhido) mostram "Jogador não encontrado", cada um com o seu texto;
+- `RIOT_BUSY` mostra o tempo para tentar de novo (`data.retryAfterSeconds`) e um botão "Tentar de novo";
+- `RIOT_UNAVAILABLE`, `RIOT_KEY_REJECTED` e falha de rede mostram "dados da Riot indisponíveis" e o mesmo botão.
+
+O "Atualizar" não recarrega a página: troca o perfil pelo que a API devolveu. Quando a API recusa (`PLAYER_REFRESH_COOLDOWN` ou `RIOT_BUSY`), aparece um aviso abaixo do botão com os segundos que faltam, e os dados antigos continuam na tela. Nenhum desses erros vira toast: o lugar da mensagem é a própria página.
+
 ## Imagens: direto do Data Dragon, no navegador
 
 Decisão do dono (2026-11-26): campeão, item, feitiço, runa e ícone de perfil são carregados **pelo navegador direto do Data Dragon** (`ddragon.leagueoflegends.com`), a CDN estática e pública da Riot. É a única exceção ao "o frontend não fala com a Riot": o Data Dragon não usa chave, não tem rate limit e não gasta o orçamento da `api-riot.md`. A alternativa descartada era a API do Gaply baixar e servir as imagens: dava trabalho de cache e armazenamento sem ganho.
