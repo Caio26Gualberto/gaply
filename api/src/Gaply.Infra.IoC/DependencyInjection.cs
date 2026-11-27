@@ -36,6 +36,8 @@ using Gaply.Application.Matches;
 using Gaply.Application.Matches.Interfaces;
 using Gaply.Application.Profiles;
 using Gaply.Application.Players;
+using Gaply.Application.Ranking;
+using Gaply.Application.Ranking.Interfaces;
 using Gaply.Application.ServerStatus;
 using Gaply.Application.ServerStatus.Interfaces;
 using Gaply.Application.Players.Interfaces;
@@ -69,11 +71,13 @@ using Gaply.Workers.Triggers.Enqueued.BackgroundJobs;
 using Gaply.Workers.Triggers.Enqueued.Items;
 using Gaply.Workers.Triggers.Recurring.GameData;
 using Gaply.Workers.Triggers.Recurring.Matches;
+using Gaply.Workers.Triggers.Recurring.Ranking;
 using Gaply.Workers.Triggers.Recurring.ServerStatus;
 using Gaply.Workers.Triggers.Recurring.Items;
 using Gaply.Workers.Wrappers.Recurring.GameData;
 using Gaply.Workers.Wrappers.Recurring.Items;
 using Gaply.Workers.Wrappers.Recurring.Matches;
+using Gaply.Workers.Wrappers.Recurring.Ranking;
 using Gaply.Workers.Wrappers.Recurring.ServerStatus;
 
 namespace Gaply.Infra.IoC
@@ -173,6 +177,7 @@ namespace Gaply.Infra.IoC
             services.AddScoped<ILiveGameAppService, LiveGameAppService>();
             services.AddScoped<IChampionAppService, ChampionAppService>();
             services.AddScoped<IServerStatusAppService, ServerStatusAppService>();
+            services.AddScoped<IRankingAppService, RankingAppService>();
 
             // External services
             services.AddScoped<IEmailService, ConsoleEmailService>();
@@ -196,6 +201,8 @@ namespace Gaply.Infra.IoC
             services.AddScoped<MatchRecurringJobsWrapper>();
             services.AddScoped<ServerStatusRecurringJobsTrigger>();
             services.AddScoped<ServerStatusRecurringJobsWrapper>();
+            services.AddScoped<RankingRecurringJobsTrigger>();
+            services.AddScoped<RankingRecurringJobsWrapper>();
 
             // Repositories
             services.AddScoped(typeof(IRepository<>), typeof(Repository<>));

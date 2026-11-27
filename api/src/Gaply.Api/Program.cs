@@ -33,7 +33,7 @@ builder.Services.AddHangfire(config =>
 builder.Services.AddHangfireServer(options =>
 {
     options.ServerName = "gaply-main";
-    options.Queues = new[] { "default", "items", "game-data", "matches", "server-status" };
+    options.Queues = new[] { "default", "items", "game-data", "matches", "server-status", "ranking" };
 });
 
 builder.Services.AddControllers(options =>

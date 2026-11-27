@@ -1,4 +1,4 @@
-import { Activity, Languages, Moon, Sun } from 'lucide-react'
+import { Activity, Languages, Moon, Sun, Trophy } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link, Outlet, useLocation } from 'react-router-dom'
 
@@ -15,7 +15,7 @@ import { changeLanguage, currentLanguage, languages } from '../i18n'
 import type { Language } from '../i18n'
 import { useColorScheme } from '../theme/color-scheme'
 import { ServerAlertBanner } from './server-alert-banner'
-import { homePath, serverStatusPath, serverStatusRoot } from './site-routes'
+import { homePath, rankingPath, serverStatusPath, serverStatusRoot } from './site-routes'
 
 function SiteBrand() {
   const { t } = useTranslation()
@@ -92,6 +92,13 @@ export function SiteShell() {
             />
           )}
           <div className="ml-auto flex items-center gap-1">
+            <Link
+              to={rankingPath(statusRegion)}
+              className="inline-flex h-9 items-center gap-1.5 px-2 text-sm font-medium text-muted-foreground outline-none hover:text-foreground focus-visible:text-primary"
+            >
+              <Trophy aria-hidden="true" className="size-4" />
+              {t('site.ranking')}
+            </Link>
             <Link
               to={serverStatusPath(statusRegion)}
               className="inline-flex h-9 items-center gap-1.5 px-2 text-sm font-medium text-muted-foreground outline-none hover:text-foreground focus-visible:text-primary"

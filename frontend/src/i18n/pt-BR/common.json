@@ -82,7 +82,8 @@
   },
   "site": {
     "legal": "Gaply não é endossado pela Riot Games e não reflete as opiniões da Riot Games nem de ninguém oficialmente envolvido na produção ou gestão das propriedades da Riot Games. Riot Games e todas as propriedades associadas são marcas comerciais ou marcas registradas da Riot Games, Inc.",
-    "status": "Status"
+    "status": "Status",
+    "ranking": "Ranking"
   },
   "regions": {
     "br": {

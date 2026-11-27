@@ -21,6 +21,7 @@ Todo o código de jobs vive em `src/Gaply.Workers`, com **duas categorias separa
 | `game-data` | `gaply-main` | atualização diária dos dados estáticos do Data Dragon |
 | `matches` | `gaply-main` | retenção: apagar partidas com mais de 90 dias |
 | `server-status` | `gaply-main` | consulta do status da Riot a cada 5 min e retenção dos incidentes |
+| `ranking` | `gaply-main` | nomes que faltam no ranking, a cada 10 min |
 | `default` | `gaply-main` | ninguém de propósito — está na lista só para um job sem `[Queue]` não ficar invisível |
 
 🔴 **`[Queue]` é obrigatório em todo método de job.** O Hangfire enfileira em `default` qualquer método **sem** o atributo; se `default` não estiver na lista de nenhum servidor, o job fica `Enqueued` para sempre, sem erro, sem log. É a primeira coisa a conferir num job novo.
@@ -55,6 +56,7 @@ Copiar `AutomaticRetry(3)` + `DisableConcurrentExecution(300)` em todo job produ
 | `ItemsSnapshot` (manual) | `items` | 0 | — | Tem `BackgroundJobRun`; ver §2. |
 | `matches:purge-expired` | `matches` | 2 · `60, 600` | 30s | Um `DELETE` de conjunto, sem I/O externo: falha é banco indisponível. Roda de novo no dia seguinte de qualquer jeito. |
 | `server-status:poll` | `server-status` | 0 | 15s | I/O externo a cada 5 min: a próxima rodada já é o retry, e repetir antes só gastaria o orçamento da Riot. Servidor que falha é pulado sem derrubar o job. |
+| `ranking:resolve-names` | `ranking` | 0 | 15s | I/O externo com teto por rodada: a próxima rodada, 10 min depois, já é o retry, e repetir antes só gastaria o orçamento da Riot. |
 | `server-status:purge-expired` | `server-status` | 2 · `60, 600` | 30s | Um `DELETE` de conjunto, como `matches:purge-expired`. |
 | `game-data:refresh` | `game-data` | 3 · `300, 1800, 7200` | 15s | I/O externo (Data Dragon): falha costuma ser CDN fora por minutos, então os intervalos crescem. Sem pressa, porque os dados anteriores continuam valendo e a carga sob demanda cobre o boot. |
 

@@ -13,6 +13,7 @@ namespace Gaply.Application.Abstractions.Logging
         Players,
         Matches,
         LiveGames,
-        ServerStatus
+        ServerStatus,
+        Ranking
     }
 }

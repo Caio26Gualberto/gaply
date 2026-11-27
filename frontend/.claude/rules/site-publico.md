@@ -28,7 +28,7 @@ Cores que significam coisas diferentes têm tokens diferentes, mesmo quando o va
 
 ## Rotas públicas ficam fora do `nav-config` de menu
 
-`/`, `/player/:region/:riotId`, `/player/:region/:riotId/live` e `/status` / `/status/:region` vivem em `publicRoutes` (no `nav-config.tsx`), montadas dentro do `SiteShell` e **fora** do `RequireAuth`. O site público não tem menu lateral, então não existe item de menu para divergir da rota. Os caminhos são construídos só por `playerPath`/`liveGamePath` de `layout/site-routes.ts`.
+`/`, `/player/:region/:riotId`, `/player/:region/:riotId/live`, `/ranking` / `/ranking/:region` e `/status` / `/status/:region` vivem em `publicRoutes` (no `nav-config.tsx`), montadas dentro do `SiteShell` e **fora** do `RequireAuth`. O site público não tem menu lateral, então não existe item de menu para divergir da rota. Os caminhos são construídos só por `playerPath`/`liveGamePath` de `layout/site-routes.ts`.
 
 O Riot ID vai na URL num segmento só, `Nome-TAG` (ex.: `/player/br/Symbolic-Deat`), com `encodeURIComponent`: o nome pode ter espaço e caracteres não latinos. A leitura separa no **último** hífen (`parsePlayerSlug`), porque a tag da Riot só tem letras e números. O formato em inglês, com uma barra a menos, foi pedido pelo dono em 2026-11-27, entre `/player/…`, `/br/…` e `/p/…`. A região vai como código curto minúsculo (`br`, `euw`…), validado por `isRegion`.
 
@@ -92,6 +92,19 @@ Passar o mouse num item (histórico, detalhe e ao vivo) abre uma carta (`ItemToo
 As buscas recentes (`localStorage`, `gaply-recent-searches`, até 8) guardam, além de servidor, nome e tag, os `details` do jogador: ícone, nível e elo de Solo/Duo. A home mostra esses dados no mesmo formato das sugestões da busca.
 - **Ao abrir um perfil:** a página do jogador atualiza a entrada com os dados que carregou (`updateRecentSearch`), inclusive a grafia do nome.
 - **Entrada sem dados** (buscas de antes de 2026-11-27, ou de um perfil que não carregou): a home pergunta uma vez ao `/suggest`, que só consulta o banco do Gaply, e usa o resultado com nome e tag idênticos. Nunca chama a Riot por isso.
+
+## Ranking
+
+Página `/ranking/:region` (`/ranking` abre no BR; Flex por `?queue=flex`). O desenho saiu de várias rodadas com o dono em 2026-11-27 (https://claude.ai/artifact/V9vvCkPsJWjPGdgWhYJwkC). Primeiro ele escolheu o caminho do pódio com lista por elo; depois pediu um pódio menor, separado da lista, e uma lista contínua no lugar de duas tabelas. As regras de dados estão em `../api/.claude/rules/api-riot.md`.
+
+- **De cima para baixo:**
+  - Fila (Solo/Duo | Flex) e servidor (`AppSelect`).
+  - Os dois cortes de PDL, com emblema, cor do tier e número de vagas.
+  - O **pódio**: os três primeiros em cartões baixos, com a borda de cima em ouro (`highlight`), prata e bronze (`tier-silver`, `tier-bronze`), fora da lista.
+  - A **lista contínua do 4º em diante**: todos os Challengers e, depois deles, os Grão-Mestres. Entre os dois elos, uma linha tracejada "Fim do Challenger · começa o Grão-Mestre" com o corte.
+- **Scroll infinito** (pedido do dono, no lugar de páginas): a lista mostra 50 e revela mais 20 quando a pessoa chega perto do fim (`IntersectionObserver` com margem de 400px). O botão "Mostrar mais" fica junto, para quem navega pelo teclado. Tudo vem numa resposta só; o scroll só revela o que já chegou. A lista termina no último Grão-Mestre, então o rodapé com o aviso legal continua alcançável.
+- Jogador sem nome guardado aparece como "nome ainda não carregado", sem link e com "?" no lugar do ícone. Com nome, leva ao perfil. Quem veio do job de nomes não tem ícone (o `RecordSeen` grava 0) e aparece com as iniciais.
+- Link **"Ranking"** no cabeçalho, antes do "Status", leva ao ranking do servidor da página.
 
 ## Status dos servidores (opção C)
 

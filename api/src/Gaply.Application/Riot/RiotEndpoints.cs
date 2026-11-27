@@ -21,6 +21,12 @@ namespace Gaply.Application.Riot
 
         public static string PlatformStatus() => "/lol/status/v4/platform-data";
 
+        public static string ChallengerLeague(string queue) =>
+            $"/lol/league/v4/challengerleagues/by-queue/{Uri.EscapeDataString(queue)}";
+
+        public static string GrandmasterLeague(string queue) =>
+            $"/lol/league/v4/grandmasterleagues/by-queue/{Uri.EscapeDataString(queue)}";
+
         public static string TopMasteriesByPuuid(string puuid, int count) =>
             $"/lol/champion-mastery/v4/champion-masteries/by-puuid/{Uri.EscapeDataString(puuid)}/top?count={count}";
 

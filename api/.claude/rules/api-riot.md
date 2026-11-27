@@ -257,15 +257,38 @@ Evento: `MATCHES_PURGED` (Info, `LogContext.Matches`), com quantas partidas o jo
 
 Eventos: nenhum. Ao vivo e rotação são leitura com cache curto; falha da Riot aparece no `RIOT_*` do cliente.
 
-## Ranking: Challenger e Grão-Mestre (planejado, decidido pelo dono em 2026-11-27)
+## Ranking: Challenger e Grão-Mestre (`Ranking`, decidido pelo dono em 2026-11-27)
 
 A `league-v4` devolve cada ladder numa chamada só: em 2026-11-27, no BR, eram 200 Challengers, 500 Grão-Mestres e 10.000 Mestres. Cada entrada traz `puuid`, PDL, vitórias, derrotas, `hotStreak`, `veteran`, `freshBlood` e `inactive`, **mas não o nome**. Cada nome custa 1 chamada à conta da Riot (`AccountRoute`, que no BR é `americas`, o mesmo orçamento das partidas). Nesse dia o Gaply conhecia só 19 dos 200 Challengers do BR.
 
 - **Elos:** Challenger e Grão-Mestre, em Solo/Duo e Flex. Mestre ficou de fora: 10.000 nomes levariam dias com a chave de dev.
-- **Nomes por job diário:** de madrugada, o job pega as listas e busca na conta da Riot só os `puuid` que ainda não têm nome. A busca é em lotes espaçados, para não travar quem estiver abrindo perfil. Os nomes entram em `Players` como registro pela metade, como no `RecordSeen`: o perfil se completa ao ser aberto, e os nomes passam a aparecer nas sugestões da busca. A Riot muda quem está nesses elos uma vez por dia, então, depois da primeira rodada, cada execução busca poucas dezenas de nomes.
+- **Servidores:** os 15 do `RiotRegions` (decidido pelo dono), com teto por rodada no job de nomes.
+- **Nomes por job com teto:** o job pega as listas e busca na conta da Riot só os `puuid` que ainda não têm nome, no máximo **40 por região de conta por rodada** (`NamesPerRoutePerRun`; `americas`, `europe` e `asia` têm orçamentos separados). Isso deixa a maior parte do orçamento livre para quem estiver abrindo perfil. O plano era rodar uma vez por dia. Com o teto, a primeira rodada (~13 mil nomes somando os 15 servidores e as duas filas) levaria semanas, então o job roda **a cada 10 minutos**: com a chave de dev, o BR completa em ~6 h e as Américas em ~1 dia. Rodada sem nome faltando não chama a conta da Riot, só os ladders, que já estão guardados por 15 min. Os nomes entram em `Players` como registro pela metade, como no `RecordSeen`: o perfil se completa ao ser aberto, e os nomes passam a aparecer nas sugestões da busca. A Riot muda quem está nesses elos uma vez por dia, então, depois da primeira rodada, cada execução busca poucas dezenas de nomes.
 - **PDL e ordem ao abrir a página:** as listas vêm da Riot e ficam 15 minutos em memória (`TtlCache`). Custam 1 chamada por elo e fila a cada 15 minutos, e o PDL acompanha as partidas. Quem entrou depois do job aparece sem nome até a próxima rodada.
 - A alternativa descartada era o job gravar também PDL e ordem: nenhuma chamada ao abrir a página, mas até 24 h de atraso no PDL.
 - Limites: com a chave de dev (100 a cada 2 min), a primeira rodada dos ~700 nomes do BR usa uns 14 min de orçamento. Com a de produção, que até onde se sabe é 500 a cada 10 s e 30.000 a cada 10 min (o limitador adota o valor real pelo cabeçalho), leva segundos. Os ladders têm limite próprio (30 a cada 10 s, 500 a cada 10 min), que o limitador ainda não controla; com 4 chamadas a cada 15 min por servidor, não chega perto.
+
+### Como está construído
+
+| Endpoint | Faz | Custo na Riot |
+|---|---|---|
+| `GET /api/ranking/{region}?queue=solo\|flex` | Challenger e Grão-Mestre na ordem do ranking, com cortes e vagas, e o nome de quem o Gaply já conhece | 2 chamadas (os dois ladders) a cada 15 min por servidor e fila; os nomes vêm do banco |
+
+- **Ordem:** todos os Challengers por PDL (desempate por vitórias, depois `puuid`), depois todos os Grão-Mestres. Um Grão-Mestre pode ter mais PDL que o último Challenger (em 2026-11-27, no BR: 2.134 contra 2.104), porque a Riot só troca jogadores entre os elos uma vez por dia. A ordem segue a do jogo, e não o PDL puro.
+- **Corte** de cada elo = o menor PDL da lista dele. **Vagas** = quantos estão na lista (200 e 500 no BR).
+- **Lista inteira numa resposta** (700 jogadores, ~20 KB comprimidos): a tela revela de 50 em 50 e depois de 20 em 20. Paginar no servidor faria a ordem mudar entre um pedido e outro quando os ladders se renovam.
+- **Nomes:** `IPlayerAppService.FindIdentities` (lê `Players`); o job grava com `RecordSeen` (registro pela metade, sem ícone e nível).
+- **Job `ranking:resolve-names`** (fila `ranking`, a cada 10 min): para na primeira chave recusada; região de conta que esbarrar no limitador fica de fora até a próxima rodada.
+- Rate limit `ranking`: 60 a cada 5 min por IP.
+
+| Code | HTTP | Quando |
+|---|---|---|
+| `RANKING_FOUND` | 200 | sucesso |
+| `RANKING_QUEUE_INVALID` | 400 | `queue` que não é `solo` nem `flex` |
+| `PLAYER_REGION_INVALID` | 400 | servidor fora de `RiotRegions` |
+| `RIOT_BUSY`, `RIOT_UNAVAILABLE`, `RIOT_KEY_REJECTED` | | como no jogador |
+
+Evento (`LogContext.Ranking`): `RANKING_NAMES_RESOLVED` (Info), com quantos nomes a rodada gravou e quantos ficaram pendentes.
 
 ## Status dos servidores (`ServerStatus`, decidido pelo dono em 2026-11-27)
 
@@ -333,4 +356,8 @@ Eventos (`LogContext.ServerStatus`), todos Info: `SERVER_INCIDENT_OPENED`, `SERV
 19. No `/hangfire`, disparar `server-status:poll` com a chave válida → uma linha em `ServerStatusChecks` por servidor e os incidentes ativos em `ServerIncidents` (no BR, em 2026-11-27, o `info` "Presentes"), com `SERVER_INCIDENT_OPENED` no log. Disparar de novo → nenhuma linha nova de log. Com a chave vencida → uma única linha `RIOT_KEY_REJECTED`.
 20. No site, `/status/br` → fichas dos 15 servidores, barras, números e avisos; a faixa aparece no topo das outras páginas só com alerta ativo do servidor da página, e o X a esconde até a próxima atualização da Riot.
 
-Passos 18 e 19 verificados em 2026-11-27: 15 servidores consultados; incidentes ativos no BR (`info` "Presentes"), no NA (`critical` "Facebook login Issues", desde 20/11) e no ME (`info` de fila); a segunda rodada não criou linha nem log novos. Passos 1 a 8 e 10 a 17 verificados em 2026-11-26 (no 14, `Deleted=0`: nenhuma partida guardada tinha mais de 90 dias). O passo 9 ainda não foi verificado.
+21. `GET /api/ranking/br?queue=solo` → 200 Challengers e 500 Grão-Mestres, cortes preenchidos; a segunda chamada sai da memória. `queue=aram` → 400 `RANKING_QUEUE_INVALID`.
+22. No `/hangfire`, disparar `ranking:resolve-names` → `RANKING_NAMES_RESOLVED` com até 120 nomes (40 por região de conta) e o restante como pendente; o ranking passa a mostrar esses nomes.
+23. No site, `/ranking/br` → cortes, pódio e lista; descer carrega de 20 em 20, e a linha de corte aparece entre o 200º e o 201º.
+
+Passos 21 a 23 verificados em 2026-11-27 (o ranking saiu em 1,6 s na primeira chamada e 71 ms na segunda; o job gravou 120 nomes e deixou 13.114 pendentes). Passos 18 e 19 verificados em 2026-11-27: 15 servidores consultados; incidentes ativos no BR (`info` "Presentes"), no NA (`critical` "Facebook login Issues", desde 20/11) e no ME (`info` de fila); a segunda rodada não criou linha nem log novos. Passos 1 a 8 e 10 a 17 verificados em 2026-11-26 (no 14, `Deleted=0`: nenhuma partida guardada tinha mais de 90 dias). O passo 9 ainda não foi verificado.

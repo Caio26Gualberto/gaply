@@ -8,6 +8,7 @@ import { adminHomePath, changePasswordPath } from '../auth/routes'
 import { AoVivoPage } from '../pages/ao-vivo'
 import { HomePage } from '../pages/home'
 import { JogadorPage } from '../pages/jogador'
+import { RankingPage } from '../pages/ranking'
 import { StatusPage } from '../pages/status'
 import { LegacyPlayerRedirect } from './legacy-player-redirect'
 import {
@@ -16,6 +17,8 @@ import {
   legacyPlayerRoutePattern,
   liveGameRoutePattern,
   playerRoutePattern,
+  rankingRoot,
+  rankingRoutePattern,
   serverStatusRoot,
   serverStatusRoutePattern,
 } from './site-routes'
@@ -71,6 +74,8 @@ export const publicRoutes: { path: string; element: ReactNode }[] = [
   { path: liveGameRoutePattern, element: <AoVivoPage /> },
   { path: legacyPlayerRoutePattern, element: <LegacyPlayerRedirect /> },
   { path: legacyLiveGameRoutePattern, element: <LegacyPlayerRedirect live /> },
+  { path: rankingRoot, element: <RankingPage /> },
+  { path: rankingRoutePattern, element: <RankingPage /> },
   { path: serverStatusRoot, element: <StatusPage /> },
   { path: serverStatusRoutePattern, element: <StatusPage /> },
 ]

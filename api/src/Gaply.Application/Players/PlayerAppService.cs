@@ -332,6 +332,14 @@ namespace Gaply.Application.Players
             return player is null ? null : new PlayerRefDto(player.Id, player.Puuid, player.Region, player.RefreshedAt);
         }
 
+        public async Task<IReadOnlyDictionary<string, PlayerIdentityDto>> FindIdentities(string region, IReadOnlyCollection<string> puuids)
+        {
+            var players = await LoadManyAsync(region, puuids, asNoTracking: true);
+            return players
+                .Where(p => !string.IsNullOrWhiteSpace(p.GameName) && !string.IsNullOrWhiteSpace(p.TagLine))
+                .ToDictionary(p => p.Puuid, p => new PlayerIdentityDto(p.Puuid, p.GameName, p.TagLine, p.ProfileIconId));
+        }
+
         public async Task<IReadOnlyDictionary<string, ParticipantRankDto>> CachedRanks(string region, IReadOnlyCollection<string> puuids)
         {
             var players = await LoadManyAsync(region, puuids, asNoTracking: true);

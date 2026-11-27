@@ -21,6 +21,7 @@ namespace Gaply.Api.RateLimiting
         public const string ChampionRotation = "champion-rotation";
         public const string GameData = "game-data";
         public const string ServerStatus = "server-status";
+        public const string Ranking = "ranking";
     }
 
     public static class ApiRateLimiting
@@ -55,6 +56,7 @@ namespace Gaply.Api.RateLimiting
                 AddFixedWindow(options, ApiRateLimitPolicies.ChampionRotation, permitLimit: 60, windowMinutes: 5);
                 AddFixedWindow(options, ApiRateLimitPolicies.GameData, permitLimit: 300, windowMinutes: 1);
                 AddFixedWindow(options, ApiRateLimitPolicies.ServerStatus, permitLimit: 120, windowMinutes: 1);
+                AddFixedWindow(options, ApiRateLimitPolicies.Ranking, permitLimit: 60, windowMinutes: 5);
 
                 options.OnRejected = async (context, token) =>
                 {

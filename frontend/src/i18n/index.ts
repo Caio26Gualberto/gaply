@@ -11,6 +11,7 @@ import enItems from './en-US/items.json'
 import enJogador from './en-US/jogador.json'
 import enLogin from './en-US/login.json'
 import enPerfil from './en-US/perfil.json'
+import enRanking from './en-US/ranking.json'
 import enStatus from './en-US/status.json'
 import enTrocarSenha from './en-US/trocar-senha.json'
 import ptAoVivo from './pt-BR/ao-vivo.json'
@@ -23,6 +24,7 @@ import ptItems from './pt-BR/items.json'
 import ptJogador from './pt-BR/jogador.json'
 import ptLogin from './pt-BR/login.json'
 import ptPerfil from './pt-BR/perfil.json'
+import ptRanking from './pt-BR/ranking.json'
 import ptStatus from './pt-BR/status.json'
 import ptTrocarSenha from './pt-BR/trocar-senha.json'
 
@@ -48,6 +50,7 @@ const resources = {
     jogador: ptJogador,
     'ao-vivo': ptAoVivo,
     status: ptStatus,
+    ranking: ptRanking,
   },
   'en-US': {
     common: enCommon,
@@ -62,6 +65,7 @@ const resources = {
     jogador: enJogador,
     'ao-vivo': enAoVivo,
     status: enStatus,
+    ranking: enRanking,
   },
 }
 

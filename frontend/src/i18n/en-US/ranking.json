@@ -1,0 +1,27 @@
+{
+  "title": "Ranking",
+  "subtitle": "The server's top players, from the first Challenger to the last Grandmaster. LP comes from Riot and refreshes every 15 minutes.",
+  "queue": {
+    "solo": "Solo/Duo",
+    "flex": "Flex"
+  },
+  "queueLabel": "Queue",
+  "regionLabel": "Server",
+  "updated": "LP updated {{when}}",
+  "loadError": "Couldn't load the ranking. Riot data may be unavailable.",
+  "empty": "There are no top players on this server in this queue yet.",
+  "lp": "{{value}} LP",
+  "cutoff": {
+    "CHALLENGER_one": "Challenger cutoff · {{count}} spot",
+    "CHALLENGER_other": "Challenger cutoff · {{count}} spots",
+    "GRANDMASTER_one": "Grandmaster cutoff · {{count}} spot",
+    "GRANDMASTER_other": "Grandmaster cutoff · {{count}} spots"
+  },
+  "cutline": "End of Challenger · Grandmaster starts",
+  "cutoffShort": "cutoff {{value}} LP",
+  "podiumLabel": "Top three",
+  "listLabel": "Ranking from 4th place",
+  "pendingName": "name not loaded yet",
+  "showMore_one": "Show {{count}} more",
+  "showMore_other": "Show {{count}} more"
+}

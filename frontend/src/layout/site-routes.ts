@@ -5,6 +5,13 @@ export const playerRoutePattern = '/player/:region/:riotId'
 export const liveGameRoutePattern = '/player/:region/:riotId/live'
 export const legacyPlayerRoutePattern = '/jogador/:region/:gameName/:tagLine'
 export const legacyLiveGameRoutePattern = '/jogador/:region/:gameName/:tagLine/ao-vivo'
+export const rankingRoot = '/ranking'
+export const rankingRoutePattern = '/ranking/:region'
+
+export function rankingPath(region: Region) {
+  return `${rankingRoot}/${region}`
+}
+
 export const serverStatusRoot = '/status'
 export const serverStatusRoutePattern = '/status/:region'
 
