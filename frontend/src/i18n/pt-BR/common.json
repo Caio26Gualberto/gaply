@@ -81,7 +81,8 @@
     "level": "Nível {{level}}"
   },
   "site": {
-    "legal": "Gaply não é endossado pela Riot Games e não reflete as opiniões da Riot Games nem de ninguém oficialmente envolvido na produção ou gestão das propriedades da Riot Games. Riot Games e todas as propriedades associadas são marcas comerciais ou marcas registradas da Riot Games, Inc."
+    "legal": "Gaply não é endossado pela Riot Games e não reflete as opiniões da Riot Games nem de ninguém oficialmente envolvido na produção ou gestão das propriedades da Riot Games. Riot Games e todas as propriedades associadas são marcas comerciais ou marcas registradas da Riot Games, Inc.",
+    "status": "Status"
   },
   "regions": {
     "br": {
@@ -143,6 +144,19 @@
     "vn": {
       "short": "VN",
       "name": "Vietnã"
+    }
+  },
+  "serverAlert": {
+    "label": "{{server}} · {{level}}:",
+    "more_one": "e mais {{count}} alerta",
+    "more_other": "e mais {{count}} alertas",
+    "open": "Ver status",
+    "dismiss": "Fechar aviso",
+    "level": {
+      "scheduled": "manutenção agendada",
+      "maintenance": "em manutenção",
+      "warning": "instável",
+      "critical": "crítico"
     }
   }
 }

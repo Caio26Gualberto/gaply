@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Gaply.Workers.Wrappers.Recurring.GameData;
 using Gaply.Workers.Wrappers.Recurring.Items;
 using Gaply.Workers.Wrappers.Recurring.Matches;
+using Gaply.Workers.Wrappers.Recurring.ServerStatus;
 
 namespace Gaply.Infra.IoC
 {
@@ -15,6 +16,7 @@ namespace Gaply.Infra.IoC
             scope.ServiceProvider.GetRequiredService<ItemRecurringJobsWrapper>().Register();
             scope.ServiceProvider.GetRequiredService<GameDataRecurringJobsWrapper>().Register();
             scope.ServiceProvider.GetRequiredService<MatchRecurringJobsWrapper>().Register();
+            scope.ServiceProvider.GetRequiredService<ServerStatusRecurringJobsWrapper>().Register();
 
             return app;
         }

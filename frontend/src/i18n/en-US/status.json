@@ -1,0 +1,68 @@
+{
+  "kicker": "Riot health",
+  "title": "Server status",
+  "subtitle": "Maintenance and incidents Riot reports for each League of Legends server. We check Riot every 5 minutes and keep the last 90 days of history.",
+  "servers": "Servers",
+  "loadError": "Couldn't load the server status.",
+  "checkedAt": "Checked {{when}}",
+  "trackedSince": "We've tracked this server since {{when}}; earlier days show in grey.",
+  "notTrackedYet": "We haven't checked this server yet. History starts with the first check.",
+  "untitled": "Untitled incident",
+  "now": "Now",
+  "notices": "Notices",
+  "incidents": "Incidents",
+  "noIncidents": "No alerts in the last 90 days.",
+  "noHistory": "No history yet. Incidents show up here after the first check with Riot.",
+  "platforms": "Affected platforms",
+  "since": "since {{when}}",
+  "resolvedAfter": "ended {{when}}, after {{duration}}",
+  "state": {
+    "unknown": "No recent data",
+    "ok": "Operational",
+    "maintenance": "Under maintenance",
+    "warning": "Unstable",
+    "critical": "Critical"
+  },
+  "level": {
+    "info": "Notice",
+    "scheduled": "Scheduled maintenance",
+    "maintenance": "Maintenance",
+    "warning": "Unstable",
+    "critical": "Critical"
+  },
+  "day": {
+    "none": "no data",
+    "ok": "no alerts",
+    "maintenance": "maintenance",
+    "warning": "instability",
+    "critical": "critical incident"
+  },
+  "bars": {
+    "label_one": "Last day: {{alerts}} with alerts",
+    "label_other": "Last {{count}} days: {{alerts}} with alerts",
+    "start_one": "1 day ago",
+    "start_other": "{{count}} days ago",
+    "today": "Today"
+  },
+  "stats": {
+    "clearDays": "days without alerts",
+    "alertDays_one": "day with alerts",
+    "alertDays_other": "days with alerts",
+    "activeAlerts_one": "active alert",
+    "activeAlerts_other": "active alerts"
+  },
+  "duration": {
+    "minutes_one": "{{count}} minute",
+    "minutes_other": "{{count}} minutes",
+    "hours_one": "{{count}} h {{minutes}} min",
+    "hours_other": "{{count}} h {{minutes}} min",
+    "days_one": "{{count}} day",
+    "days_other": "{{count}} days"
+  },
+  "platform": {
+    "windows": "Windows",
+    "macos": "macOS",
+    "android": "Android",
+    "ios": "iOS"
+  }
+}

@@ -28,7 +28,7 @@ Cores que significam coisas diferentes têm tokens diferentes, mesmo quando o va
 
 ## Rotas públicas ficam fora do `nav-config` de menu
 
-`/`, `/jogador/:region/:gameName/:tagLine` e `/jogador/:region/:gameName/:tagLine/ao-vivo` vivem em `publicRoutes` (no `nav-config.tsx`), montadas dentro do `SiteShell` e **fora** do `RequireAuth`. O site público não tem menu lateral, então não existe item de menu para divergir da rota. Os caminhos são construídos só por `playerPath`/`liveGamePath` de `layout/site-routes.ts`.
+`/`, `/jogador/:region/:gameName/:tagLine`, `/jogador/:region/:gameName/:tagLine/ao-vivo` e `/status` / `/status/:region` vivem em `publicRoutes` (no `nav-config.tsx`), montadas dentro do `SiteShell` e **fora** do `RequireAuth`. O site público não tem menu lateral, então não existe item de menu para divergir da rota. Os caminhos são construídos só por `playerPath`/`liveGamePath` de `layout/site-routes.ts`.
 
 O Riot ID vai na URL em dois segmentos (`nome`/`tag`) com `encodeURIComponent`: o nome pode ter espaço e caracteres não latinos. A região vai como código curto minúsculo (`br`, `euw`…), validado por `isRegion`.
 
@@ -90,6 +90,15 @@ Passar o mouse num item (histórico, detalhe e ao vivo) abre uma carta (`ItemToo
 As buscas recentes (`localStorage`, `gaply-recent-searches`, até 8) guardam, além de servidor, nome e tag, os `details` do jogador: ícone, nível e elo de Solo/Duo. A home mostra esses dados no mesmo formato das sugestões da busca.
 - **Ao abrir um perfil:** a página do jogador atualiza a entrada com os dados que carregou (`updateRecentSearch`), inclusive a grafia do nome.
 - **Entrada sem dados** (buscas de antes de 2026-11-27, ou de um perfil que não carregou): a home pergunta uma vez ao `/suggest`, que só consulta o banco do Gaply, e usa o resultado com nome e tag idênticos. Nunca chama a Riot por isso.
+
+## Status dos servidores (opção C)
+
+Página `/status/:region` (`/status` abre no BR), escolhida pelo dono em 2026-11-27 entre três (https://claude.ai/artifact/VDUTZJZXur8bAfuq6dcNPo). As descartadas eram uma lista com uma linha de barras por servidor e uma grade de cartões com detalhe embaixo. As regras de dados (o que é alerta, o que é aviso, de onde vem o histórico) estão em `../api/.claude/rules/api-riot.md`.
+
+- **Um servidor por vez.** No topo ficam as fichas dos 15 servidores, cada uma com um quadradinho na cor do estado e um link para `/status/{região}`. Abaixo vêm o nome e o estado do servidor escolhido, as barras de 90 dias (`StatusBars`; passar o mouse mostra o dia), três números (dias sem alerta, dias com alerta, alertas ativos), o feed (alertas de agora e encerrados agrupados por dia, com a linha do tempo de cada um) e, por último, os avisos `info`, com menos destaque.
+- **Cores:** cada estado tem a sua (`pages/status/server-status.ts`): `success` para operacional, `info` para manutenção, `warning` para instável e `destructive` para crítico. Dia sem dado fica em `accent`, e a página explica que o histórico começa na primeira consulta. `win`/`loss` não são usados aqui: são resultado de partida.
+- **Faixa de alerta** (`layout/server-alert-banner.tsx`, abaixo do cabeçalho do `SiteShell`): mostra o alerta mais grave do servidor da página (o da URL do jogador, BR fora dela) e "e mais N" quando há outros, com link para o status. Não aparece na própria página de status nem para avisos `info`. O X esconde os alertas exibidos até a Riot publicar uma atualização nova deles (`localStorage`, `gaply-dismissed-alerts`, até 50).
+- **Link "Status"** no cabeçalho, ao lado do idioma, leva ao status do servidor da página.
 
 ## Grade animada da home
 

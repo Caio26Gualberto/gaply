@@ -1,9 +1,9 @@
-import { Languages, Moon, Sun } from 'lucide-react'
+import { Activity, Languages, Moon, Sun } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link, Outlet, useLocation } from 'react-router-dom'
 
 import { AppIconButton } from '../components/app-button'
-import { AppRiotIdSearch, isRegion } from '../components/app-riot-id-search'
+import { AppRiotIdSearch, defaultRegion, isRegion } from '../components/app-riot-id-search'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -14,7 +14,8 @@ import {
 import { changeLanguage, currentLanguage, languages } from '../i18n'
 import type { Language } from '../i18n'
 import { useColorScheme } from '../theme/color-scheme'
-import { homePath } from './site-routes'
+import { ServerAlertBanner } from './server-alert-banner'
+import { homePath, serverStatusPath, serverStatusRoot } from './site-routes'
 
 function SiteBrand() {
   const { t } = useTranslation()
@@ -75,6 +76,8 @@ export function SiteShell() {
   const { pathname } = useLocation()
   const onHome = pathname === homePath
   const regionInPath = pathname.split('/')[2]
+  const onStatus = pathname.startsWith(serverStatusRoot)
+  const statusRegion = isRegion(regionInPath) ? regionInPath : defaultRegion
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -89,11 +92,20 @@ export function SiteShell() {
             />
           )}
           <div className="ml-auto flex items-center gap-1">
+            <Link
+              to={serverStatusPath(statusRegion)}
+              className="inline-flex h-9 items-center gap-1.5 px-2 text-sm font-medium text-muted-foreground outline-none hover:text-foreground focus-visible:text-primary"
+            >
+              <Activity aria-hidden="true" className="size-4" />
+              {t('site.status')}
+            </Link>
             <LanguageMenu />
             <ThemeToggle />
           </div>
         </div>
       </header>
+
+      {!onStatus && <ServerAlertBanner region={statusRegion} />}
 
       <main className="flex-1">
         <Outlet />

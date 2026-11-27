@@ -267,7 +267,7 @@ A `league-v4` devolve cada ladder numa chamada só: em 2026-11-27, no BR, eram 2
 - A alternativa descartada era o job gravar também PDL e ordem: nenhuma chamada ao abrir a página, mas até 24 h de atraso no PDL.
 - Limites: com a chave de dev (100 a cada 2 min), a primeira rodada dos ~700 nomes do BR usa uns 14 min de orçamento. Com a de produção, que até onde se sabe é 500 a cada 10 s e 30.000 a cada 10 min (o limitador adota o valor real pelo cabeçalho), leva segundos. Os ladders têm limite próprio (30 a cada 10 s, 500 a cada 10 min), que o limitador ainda não controla; com 4 chamadas a cada 15 min por servidor, não chega perto.
 
-## Status dos servidores (planejado, decidido pelo dono em 2026-11-27)
+## Status dos servidores (`ServerStatus`, decidido pelo dono em 2026-11-27)
 
 O `status-v4` (`/lol/status/v4/platform-data`) informa só o que está **ativo agora**: manutenções (`maintenance_status`) e incidentes (`incident_severity`: `info`, `warning`, `critical`), cada um com título e atualizações em vários idiomas e com as plataformas afetadas. Não há histórico, disponibilidade nem componentes. A Riot também mantém incidentes antigos ativos: em 2026-11-27 o BR mostrava um `info` de 2024 sobre presentes, que também aparece no cliente do jogo.
 
@@ -278,6 +278,34 @@ O `status-v4` (`/lol/status/v4/platform-data`) informa só o que está **ativo a
 - **Página de status:** estado atual de cada servidor, barras de 90 dias por servidor (cada dia na cor do pior alerta; os `info` não pintam as barras e só aparecem na lista), incidentes ativos e histórico com a linha do tempo das atualizações. Disponibilidade é leitura do Gaply sobre os incidentes, nunca apresentada como medição da Riot.
 - **Faixa:** só para alertas, no servidor da página atual, levando à página de status.
 - **Retenção:** 90 dias depois de encerrado, apagado por job.
+
+### Como está construído
+
+| Endpoint | Faz | Custo na Riot |
+|---|---|---|
+| `GET /api/status?lang=` | os 15 servidores (estado e 90 dias), incidentes ativos e encerrados nos últimos 90 dias | 0: lê o banco, guardado 1 min em memória por idioma |
+| `GET /api/status/{region}/alerts?lang=` | alertas ativos de um servidor, para a faixa | 0, guardado 1 min |
+
+- **Tabelas:**
+  - `ServerIncidents`: uma linha por incidente ou manutenção, única por `(Region, Kind, RiotId)`. Título e atualizações ficam em JSON, só em `pt_BR` e `en_US`; só entram as atualizações com `publish: true`.
+  - `ServerStatusChecks`: uma linha por servidor, com a primeira e a última consulta que deram certo.
+  - As duas ficam em `AuditPolicy.Ignored`.
+- **Nível** (`EServerIncidentLevel`): `Info`; `ScheduledMaintenance` (`maintenance_status = scheduled`); `Maintenance` (qualquer outro status de manutenção); `Warning`; `Critical`. Manutenção `complete` ou `cancelled` conta como encerrada.
+- **Encerramento:** o que estava aberto e sumiu da resposta da Riot ganha `ResolvedAt`. Se voltar, reabre (`ResolvedAt` volta a nulo).
+- **Barras:** cada dia (no fuso da aplicação) leva o pior nível entre manutenção, `warning` e `critical` ativos naquele dia. Dias antes da primeira consulta do servidor saem `none`.
+  - O início que conta para as barras é `ActiveSince`: para incidente, o `created_at` da Riot; para manutenção, a primeira consulta em que ela apareceu em andamento (o `created_at` da manutenção é o anúncio, não o começo).
+  - O nível usado é o atual. Se um `warning` virar `critical`, o período inteiro aparece como crítico.
+- **Estado do servidor:** pior alerta aberto, ou `unknown` se a última consulta que deu certo tem mais de 30 minutos (job parado ou chave vencida).
+- **Job `server-status:poll`** (a cada 5 min): consulta os 15 servidores em sequência. Servidor que falha fica como está até a próxima rodada. Chave recusada interrompe a rodada na primeira recusa: a chave é a mesma para todos, e as outras 14 só repetiriam o erro no log.
+- **Job `server-status:purge-expired`** (todo dia às 04:30): apaga o que encerrou há mais de 90 dias.
+- Rate limit `server-status`: 120 por minuto por IP (a faixa pede a cada troca de servidor na navegação).
+
+| Code | HTTP | Quando |
+|---|---|---|
+| `SERVER_STATUS_FOUND` / `SERVER_ALERTS_FOUND` | 200 | sucesso |
+| `PLAYER_REGION_INVALID` | 400 | servidor fora de `RiotRegions` (mesmo code da rotação) |
+
+Eventos (`LogContext.ServerStatus`), todos Info: `SERVER_INCIDENT_OPENED`, `SERVER_INCIDENT_RESOLVED`, `SERVER_INCIDENT_REOPENED` e `SERVER_INCIDENTS_PURGED`. Falha da Riot aparece no `RIOT_*` do cliente.
 
 ## Roteiro de verificação
 
@@ -301,4 +329,8 @@ O `status-v4` (`/lol/status/v4/platform-data`) informa só o que está **ativo a
 16. `/api/champions/br/rotation` → lista de campeões grátis com chave e nome.
 17. No site: perfil de quem está em jogo mostra o selo com relógio; o selo leva à página ao vivo com elo dos 10 (skeleton enquanto carrega); a home mostra a rotação real.
 
-Passos 1 a 8 e 10 a 17 verificados em 2026-11-26 (no 14, `Deleted=0`: nenhuma partida guardada tinha mais de 90 dias). O passo 9 ainda não foi verificado.
+18. `/api/status` antes de qualquer consulta → 15 servidores `unknown`, 90 dias `none`. `/api/status/xx/alerts` → 400 `PLAYER_REGION_INVALID`.
+19. No `/hangfire`, disparar `server-status:poll` com a chave válida → uma linha em `ServerStatusChecks` por servidor e os incidentes ativos em `ServerIncidents` (no BR, em 2026-11-27, o `info` "Presentes"), com `SERVER_INCIDENT_OPENED` no log. Disparar de novo → nenhuma linha nova de log. Com a chave vencida → uma única linha `RIOT_KEY_REJECTED`.
+20. No site, `/status/br` → fichas dos 15 servidores, barras, números e avisos; a faixa aparece no topo das outras páginas só com alerta ativo do servidor da página, e o X a esconde até a próxima atualização da Riot.
+
+Passos 18 e 19 verificados em 2026-11-27: 15 servidores consultados; incidentes ativos no BR (`info` "Presentes"), no NA (`critical` "Facebook login Issues", desde 20/11) e no ME (`info` de fila); a segunda rodada não criou linha nem log novos. Passos 1 a 8 e 10 a 17 verificados em 2026-11-26 (no 14, `Deleted=0`: nenhuma partida guardada tinha mais de 90 dias). O passo 9 ainda não foi verificado.

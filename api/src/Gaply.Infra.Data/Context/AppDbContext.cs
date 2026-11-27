@@ -28,6 +28,8 @@ namespace Gaply.Infra.Data.Context
         public DbSet<Match> Matches => Set<Match>();
         public DbSet<PlayerMatchList> PlayerMatchLists => Set<PlayerMatchList>();
         public DbSet<PlayerMatchEntry> PlayerMatchEntries => Set<PlayerMatchEntry>();
+        public DbSet<ServerIncident> ServerIncidents => Set<ServerIncident>();
+        public DbSet<ServerStatusCheck> ServerStatusChecks => Set<ServerStatusCheck>();
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
@@ -179,6 +181,29 @@ namespace Gaply.Infra.Data.Context
 
                 b.HasIndex(e => new { e.PlayerId, e.QueueId, e.MatchId }).IsUnique();
                 b.HasIndex(e => new { e.PlayerId, e.QueueId, e.Sequence });
+            });
+
+            builder.Entity<ServerIncident>(b =>
+            {
+                b.ToTable("ServerIncidents");
+                b.HasKey(i => i.Id);
+
+                b.Property(i => i.Region).HasMaxLength(8).IsRequired();
+                b.Property(i => i.TitleJson).HasColumnType(jsonType).IsRequired();
+                b.Property(i => i.UpdatesJson).HasColumnType(jsonType).IsRequired();
+                b.Property(i => i.Platforms).HasMaxLength(200).IsRequired();
+
+                b.HasIndex(i => new { i.Region, i.Kind, i.RiotId }).IsUnique();
+                b.HasIndex(i => i.ResolvedAt);
+            });
+
+            builder.Entity<ServerStatusCheck>(b =>
+            {
+                b.ToTable("ServerStatusChecks");
+                b.HasKey(c => c.Id);
+
+                b.Property(c => c.Region).HasMaxLength(8).IsRequired();
+                b.HasIndex(c => c.Region).IsUnique();
             });
 
             builder.Entity<AuthorizationAuditLog>(b =>

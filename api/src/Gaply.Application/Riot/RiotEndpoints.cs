@@ -19,6 +19,8 @@ namespace Gaply.Application.Riot
 
         public static string ChampionRotations() => "/lol/platform/v3/champion-rotations";
 
+        public static string PlatformStatus() => "/lol/status/v4/platform-data";
+
         public static string TopMasteriesByPuuid(string puuid, int count) =>
             $"/lol/champion-mastery/v4/champion-masteries/by-puuid/{Uri.EscapeDataString(puuid)}/top?count={count}";
 

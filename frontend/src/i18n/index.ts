@@ -11,6 +11,7 @@ import enItems from './en-US/items.json'
 import enJogador from './en-US/jogador.json'
 import enLogin from './en-US/login.json'
 import enPerfil from './en-US/perfil.json'
+import enStatus from './en-US/status.json'
 import enTrocarSenha from './en-US/trocar-senha.json'
 import ptAoVivo from './pt-BR/ao-vivo.json'
 import ptApi from './pt-BR/api.json'
@@ -22,6 +23,7 @@ import ptItems from './pt-BR/items.json'
 import ptJogador from './pt-BR/jogador.json'
 import ptLogin from './pt-BR/login.json'
 import ptPerfil from './pt-BR/perfil.json'
+import ptStatus from './pt-BR/status.json'
 import ptTrocarSenha from './pt-BR/trocar-senha.json'
 
 export const languages = ['pt-BR', 'en-US'] as const
@@ -45,6 +47,7 @@ const resources = {
     home: ptHome,
     jogador: ptJogador,
     'ao-vivo': ptAoVivo,
+    status: ptStatus,
   },
   'en-US': {
     common: enCommon,
@@ -58,6 +61,7 @@ const resources = {
     home: enHome,
     jogador: enJogador,
     'ao-vivo': enAoVivo,
+    status: enStatus,
   },
 }
 

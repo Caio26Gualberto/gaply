@@ -15,6 +15,8 @@ namespace Gaply.Domain.Auditing
             nameof(Match),
             nameof(PlayerMatchList),
             nameof(PlayerMatchEntry),
+            nameof(ServerIncident),
+            nameof(ServerStatusCheck),
         ];
 
         private static readonly HashSet<string> AlwaysOmittedProperties =

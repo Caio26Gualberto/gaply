@@ -8,7 +8,14 @@ import { adminHomePath, changePasswordPath } from '../auth/routes'
 import { AoVivoPage } from '../pages/ao-vivo'
 import { HomePage } from '../pages/home'
 import { JogadorPage } from '../pages/jogador'
-import { homePath, liveGameRoutePattern, playerRoutePattern } from './site-routes'
+import { StatusPage } from '../pages/status'
+import {
+  homePath,
+  liveGameRoutePattern,
+  playerRoutePattern,
+  serverStatusRoot,
+  serverStatusRoutePattern,
+} from './site-routes'
 import { DashboardPage } from '../pages/dashboard'
 import { ItemsPage } from '../pages/items'
 import { PerfilPage } from '../pages/perfil'
@@ -59,6 +66,8 @@ export const publicRoutes: { path: string; element: ReactNode }[] = [
   { path: homePath, element: <HomePage /> },
   { path: playerRoutePattern, element: <JogadorPage /> },
   { path: liveGameRoutePattern, element: <AoVivoPage /> },
+  { path: serverStatusRoot, element: <StatusPage /> },
+  { path: serverStatusRoutePattern, element: <StatusPage /> },
 ]
 
 export const hiddenRoutes:{ path: string; permission?: Permission; element: ReactNode }[] = [
