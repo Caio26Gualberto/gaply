@@ -53,6 +53,7 @@
   --brand-from: #0a7ea4;
   --brand-to: #1f6fd1;
   --on-brand: #ffffff;
+  --sheen: rgba(255, 255, 255, 0.85);
 }
 
 .dark {
@@ -103,6 +104,7 @@
   --brand-from: #3dd6f5;
   --brand-to: #5aa9ff;
   --on-brand: #0a0e14;
+  --sheen: rgba(255, 255, 255, 0.55);
 }
 
 @theme inline {
@@ -176,6 +178,48 @@
   clip-path: polygon(18% 0, 100% 0, 100% 82%, 82% 100%, 0 100%, 0 18%);
 }
 
+@keyframes card-sheen {
+  0% {
+    left: -50%;
+  }
+  55%,
+  100% {
+    left: 130%;
+  }
+}
+
+@utility card-tooltip {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--card);
+  color: var(--card-foreground);
+  border: 1px solid color-mix(in srgb, var(--tier, var(--primary)) 55%, var(--border));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tier, var(--primary)) 12%, transparent);
+  clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
+
+  &::before {
+    content: ;
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, color-mix(in srgb, var(--tier, var(--primary)) 16%, transparent), transparent 70%);
+    pointer-events: none;
+  }
+
+  &::after {
+    content: ;
+    position: absolute;
+    top: -40%;
+    bottom: -40%;
+    left: -50%;
+    width: 30%;
+    background: linear-gradient(100deg, transparent, var(--sheen), transparent);
+    opacity: 0.28;
+    transform: skewX(-20deg);
+    animation: card-sheen 2600ms 120ms ease-in-out infinite;
+    pointer-events: none;
+  }
+}
+
 @keyframes cube-face-out {
   from {
     transform: translateY(0) rotateX(0deg);
@@ -224,7 +268,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .cube-face-out,
-  .cube-face-in {
+  .cube-face-in,
+  .card-tooltip::after {
     animation: none;
   }
 }

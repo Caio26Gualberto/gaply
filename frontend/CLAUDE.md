@@ -105,7 +105,6 @@ src/
     app-stat-card/
     app-status-badge/
     app-riot-id-search/    # busca por Riot ID + servidor + buscas recentes
-    app-tooltip/           # dica ao passar o mouse ou focar (embrulha o Tooltip do shadcn); nome completo onde o texto é cortado
     app-champion-icon/     # foto do campeão (Data Dragon) com iniciais de substituto
     app-game-image/        # única <img> de jogo: lazy, com substituto em erro
   layout/
