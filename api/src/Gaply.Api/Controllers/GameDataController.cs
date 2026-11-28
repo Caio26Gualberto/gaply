@@ -24,5 +24,14 @@ namespace Gaply.Api.Controllers
             var result = await _gameDataAppService.GetItem(itemId, lang, ct);
             return ToResponse(result);
         }
+
+        [AllowAnonymous]
+        [EnableRateLimiting(ApiRateLimitPolicies.GameData)]
+        [HttpGet("items/{itemId:int}/page")]
+        public async Task<ActionResult> ItemPage(int itemId, [FromQuery] string? lang, CancellationToken ct)
+        {
+            var result = await _gameDataAppService.GetItemPage(itemId, lang, ct);
+            return ToResponse(result);
+        }
     }
 }

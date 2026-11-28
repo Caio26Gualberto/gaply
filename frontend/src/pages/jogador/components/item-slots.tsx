@@ -1,8 +1,10 @@
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router-dom'
 
 import { dataDragonImage } from '../../../api/data-dragon'
 import { AppGameImage } from '../../../components/app-game-image'
 import { useDataDragonVersion } from '../../../hooks/use-data-dragon-version'
+import { itemPath } from '../../../layout/site-routes'
 import { cn } from '../../../lib/utils'
 import { ItemTooltip } from './item-tooltip'
 
@@ -17,7 +19,7 @@ export function ItemSlots({ items, size = 'md' }: ItemSlotsProps) {
   const slot = size === 'md' ? 'size-7' : 'size-6'
 
   return (
-    <span role="img" aria-label={t('items')} className="flex shrink-0 gap-0.5">
+    <span role="group" aria-label={t('items')} className="flex shrink-0 gap-0.5">
       {items.map((item, index) => {
         const image = (
           <AppGameImage
@@ -29,7 +31,13 @@ export function ItemSlots({ items, size = 'md' }: ItemSlotsProps) {
         if (item === 0) return image
         return (
           <ItemTooltip key={index} itemId={item}>
-            <span className="inline-flex">{image}</span>
+            <Link
+              to={itemPath(item)}
+              aria-label={t('openItem')}
+              className="inline-flex outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+            >
+              {image}
+            </Link>
           </ItemTooltip>
         )
       })}

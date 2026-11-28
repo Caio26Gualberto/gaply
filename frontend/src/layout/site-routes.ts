@@ -39,3 +39,9 @@ export function parsePlayerSlug(riotId: string | undefined) {
   if (separator <= 0) return { gameName: value, tagLine: '' }
   return { gameName: value.slice(0, separator), tagLine: value.slice(separator + 1) }
 }
+
+export const itemRoutePattern = '/item/:itemId'
+
+export function itemPath(itemId: number) {
+  return `/item/${itemId}`
+}

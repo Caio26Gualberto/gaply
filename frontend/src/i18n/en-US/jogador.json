@@ -179,5 +179,6 @@
     "single": "History starts on {{date}}. Each lookup or \"Update\" adds a point when the rank changes.",
     "quietPeriod": "The rank has not changed in the last 30 days. See \"All\" for the full history.",
     "historyStart": "start of history"
-  }
+  },
+  "openItem": "Open item page"
 }

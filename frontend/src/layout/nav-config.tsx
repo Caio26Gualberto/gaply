@@ -7,12 +7,14 @@ import type { Permission } from '../auth/permissions'
 import { adminHomePath, changePasswordPath } from '../auth/routes'
 import { AoVivoPage } from '../pages/ao-vivo'
 import { HomePage } from '../pages/home'
+import { ItemJogoPage } from '../pages/item-jogo'
 import { JogadorPage } from '../pages/jogador'
 import { RankingPage } from '../pages/ranking'
 import { StatusPage } from '../pages/status'
 import { LegacyPlayerRedirect } from './legacy-player-redirect'
 import {
   homePath,
+  itemRoutePattern,
   legacyLiveGameRoutePattern,
   legacyPlayerRoutePattern,
   liveGameRoutePattern,
@@ -78,6 +80,7 @@ export const publicRoutes: { path: string; element: ReactNode }[] = [
   { path: rankingRoutePattern, element: <RankingPage /> },
   { path: serverStatusRoot, element: <StatusPage /> },
   { path: serverStatusRoutePattern, element: <StatusPage /> },
+  { path: itemRoutePattern, element: <ItemJogoPage /> },
 ]
 
 export const hiddenRoutes:{ path: string; permission?: Permission; element: ReactNode }[] = [

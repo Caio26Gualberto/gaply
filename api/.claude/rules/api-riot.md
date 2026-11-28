@@ -128,6 +128,8 @@ A Riot devolve IDs numéricos (campeão `62`, feitiço `4`, runa `8112`), e a te
   - Fica em memória, como o resto dos dados estáticos (863 itens por idioma em 2026-11-27).
   - A alternativa descartada era o navegador baixar o `item.json`: cerca de 700 KB por idioma, e ampliaria a regra de o navegador só pegar imagens do Data Dragon.
   - Rate limit `game-data`: 300 por minuto por IP.
+  - **Página de item** (2026-11-28): o item agora também guarda o preço da receita, o valor de venda, se é comprável, as partes (`from`), o que ele vira (`into`), as categorias (`tags`) e os mapas em que existe. O tooltip continua no mesmo endpoint e só recebe campos a mais. `GET /api/game-data/items/{id}/page?lang=` devolve o item, a árvore de partes já com nome e preço (até 3 níveis) e a lista "vira em". Code de sucesso: `ITEM_PAGE_FOUND`; item desconhecido → 404 `ITEM_DATA_NOT_FOUND`.
+  - O `into` do Data Dragon mistura variantes de outros modos (Arena, ARAM) com o mesmo nome. A lista "vira em" só traz itens compráveis que existem em pelo menos um mapa do item, um por nome (o de menor id), ordenados por preço. Verificado em 2026-11-28: a Picareta vira em 18 itens, sem repetidos, e o Mata-Cráquens tem as 3 partes com subpartes.
 
 Eventos (`LogContext.GameData`): `GAME_DATA_REFRESHED` (Info, com versão e contagens) e `GAME_DATA_REFRESH_FAILED` (Error, e o job relança para o retry do Hangfire).
 

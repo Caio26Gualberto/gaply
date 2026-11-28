@@ -109,6 +109,21 @@ Com `prefers-reduced-motion`, a troca é direta.
 
 Banimento vazio (`championKey` vazio) aparece como quadrado tracejado com o ícone `Ban` e o texto "Sem banimento" para leitor de tela. A página primeiro acha o jogador (`getPlayerProfile`), depois a partida (`getLiveStatus`), e por último o elo dos 10 (`getLiveRanks`, com skeleton enquanto chega). O selo "Ao vivo" do perfil vem de `getLiveStatus`, chamado a cada visita ao perfil (a API guarda a resposta 2 min).
 
+## Página de item (`/item/:itemId`, opção F)
+
+Escolhida pelo dono em 2026-11-28 entre seis versões da página inteira (https://claude.ai/artifact/RxcRx9FSg7nnvw8uRtVYpA). O dono gostou do item grande no topo (da A) e da carta "de RPG" (da C), e a F junta os dois. As descartadas: A (ficha em duas colunas), B (árvore no centro), C (só carta e seções), D (carta dentro do topo) e E (carta cruzando o topo).
+
+- **Topo** igual ao do perfil, com a faixa com grade, o ícone grande com moldura dourada e canto cortado, o nome, o preço, o valor de venda e as categorias do Data Dragon traduzidas (`item-jogo.json`, `tags.*`; categoria nova aparece com o nome técnico).
+- **Carta à esquerda**, fixa ao rolar no desktop: a mesma carta de canto cortado da dica (`card-tooltip`), dourada e sem reflexo. Mostra os atributos, com o número em ciano, e cada efeito com o nome em dourado. Não repete nome nem ícone, que já estão no topo.
+- **Seções à direita:**
+  - **Montagem:** árvore com o item e as partes em até 3 níveis, cada parte com o preço e com link para a página dela. Embaixo, uma barra mostra de onde vem o preço: cada parte direta mais a receita.
+  - **Vira em:** cartões com link.
+  - **Onde existe:** só os mapas que o site conhece (Summoner's Rift, ARAM, Arena).
+- **Item básico** diz que não é montado a partir de outros. **Item final** diz que não vira nenhum outro.
+- **Como se chega:** pelo clique em qualquer item do histórico, do detalhe e do ao vivo (`ItemSlots`). A dica continua no hover, e o item agora recebe foco pelo teclado. Ainda não existe lista de itens nem link "Itens" no cabeçalho.
+- **Fora da página:** taxa de vitória, "mais comprado com" e builds, porque são builds agregadas e estão fora do escopo. "Quanto valem os atributos" em ouro também ficou de fora.
+- A pasta é `pages/item-jogo` (namespace `item-jogo`) porque `pages/items` é o CRUD de exemplo do esqueleto.
+
 ## Dica dos itens
 
 Passar o mouse num item (histórico, detalhe e ao vivo) abre uma carta (`ItemTooltip`, mesmo estilo `card-tooltip` da carta do nome, mas sem o reflexo que atravessa: `no-sheen`, pedido do dono em 2026-11-27) com nome, preço, atributos em ciano e cada efeito com o nome em destaque. Os dados vêm da API (`src/api/game-data.ts` → `/api/game-data/items/{id}`, no idioma do site), buscados no primeiro hover e guardados em memória na sessão. A imagem do item continua vindo direto do Data Dragon. Enquanto carrega, a carta mostra um skeleton. Item vazio (0) não tem dica. Só funciona com o mouse; teclado não tem foco nos itens.

@@ -105,8 +105,26 @@ namespace Gaply.Infra.Data.Riot
                 : [];
             var effectHtml = statsMatch.Success ? description.Remove(statsMatch.Index, statsMatch.Length) : description;
             var effect = ExtraBreaks().Replace(Clean(LineBreak().Replace(effectHtml, "\n"), keepBreaks: true), "\n\n").Trim();
-            return new ItemDataDto(id, item.Name ?? string.Empty, item.Gold?.Total ?? 0, stats, effect);
+            return new ItemDataDto(
+                id,
+                item.Name ?? string.Empty,
+                item.Gold?.Total ?? 0,
+                stats,
+                effect,
+                item.Gold?.Base ?? 0,
+                item.Gold?.Sell ?? 0,
+                item.Gold?.Purchasable ?? false,
+                Ids(item.From),
+                Ids(item.Into),
+                item.Tags ?? [],
+                Ids((item.Maps ?? []).Where(map => map.Value).Select(map => map.Key).ToArray()).Order().ToList());
         }
+
+        private static IReadOnlyList<int> Ids(string[]? keys) =>
+            (keys ?? [])
+                .Select(key => int.TryParse(key, NumberStyles.None, CultureInfo.InvariantCulture, out var value) ? value : 0)
+                .Where(value => value > 0)
+                .ToList();
 
         private static string Clean(string html) => Clean(html, keepBreaks: false);
 
@@ -140,9 +158,16 @@ namespace Gaply.Infra.Data.Riot
 
         private sealed record SpellEntry(string Id, string Key);
 
-        private sealed record ItemGold(int Total);
+        private sealed record ItemGold(int Base, int Total, int Sell, bool Purchasable);
 
-        private sealed record ItemEntry(string? Name, string? Description, ItemGold? Gold);
+        private sealed record ItemEntry(
+            string? Name,
+            string? Description,
+            ItemGold? Gold,
+            string[]? From,
+            string[]? Into,
+            string[]? Tags,
+            Dictionary<string, bool>? Maps);
 
         private sealed record RuneEntry(int Id, string Icon);
 

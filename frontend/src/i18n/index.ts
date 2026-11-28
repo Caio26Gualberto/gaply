@@ -7,6 +7,7 @@ import enCommon from './en-US/common.json'
 import enDashboard from './en-US/dashboard.json'
 import enDefinirSenha from './en-US/definir-senha.json'
 import enHome from './en-US/home.json'
+import enItemJogo from './en-US/item-jogo.json'
 import enItems from './en-US/items.json'
 import enJogador from './en-US/jogador.json'
 import enLogin from './en-US/login.json'
@@ -20,6 +21,7 @@ import ptCommon from './pt-BR/common.json'
 import ptDashboard from './pt-BR/dashboard.json'
 import ptDefinirSenha from './pt-BR/definir-senha.json'
 import ptHome from './pt-BR/home.json'
+import ptItemJogo from './pt-BR/item-jogo.json'
 import ptItems from './pt-BR/items.json'
 import ptJogador from './pt-BR/jogador.json'
 import ptLogin from './pt-BR/login.json'
@@ -51,6 +53,7 @@ const resources = {
     'ao-vivo': ptAoVivo,
     status: ptStatus,
     ranking: ptRanking,
+    'item-jogo': ptItemJogo,
   },
   'en-US': {
     common: enCommon,
@@ -66,6 +69,7 @@ const resources = {
     'ao-vivo': enAoVivo,
     status: enStatus,
     ranking: enRanking,
+    'item-jogo': enItemJogo,
   },
 }
 

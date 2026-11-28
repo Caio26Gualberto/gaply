@@ -179,5 +179,6 @@
     "single": "O histórico começa em {{date}}. Cada busca ou \"Atualizar\" acrescenta um ponto quando o elo muda.",
     "quietPeriod": "O elo não mudou nos últimos 30 dias. Veja \"Tudo\" para o histórico inteiro.",
     "historyStart": "início do histórico"
-  }
+  },
+  "openItem": "Ver página do item"
 }
