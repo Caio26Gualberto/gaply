@@ -14,7 +14,7 @@ const segmentClass = ['bg-tier-diamond', 'bg-tier-master', 'bg-tier-platinum', '
 
 export function ItemTree({ item, parts }: { item: ItemDetailDto; parts: ItemPartDto[] }) {
   return (
-    <div className="flex flex-col items-center overflow-x-auto pb-1">
+    <div className="flex flex-col items-center overflow-x-auto p-1">
       <ItemNode id={item.id} name={item.name} gold={item.gold} depth={0} />
       <Branches parts={parts} depth={1} />
     </div>
