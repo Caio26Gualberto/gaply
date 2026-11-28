@@ -181,6 +181,7 @@ export type TeammateStatsDto = {
   wins: number
   together: TeammateGameDto[]
   rank: RankBriefDto | null
+  flexRank: RankBriefDto | null
 }
 
 type RecentDto = {

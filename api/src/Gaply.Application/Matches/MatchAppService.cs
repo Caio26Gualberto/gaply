@@ -136,7 +136,7 @@ namespace Gaply.Application.Matches
             summarized = summarized with
             {
                 Teammates = summarized.Teammates
-                    .Select(t => t with { Rank = mateRanks.GetValueOrDefault(t.Puuid)?.Rank })
+                    .Select(t => mateRanks.TryGetValue(t.Puuid, out var r) ? t with { Rank = r.Rank, FlexRank = r.FlexRank } : t)
                     .ToList(),
             };
 
@@ -502,6 +502,7 @@ namespace Gaply.Application.Matches
                                 x.Mate.Deaths,
                                 x.Mate.Assists))
                             .ToList(),
+                        null,
                         null);
                 })
                 .OrderByDescending(t => t.Games)

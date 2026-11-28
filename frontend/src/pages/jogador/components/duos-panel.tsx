@@ -14,7 +14,7 @@ import { cn } from '../../../lib/utils'
 import { useLoaded } from '../hooks/use-loaded'
 import { formatPercent, rankLabel, tierTextClass, winRate } from '../lol-format'
 import { getTeammates } from '../services/jogador-service'
-import type { TeammateStatsDto } from '../services/jogador-service'
+import type { RankBriefDto, TeammateStatsDto } from '../services/jogador-service'
 import { DuosSkeleton, panelTitleClass } from './panel-skeleton'
 import { TierEmblem } from './tier-emblem'
 
@@ -99,8 +99,12 @@ function DuoCard({ mate, region }: { mate: TeammateStatsDto; region: Region }) {
 function DuoTooltip({ mate, children }: { mate: TeammateStatsDto; children: ReactNode }) {
   const { t } = useTranslation('jogador')
   const losses = mate.games - mate.wins
-  const rank = mate.rank
-  const tierStyle = rank ? ({ '--tier': `var(--tier-${rank.tier.toLowerCase()})` } as CSSProperties) : undefined
+  const lines = [
+    { queue: 'RANKED_SOLO_5x5', rank: mate.rank },
+    { queue: 'RANKED_FLEX_SR', rank: mate.flexRank },
+  ].filter((line): line is { queue: string; rank: RankBriefDto } => line.rank !== null)
+  const lead = lines[0]?.rank ?? null
+  const tierStyle = lead ? ({ '--tier': `var(--tier-${lead.tier.toLowerCase()})` } as CSSProperties) : undefined
   const shown = mate.together.slice(0, tooltipGames)
   const hidden = mate.together.length - shown.length
 
@@ -123,25 +127,32 @@ function DuoTooltip({ mate, children }: { mate: TeammateStatsDto; children: Reac
                   {mate.gameName}
                   <span className="font-medium text-subtle-foreground">#{mate.tagLine}</span>
                 </span>
-                {rank ? (
-                  <span className="flex items-center gap-1.5">
-                    <TierEmblem tier={rank.tier} className="size-5" />
-                    <span className={cn('font-display text-[11px] font-semibold tracking-[0.1em] uppercase', tierTextClass[rank.tier])}>
-                      {rankLabel(t, rank.tier, rank.division)} · {t('lp', { value: rank.leaguePoints })}
-                    </span>
-                  </span>
-                ) : (
+                {lines.length === 0 && (
                   <span className="text-[11px] text-subtle-foreground">
                     {t('level')} {mate.summonerLevel}
                   </span>
                 )}
               </span>
+              {lead && <TierEmblem tier={lead.tier} className="ml-auto size-10 shrink-0" />}
             </div>
+            {lines.length > 0 && (
+              <span className="relative flex flex-col gap-0.5">
+                {lines.map((line) => (
+                  <span
+                    key={line.queue}
+                    className={cn('font-display text-[11px] font-semibold tracking-[0.1em] uppercase', tierTextClass[line.rank.tier])}
+                  >
+                    <span className="text-subtle-foreground">{t(`rankedQueue.${line.queue}`)} · </span>
+                    {rankLabel(t, line.rank.tier, line.rank.division)} · {t('lp', { value: line.rank.leaguePoints })}
+                  </span>
+                ))}
+              </span>
+            )}
             <span className="relative text-xs text-muted-foreground tabular-nums">
               <span className="text-win">{t('summary.wins', { count: mate.wins })}</span>{' '}
               <span className="text-loss">{t('summary.losses', { count: losses })}</span> ·{' '}
               {formatPercent(winRate(mate.wins, losses))}
-              {rank && mate.summonerLevel > 0 && (
+              {lines.length > 0 && mate.summonerLevel > 0 && (
                 <>
                   {' '}
                   · {t('level')} {mate.summonerLevel}

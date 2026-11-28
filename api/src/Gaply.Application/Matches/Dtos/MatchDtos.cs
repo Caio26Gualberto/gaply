@@ -93,7 +93,8 @@ namespace Gaply.Application.Matches.Dtos
         int Games,
         int Wins,
         IReadOnlyList<TeammateGameDto> Together,
-        RankBriefDto? Rank);
+        RankBriefDto? Rank,
+        RankBriefDto? FlexRank);
 
     public sealed record RecentDto(
         RecentSummaryDto Summary,
