@@ -18,6 +18,7 @@ namespace Gaply.Application.Players
     {
         public static readonly TimeSpan RefreshCooldown = TimeSpan.FromMinutes(2);
         public static readonly TimeSpan OtherPlayerRankFreshness = TimeSpan.FromHours(6);
+        public static readonly TimeSpan RankHistoryWindow = TimeSpan.FromDays(365);
         public const int TopMasteries = 10;
         public const int SuggestionLimit = 8;
         public const int SuggestionMinLength = 2;
@@ -33,6 +34,7 @@ namespace Gaply.Application.Players
         private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
 
         private readonly IPlayerRepository _repository;
+        private readonly IRepository<PlayerRankSnapshot> _snapshots;
         private readonly IRiotClient _riot;
         private readonly KeyedLocks _locks;
         private readonly IGameDataAppService _gameData;
@@ -40,12 +42,14 @@ namespace Gaply.Application.Players
 
         public PlayerAppService(
             IPlayerRepository repository,
+            IRepository<PlayerRankSnapshot> snapshots,
             IRiotClient riot,
             KeyedLocks locks,
             IGameDataAppService gameData,
             IApplicationLoggerFactory loggerFactory)
         {
             _repository = repository;
+            _snapshots = snapshots;
             _riot = riot;
             _locks = locks;
             _gameData = gameData;
@@ -96,7 +100,8 @@ namespace Gaply.Application.Players
             if (known is not null)
             {
                 ApplyAccount(known, account.Data, gameName, tagLine);
-                if (!IsComplete(known))
+                var completed = !IsComplete(known);
+                if (completed)
                 {
                     var completion = await FetchProfileAsync(riotRegion, known, ct);
                     if (completion is not null)
@@ -109,6 +114,8 @@ namespace Gaply.Application.Players
                 }
 
                 await _repository.UpdateAsync(known);
+                if (completed)
+                    await SnapshotRanksAsync(known, known.RanksRefreshedAt);
                 return Found(known);
             }
 
@@ -128,6 +135,7 @@ namespace Gaply.Application.Players
                 return Result<PlayerProfileDto>.Fail(fetch);
 
             await _repository.AddAsync(player);
+            await SnapshotRanksAsync(player, now);
 
             _logger.Info(
                 eventName: "PLAYER_CREATED",
@@ -183,6 +191,7 @@ namespace Gaply.Application.Players
             player.RefreshedAt = now;
             player.RanksRefreshedAt = now;
             await _repository.UpdateAsync(player);
+            await SnapshotRanksAsync(player, now);
 
             return Result<PlayerProfileDto>.Ok(Map(player), "PLAYER_REFRESHED", "Player updated from Riot");
         }
@@ -230,6 +239,35 @@ namespace Gaply.Application.Players
             await _repository.UpdateAsync(player);
 
             return MasteryFound(projected);
+        }
+
+        public async Task<Result<IReadOnlyList<RankSnapshotDto>>> GetRankHistory(string region, string puuid)
+        {
+            _logger.SetOperation("GetPlayerRankHistory");
+
+            var riotRegion = RiotRegions.FindByCode(region);
+            if (riotRegion is null)
+                return Result<IReadOnlyList<RankSnapshotDto>>.Fail(RegionInvalid());
+
+            _logger.Set("Region", riotRegion.Code);
+            _logger.Set("Puuid", puuid);
+
+            var player = await FindAsync(riotRegion.Code, puuid, asNoTracking: true);
+            if (player is null)
+                return Result<IReadOnlyList<RankSnapshotDto>>.Fail(PlayerNotFound());
+
+            var since = UtcNow() - RankHistoryWindow;
+            var snapshots = await _snapshots.ListAsync(new QueryOptions<PlayerRankSnapshot>
+            {
+                Predicate = s => s.PlayerId == player.Id && s.CapturedAt >= since,
+                OrderBy = q => q.OrderBy(s => s.CapturedAt).ThenBy(s => s.Id),
+                AsNoTracking = true,
+            });
+
+            var history = snapshots
+                .Select(s => new RankSnapshotDto(s.Queue, s.Tier, s.Division, s.LeaguePoints, s.Wins, s.Losses, s.CapturedAt))
+                .ToList();
+            return Result<IReadOnlyList<RankSnapshotDto>>.Ok(history, "PLAYER_RANK_HISTORY_FOUND", "Rank history found");
         }
 
         private static Result<IReadOnlyList<ChampionMasteryDto>> MasteryFound(IReadOnlyList<ChampionMasteryDto> masteries) =>
@@ -415,10 +453,49 @@ namespace Gaply.Application.Players
                     await _repository.UpdateAsync(player);
                 }
 
+                await SnapshotRanksAsync(player, now);
                 ranks.Add(RanksOf(participant.Puuid, player));
             }
 
             return new MatchRanksDto(ranks, complete);
+        }
+
+        private async Task SnapshotRanksAsync(Player player, DateTime capturedAtUtc)
+        {
+            var ranks = JsonSerializer.Deserialize<List<PlayerRankDto>>(player.RanksJson, JsonOptions) ?? [];
+            var added = new List<PlayerRankSnapshot>();
+
+            foreach (var rank in ranks)
+            {
+                var last = await _snapshots.FirstOrDefaultAsync(new QueryOptions<PlayerRankSnapshot>
+                {
+                    Predicate = s => s.PlayerId == player.Id && s.Queue == rank.Queue,
+                    OrderBy = q => q.OrderByDescending(s => s.CapturedAt).ThenByDescending(s => s.Id),
+                    AsNoTracking = true,
+                });
+                if (last is not null
+                    && last.Tier == rank.Tier
+                    && last.Division == rank.Division
+                    && last.LeaguePoints == rank.LeaguePoints
+                    && last.Wins == rank.Wins
+                    && last.Losses == rank.Losses)
+                    continue;
+
+                added.Add(new PlayerRankSnapshot
+                {
+                    PlayerId = player.Id,
+                    Queue = rank.Queue,
+                    Tier = rank.Tier,
+                    Division = rank.Division,
+                    LeaguePoints = rank.LeaguePoints,
+                    Wins = rank.Wins,
+                    Losses = rank.Losses,
+                    CapturedAt = capturedAtUtc,
+                });
+            }
+
+            if (added.Count > 0)
+                await _snapshots.AddRangeAsync(added);
         }
 
         private async Task<List<Player>> LoadManyAsync(string region, IReadOnlyCollection<string> puuids, bool asNoTracking) =>

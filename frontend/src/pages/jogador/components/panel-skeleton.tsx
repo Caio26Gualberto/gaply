@@ -101,3 +101,26 @@ export function MasterySkeleton() {
     </div>
   )
 }
+
+export function RankHistorySkeleton() {
+  return (
+    <div aria-busy="true" className="grid grid-cols-1 gap-3 lg:grid-cols-[minmax(0,1fr)_240px]">
+      <div className="flex flex-col gap-3 border bg-card px-4.5 py-4">
+        <div className="flex justify-between">
+          <Bar className="h-3 w-32" />
+          <Bar className="h-8 w-56" />
+        </div>
+        <Bar className="h-[260px] w-full" />
+      </div>
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 lg:grid-cols-1">
+        {Array.from({ length: 3 }, (_, index) => (
+          <div key={index} className="flex flex-col gap-2 border bg-card px-4.5 py-3.5">
+            <Bar className="h-3 w-16" />
+            <Bar className="h-5 w-28" />
+            <Bar className="h-3 w-20" />
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}

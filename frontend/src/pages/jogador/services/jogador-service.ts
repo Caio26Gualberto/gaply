@@ -254,6 +254,20 @@ export function getTeammateRanks(region: Region, puuid: string) {
   return apiGet<MatchRanksDto>(`${playersPath}/${region}/${encodeURIComponent(puuid)}/teammates/ranks`, undefined, quiet)
 }
 
+export type RankSnapshotDto = {
+  queue: RankedQueue
+  tier: Tier
+  division: Division | null
+  leaguePoints: number
+  wins: number
+  losses: number
+  capturedAt: string
+}
+
+export function getRankHistory(region: Region, puuid: string) {
+  return apiGet<RankSnapshotDto[]>(`${playersPath}/${region}/${encodeURIComponent(puuid)}/rank-history`, undefined, quiet)
+}
+
 export function getMatchRanks(region: Region, matchId: string) {
   return apiGet<MatchRanksDto>(`${matchesPath}/${region}/${encodeURIComponent(matchId)}/ranks`, undefined, quiet)
 }

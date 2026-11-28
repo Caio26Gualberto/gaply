@@ -187,6 +187,21 @@ As duas datas são separadas para uma atualização que falhou na Riot não most
 
 Evento: `PLAYER_CREATED` (Info, `LogContext.Players`) na primeira busca de um jogador. Busca em cache e atualização não logam: são o caminho normal.
 
+### Histórico de elo: foto a cada busca (decidido pelo dono em 2026-11-27)
+
+A Riot não tem histórico de elo nem PDL por partida em nenhum endpoint, nem com a chave de produção (conferido no portal em 2026-11-27). O `RanksJson` do jogador é só o elo **atual** e é sobrescrito. Para ter histórico, toda vez que o Gaply busca o elo de alguém na Riot, ele grava uma foto na tabela `PlayerRankSnapshots`.
+
+- **Onde nasce a foto:** em `PlayerAppService`, logo depois de gravar o elo novo: na primeira busca, no jogador completado, no "Atualizar" e no `FetchRanks`. O `FetchRanks` atende o detalhe da partida, o ao vivo e as duplas. Custo na Riot: zero, porque a chamada de elo já acontecia.
+- **Uma linha por fila, só quando algo mudou.** Antes de gravar, a foto é comparada com a última da mesma fila (tier, divisão, PDL, vitórias e derrotas). Igual, não grava. Cada linha corresponde a uma mudança real: partida, decaimento ou virada de temporada. A tabela cresce no ritmo das partidas, não das visitas.
+- **Sem lock próprio.** Duas buscas simultâneas do mesmo jogador podem gravar a mesma foto duas vezes. É raro, e o efeito é um ponto repetido no gráfico. O `FetchRanks` já roda sob o lock do jogador, e o `KeyedLocks` não é reentrante.
+- **Sem retenção.** Uma linha tem ~60 bytes. Mesmo com 1 milhão de mudanças, são ~60 MB.
+- **O que a foto não dá:** PDL por partida. Só quando vitórias + derrotas sobem exatamente 1 entre duas fotos, a diferença de PDL é daquela partida. Com mais de uma partida entre as fotos, o gráfico só liga os pontos. Distribuir a diferença entre as partidas seria elo estimado (`politicas-riot.md`).
+- **Mestre para cima pode ter foto diária de todo mundo** pelas listas de liga (3 chamadas por fila e servidor). Não está ligado: a decisão do dono foi só a foto a cada busca.
+- ⚠️ **O `puuid` é cifrado por aplicação.** As fotos gravadas com a chave de desenvolvimento podem não casar com o `puuid` da chave de produção. Na troca de chave, conferir antes de manter a tabela.
+- `PlayerRankSnapshots` está em `AuditPolicy.Ignored`, como `Players`.
+
+**Leitura** (`GET /api/players/{region}/{puuid}/rank-history`, rate limit `player-history`, custo zero na Riot): as fotos das duas filas do último ano (`RankHistoryWindow`), em ordem de data. A janela evita uma lista sem fim sem paginar um gráfico. O site filtra fila e período. Code de sucesso: `PLAYER_RANK_HISTORY_FOUND`; jogador nunca buscado → `PLAYER_NOT_FOUND`. A tela é a aba Elo (`frontend/.claude/rules/site-publico.md`). O PDL por partida ficou de fora por decisão do dono (2026-11-28).
+
 ## Histórico, resumo, detalhe e timeline (`Matches`)
 
 | Endpoint | Faz | Custo na Riot |
@@ -354,6 +369,7 @@ Eventos (`LogContext.ServerStatus`), todos Info: `SERVER_INCIDENT_OPENED`, `SERV
 
 10. `GET .../matches?start=0` do mesmo jogador → 10 partidas, `hasMore: true`, em ~5 s na primeira vez e na hora depois. `start=10` e `start=20` continuam sem repetir. `queue=420` traz só Solo/Duo. `queue=450` de quem não joga ARAM → lista vazia, `hasMore: false`.
 11. `GET .../recent` → 20 resultados (cada um com `win`, `championKey`, `championName` e o KDA da partida), KDA somado, posições, até 5 campeões e até 5 duplas (`teammates`). Verificado em 2026-11-27 com `Symbolic#Deat` no BR: 4 duplas, com os mesmos números que o op.gg mostrava para as últimas 20.
+11b. Foto de elo: `POST .../refresh` de um jogador ranqueado → uma linha por fila em `PlayerRankSnapshots`. Forçar a busca de novo sem mudança no elo (zerar `RanksRefreshedAt` e abrir `/api/matches/{region}/{matchId}/ranks` de uma partida dele) → nenhuma linha nova para ele, e uma linha por fila para cada um dos outros 9. Verificado em 2026-11-27 com `Emily#Kimy` no BR. `GET .../rank-history` dela → as 2 fotos (Solo e Flex) com data; `puuid` desconhecido → 404 `PLAYER_NOT_FOUND`.
 12. `GET /api/matches/kr/{matchId}/ranks` → elo dos 10, `complete: true`, ~3 s na primeira vez e na hora dentro de 6 h. `.../timeline` → ouro por minuto e eventos (primeiro abate, dragões, arauto, torres, nexus).
 13. No site: o histórico real, o resumo das 20, o detalhe com elo de todos (skeleton enquanto carrega) e a Timeline. "Carregar mais" duas vezes → 30 partidas; as de modo não 5×5 sem botão de detalhe.
 14. No `/hangfire`, disparar `matches:purge-expired` → `INFO ... MATCHES_PURGED` com a contagem.

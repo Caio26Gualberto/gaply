@@ -91,6 +91,15 @@ namespace Gaply.Api.Controllers
 
         [AllowAnonymous]
         [EnableRateLimiting(ApiRateLimitPolicies.PlayerHistory)]
+        [HttpGet("{region}/{puuid}/rank-history")]
+        public async Task<ActionResult> RankHistory(string region, string puuid)
+        {
+            var result = await _playerAppService.GetRankHistory(region, puuid);
+            return ToResponse(result);
+        }
+
+        [AllowAnonymous]
+        [EnableRateLimiting(ApiRateLimitPolicies.PlayerHistory)]
         [HttpGet("{region}/{puuid}/recent")]
         public async Task<ActionResult> Recent(string region, string puuid, CancellationToken ct)
         {

@@ -1,6 +1,7 @@
 import type { TFunction } from 'i18next'
 
 import { currentLanguage } from '../../i18n'
+import { tiers } from './services/jogador-service'
 import type { Division, Position, Tier } from './services/jogador-service'
 
 export const tierTextClass: Record<Tier, string> = {
@@ -83,4 +84,26 @@ export function kdaRatio(t: TFunction, kills: number, deaths: number, assists: n
 export function winRate(wins: number, losses: number) {
   const games = wins + losses
   return games === 0 ? 0 : wins / games
+}
+
+const divisionOffset: Record<Division, number> = { IV: 0, III: 100, II: 200, I: 300 }
+const divisionsAscending: Division[] = ['IV', 'III', 'II', 'I']
+const apexIndex = tiers.indexOf('MASTER')
+
+export const apexValue = apexIndex * 400
+
+export function rankValue(tier: Tier, division: Division | null, leaguePoints: number) {
+  const index = tiers.indexOf(tier)
+  if (index >= apexIndex) return apexValue + leaguePoints
+  return index * 400 + (division ? divisionOffset[division] : 0) + leaguePoints
+}
+
+export function rankFloor(value: number): { tier: Tier; division: Division | null } {
+  if (value >= apexValue) return { tier: 'MASTER', division: null }
+  const index = Math.max(0, Math.floor(value / 400))
+  return { tier: tiers[index], division: divisionsAscending[Math.floor((value - index * 400) / 100)] ?? 'IV' }
+}
+
+export function formatShortDate(iso: string) {
+  return new Date(iso).toLocaleDateString(currentLanguage(), { day: '2-digit', month: '2-digit' })
 }

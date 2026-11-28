@@ -15,6 +15,7 @@ namespace Gaply.Domain.Auditing
             nameof(Match),
             nameof(PlayerMatchList),
             nameof(PlayerMatchEntry),
+            nameof(PlayerRankSnapshot),
             nameof(ServerIncident),
             nameof(ServerStatusCheck),
         ];

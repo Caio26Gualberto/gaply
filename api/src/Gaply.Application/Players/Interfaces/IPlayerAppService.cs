@@ -12,6 +12,8 @@ namespace Gaply.Application.Players.Interfaces
 
         Task<Result<IReadOnlyList<ChampionMasteryDto>>> GetMastery(string region, string puuid, CancellationToken ct = default);
 
+        Task<Result<IReadOnlyList<RankSnapshotDto>>> GetRankHistory(string region, string puuid);
+
         Task<Result<IReadOnlyList<PlayerSuggestionDto>>> Suggest(string region, string query);
 
         Task<int> RecordSeen(string region, IReadOnlyList<PlayerSeenDto> players, DateTime seenAtUtc);

@@ -136,7 +136,8 @@
     "matches": "Partidas",
     "champions": "Campeões",
     "mastery": "Maestria",
-    "duos": "Jogou junto"
+    "duos": "Jogou junto",
+    "elo": "Elo"
   },
   "live": {
     "badge": "Ao vivo · {{time}}"
@@ -159,5 +160,24 @@
     "failed": "Não foi possível atualizar agora. Os dados mostrados são os da última atualização."
   },
   "lpUnit": "PDL",
-  "itemGold": "{{value}} de ouro"
+  "itemGold": "{{value}} de ouro",
+  "elo": {
+    "title": "Histórico de elo",
+    "queueLabel": "Fila",
+    "periodLabel": "Período",
+    "period": {
+      "month": "30 dias",
+      "all": "Tudo"
+    },
+    "peak": "Pico",
+    "change": "Variação",
+    "since": "desde {{date}}",
+    "games": "Partidas",
+    "chartLabel_one": "Elo de {{from}} a {{to}}, {{count}} ponto",
+    "chartLabel_other": "Elo de {{from}} a {{to}}, {{count}} pontos",
+    "empty": "Ainda não há histórico de elo nesta fila. Ele começa quando o Gaply busca o elo deste jogador.",
+    "single": "O histórico começa em {{date}}. Cada busca ou \"Atualizar\" acrescenta um ponto quando o elo muda.",
+    "quietPeriod": "O elo não mudou nos últimos 30 dias. Veja \"Tudo\" para o histórico inteiro.",
+    "historyStart": "início do histórico"
+  }
 }

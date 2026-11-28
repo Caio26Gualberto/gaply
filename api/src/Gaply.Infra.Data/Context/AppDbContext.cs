@@ -28,6 +28,7 @@ namespace Gaply.Infra.Data.Context
         public DbSet<Match> Matches => Set<Match>();
         public DbSet<PlayerMatchList> PlayerMatchLists => Set<PlayerMatchList>();
         public DbSet<PlayerMatchEntry> PlayerMatchEntries => Set<PlayerMatchEntry>();
+        public DbSet<PlayerRankSnapshot> PlayerRankSnapshots => Set<PlayerRankSnapshot>();
         public DbSet<ServerIncident> ServerIncidents => Set<ServerIncident>();
         public DbSet<ServerStatusCheck> ServerStatusChecks => Set<ServerStatusCheck>();
 
@@ -181,6 +182,23 @@ namespace Gaply.Infra.Data.Context
 
                 b.HasIndex(e => new { e.PlayerId, e.QueueId, e.MatchId }).IsUnique();
                 b.HasIndex(e => new { e.PlayerId, e.QueueId, e.Sequence });
+            });
+
+            builder.Entity<PlayerRankSnapshot>(b =>
+            {
+                b.ToTable("PlayerRankSnapshots");
+                b.HasKey(s => s.Id);
+
+                b.Property(s => s.Queue).HasMaxLength(32).IsRequired();
+                b.Property(s => s.Tier).HasMaxLength(16).IsRequired();
+                b.Property(s => s.Division).HasMaxLength(4);
+
+                b.HasOne(s => s.Player)
+                    .WithMany()
+                    .HasForeignKey(s => s.PlayerId)
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                b.HasIndex(s => new { s.PlayerId, s.Queue, s.CapturedAt });
             });
 
             builder.Entity<ServerIncident>(b =>

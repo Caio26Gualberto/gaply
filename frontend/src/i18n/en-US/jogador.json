@@ -136,7 +136,8 @@
     "matches": "Matches",
     "champions": "Champions",
     "mastery": "Mastery",
-    "duos": "Played with"
+    "duos": "Played with",
+    "elo": "Rank"
   },
   "live": {
     "badge": "Live · {{time}}"
@@ -159,5 +160,24 @@
     "failed": "Couldn't update right now. Showing data from the last update."
   },
   "lpUnit": "LP",
-  "itemGold": "{{value}} gold"
+  "itemGold": "{{value}} gold",
+  "elo": {
+    "title": "Rank history",
+    "queueLabel": "Queue",
+    "periodLabel": "Period",
+    "period": {
+      "month": "30 days",
+      "all": "All"
+    },
+    "peak": "Peak",
+    "change": "Change",
+    "since": "since {{date}}",
+    "games": "Games",
+    "chartLabel_one": "Rank from {{from}} to {{to}}, {{count}} point",
+    "chartLabel_other": "Rank from {{from}} to {{to}}, {{count}} points",
+    "empty": "No rank history for this queue yet. It starts when Gaply looks up this player's rank.",
+    "single": "History starts on {{date}}. Each lookup or \"Update\" adds a point when the rank changes.",
+    "quietPeriod": "The rank has not changed in the last 30 days. See \"All\" for the full history.",
+    "historyStart": "start of history"
+  }
 }

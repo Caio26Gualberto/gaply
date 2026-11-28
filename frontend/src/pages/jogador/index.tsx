@@ -12,6 +12,7 @@ import { homePath, liveGamePath, parsePlayerSlug } from '../../layout/site-route
 import { ChampionsPanel } from './components/champions-panel'
 import { CubeSwitcher } from './components/cube-switcher'
 import { DuosPanel } from './components/duos-panel'
+import { RankHistoryPanel } from './components/rank-history-panel'
 import { LiveBadge } from './components/live-badge'
 import { MasteryPanel } from './components/mastery-panel'
 import { MatchHistory } from './components/match-history'
@@ -24,7 +25,7 @@ import { getLiveStatus } from '../ao-vivo/services/ao-vivo-service'
 import { forgetRecent, getPlayerProfile, refreshPlayer } from './services/jogador-service'
 import type { PlayerProfileDto } from './services/jogador-service'
 
-type ProfileTab = 'matches' | 'champions' | 'mastery' | 'duos'
+type ProfileTab = 'matches' | 'champions' | 'mastery' | 'duos' | 'elo'
 
 const idPrefix = 'profile'
 
@@ -158,6 +159,7 @@ function PlayerView({ region, gameName, tagLine }: PlayerViewProps) {
               { value: 'champions', label: t('tabs.champions') },
               { value: 'mastery', label: t('tabs.mastery') },
               { value: 'duos', label: t('tabs.duos') },
+              { value: 'elo', label: t('tabs.elo') },
             ]}
             trailing={
               liveGame && (
@@ -180,6 +182,7 @@ function PlayerView({ region, gameName, tagLine }: PlayerViewProps) {
               if (key === 'champions') return <ChampionsPanel region={region} puuid={profile.puuid} />
               if (key === 'mastery') return <MasteryPanel region={region} puuid={profile.puuid} />
               if (key === 'duos') return <DuosPanel region={region} puuid={profile.puuid} />
+              if (key === 'elo') return <RankHistoryPanel region={region} puuid={profile.puuid} />
               return <SummaryPanel region={region} puuid={profile.puuid} />
             }}
           />

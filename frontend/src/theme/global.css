@@ -476,7 +476,36 @@
   animation: cube-face-in 600ms cubic-bezier(0.65, 0, 0.35, 1) both;
 }
 
+@keyframes rank-line-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes rank-point-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@utility rank-line-draw {
+  stroke-dasharray: 1;
+  animation: rank-line-draw 1200ms cubic-bezier(0.45, 0, 0.25, 1) 300ms both;
+}
+
+@utility rank-point-in {
+  animation: rank-point-in 300ms ease-out both;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .rank-line-draw,
+  .rank-point-in,
   .cube-face-out,
   .cube-face-in,
   .card-tooltip-face::after,
