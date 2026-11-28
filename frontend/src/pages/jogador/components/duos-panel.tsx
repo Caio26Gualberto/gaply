@@ -13,7 +13,7 @@ import { playerPath } from '../../../layout/site-routes'
 import { cn } from '../../../lib/utils'
 import { useLoaded } from '../hooks/use-loaded'
 import { formatPercent, rankLabel, tierTextClass, winRate } from '../lol-format'
-import { getTeammates } from '../services/jogador-service'
+import { getTeammateRanks, getTeammates } from '../services/jogador-service'
 import type { RankBriefDto, TeammateStatsDto } from '../services/jogador-service'
 import { DuosSkeleton, panelTitleClass } from './panel-skeleton'
 import { TierEmblem } from './tier-emblem'
@@ -23,9 +23,18 @@ const tooltipGames = 5
 export function DuosPanel({ region, puuid }: { region: Region; puuid: string }) {
   const { t } = useTranslation('jogador')
   const loader = useCallback(() => getTeammates(region, puuid), [region, puuid])
-  const { data } = useLoaded(loader)
+  const { data: teammates } = useLoaded(loader)
+  const ranksLoader = useCallback(() => getTeammateRanks(region, puuid), [region, puuid])
+  const { data: fetched } = useLoaded(ranksLoader)
 
-  if (!data) return <DuosSkeleton />
+  if (!teammates) return <DuosSkeleton />
+
+  const data = fetched
+    ? teammates.map((mate) => {
+        const found = fetched.ranks.find((entry) => entry.puuid === mate.puuid)
+        return found ? { ...mate, rank: found.rank, flexRank: found.flexRank } : mate
+      })
+    : teammates
 
   return (
     <section className="flex flex-col gap-3">

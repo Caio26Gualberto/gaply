@@ -250,6 +250,10 @@ export function getMatchTimeline(region: Region, matchId: string) {
   return apiGet<TimelineDto>(`${matchesPath}/${region}/${encodeURIComponent(matchId)}/timeline`, undefined, quiet)
 }
 
+export function getTeammateRanks(region: Region, puuid: string) {
+  return apiGet<MatchRanksDto>(`${playersPath}/${region}/${encodeURIComponent(puuid)}/teammates/ranks`, undefined, quiet)
+}
+
 export function getMatchRanks(region: Region, matchId: string) {
   return apiGet<MatchRanksDto>(`${matchesPath}/${region}/${encodeURIComponent(matchId)}/ranks`, undefined, quiet)
 }

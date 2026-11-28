@@ -97,5 +97,14 @@ namespace Gaply.Api.Controllers
             var result = await _matchAppService.GetRecent(region, puuid, ct);
             return ToResponse(result);
         }
+
+        [AllowAnonymous]
+        [EnableRateLimiting(ApiRateLimitPolicies.MatchDetail)]
+        [HttpGet("{region}/{puuid}/teammates/ranks")]
+        public async Task<ActionResult> TeammateRanks(string region, string puuid, CancellationToken ct)
+        {
+            var result = await _matchAppService.GetTeammateRanks(region, puuid, ct);
+            return ToResponse(result);
+        }
     }
 }

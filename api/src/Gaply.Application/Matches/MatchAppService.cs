@@ -197,6 +197,24 @@ namespace Gaply.Application.Matches
             return Result<MatchRanksDto>.Ok(ranks, "MATCH_RANKS_FOUND", "Match ranks found");
         }
 
+        public async Task<Result<MatchRanksDto>> GetTeammateRanks(string region, string puuid, CancellationToken ct = default)
+        {
+            var recent = await GetRecent(region, puuid, ct);
+            if (!recent.IsSuccess)
+                return Result<MatchRanksDto>.Fail(recent.Error!);
+
+            _logger.SetOperation("GetTeammateRanks");
+
+            var seeds = recent.Data!.Teammates
+                .Select(t => new MatchParticipantDto(
+                    t.Puuid, t.GameName, t.TagLine, 0, string.Empty, string.Empty, string.Empty,
+                    0, 0, 0, 0, 0, 0, 0, 0, [], [], string.Empty, string.Empty, 0, t.ProfileIconId, t.SummonerLevel, null))
+                .ToList();
+
+            var ranks = await _players.FetchRanks(RiotRegions.FindByCode(region)!.Code, seeds, DateTime.UtcNow, ct);
+            return Result<MatchRanksDto>.Ok(ranks, "TEAMMATE_RANKS_FOUND", "Teammate ranks found");
+        }
+
         public async Task<int> PurgeExpired(CancellationToken ct = default)
         {
             _logger.SetOperation("PurgeExpiredMatches");

@@ -193,6 +193,7 @@ Evento: `PLAYER_CREATED` (Info, `LogContext.Players`) na primeira busca de um jo
 |---|---|---|
 | `GET /api/players/{region}/{puuid}/matches?queue=&start=` | página de 10 partidas | 1 pela lista de IDs (só na primeira vez, depois de "Atualizar" ou ao passar do que está guardado) + 1 por partida nunca buscada |
 | `GET /api/players/{region}/{puuid}/recent` | resumo, top 5 campeões e até 5 duplas das últimas 20 | o mesmo, para as 20 primeiras |
+| `GET /api/players/{region}/{puuid}/teammates/ranks` | elo das duplas, ao abrir a aba "Jogou junto" | 1 por dupla sem elo guardado nas últimas 6 h (no máximo 5) |
 | `GET /api/matches/{region}/{matchId}/ranks` | elo dos 10 jogadores, ao abrir o detalhe | 1 por jogador sem elo guardado nas últimas 6 h |
 | `GET /api/matches/{region}/{matchId}/timeline` | aba Timeline | 1 na primeira vez; depois fica guardada |
 
@@ -220,7 +221,8 @@ A primeira visita a um perfil custa ~24 chamadas (3 do perfil + 1 da lista + 20 
 - **Modos que não são 5×5** (ex.: fila 1750, com 18 jogadores): aparecem no histórico, mas sem detalhe (a tela esconde o botão) e não entram na contagem de posições do resumo nem nas duplas.
 - **Duplas ("Jogou junto", decidido pelo dono em 2026-11-27):** saem das mesmas 20 partidas do resumo, sem chamada a mais (`TeammateStatsDto` em `RecentDto.Teammates`). Contam só os jogadores do mesmo time do jogador, em partidas 5×5, com 2 ou mais partidas juntos (`MinGamesTogether`). Vão até 5 (`TopTeammates`), ordenados por partidas juntos e depois por vitórias. Nome, tag, ícone e nível são os da partida mais recente. Jogador anônimo (sem `puuid`) não entra.
   - Cada dupla traz as partidas juntos (`Together`, da mais recente à mais antiga): resultado, o campeão do jogador, o da dupla e o KDA da dupla. A tooltip da tela usa isso.
-  - O elo da dupla (`Rank` e `FlexRank`) vem só do que já está guardado em `Players` (`CachedRanks`, custo zero), como no histórico. Sem registro, vai nulo.
+  - O elo da dupla (`Rank` e `FlexRank`) no `/recent` vem só do que já está guardado em `Players` (`CachedRanks`, custo zero), como no histórico. Sem registro, vai nulo.
+  - O elo de **todas** as duplas (pedido do dono em 2026-11-27) vem de `/teammates/ranks`, que a tela chama ao abrir a aba. É o mesmo `FetchRanks` do detalhe da partida: usa o elo guardado com menos de 6 h e pede à Riot o resto, até 5 chamadas. Dupla ausente da tabela é criada com nome, ícone e nível da partida. Code de sucesso: `TEAMMATE_RANKS_FOUND`; os erros são os do `/recent`. Rate limit: o mesmo do `/ranks` do detalhe.
 
 ### Elo dos outros jogadores (decidido pelo dono em 2026-11-26)
 

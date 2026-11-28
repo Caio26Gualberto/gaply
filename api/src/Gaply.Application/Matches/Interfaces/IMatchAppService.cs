@@ -13,6 +13,8 @@ namespace Gaply.Application.Matches.Interfaces
 
         Task<Result<MatchRanksDto>> GetRanks(string region, string matchId, CancellationToken ct = default);
 
+        Task<Result<MatchRanksDto>> GetTeammateRanks(string region, string puuid, CancellationToken ct = default);
+
         Task<int> PurgeExpired(CancellationToken ct = default);
     }
 }
